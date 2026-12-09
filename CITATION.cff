@@ -1,0 +1,66 @@
+cff-version: 1.2.0
+title: "taenia-solium-adhesome: Genome/transcriptome-scale mapping of the Taenia solium adhesome"
+message: "If you use this software or workflow in your research, please cite the accompanying study."
+type: software
+version: "1.0.0"
+date-released: "2025-01-01"
+license: MIT
+repository-code: "https://github.com/alenben10/taenia-solium-adhesome"
+keywords:
+  - Taenia solium
+  - adhesome
+  - fibronectin
+  - BLASTX
+  - bioinformatics
+  - genomics
+  - transcriptomics
+authors:
+  - family-names: Landa
+    given-names: Mishell
+    affiliation: "Universidad Peruana Cayetano Heredia"
+  - family-names: Balta
+    given-names: María B.
+    affiliation: "Universidad Peruana Cayetano Heredia"
+  - family-names: Zimic
+    given-names: Alen
+    affiliation: "Universidad Peruana Cayetano Heredia"
+  - family-names: Sheen
+    given-names: Patricia
+    affiliation: "Universidad Peruana Cayetano Heredia"
+  - family-names: Gilman
+    given-names: Robert H.
+    affiliation: "Universidad Peruana Cayetano Heredia"
+  - family-names: García
+    given-names: Hector H.
+    affiliation: "Universidad Peruana Cayetano Heredia"
+  - family-names: Zimic
+    given-names: Mirko
+    email: "mirko.zimic@upch.pe"
+    affiliation: "Universidad Peruana Cayetano Heredia"
+preferred-citation:
+  type: article
+  title: "Genome/transcriptome-scale mapping of the Taenia solium adhesome reveals a redundant fibronectin-like arsenal potentially driving early host attachment"
+  year: 2025
+  authors:
+    - family-names: Landa
+      given-names: Mishell
+      affiliation: "Universidad Peruana Cayetano Heredia"
+    - family-names: Balta
+      given-names: María B.
+      affiliation: "Universidad Peruana Cayetano Heredia"
+    - family-names: Zimic
+      given-names: Alen
+      affiliation: "Universidad Peruana Cayetano Heredia"
+    - family-names: Sheen
+      given-names: Patricia
+      affiliation: "Universidad Peruana Cayetano Heredia"
+    - family-names: Gilman
+      given-names: Robert H.
+      affiliation: "Universidad Peruana Cayetano Heredia"
+    - family-names: García
+      given-names: Hector H.
+      affiliation: "Universidad Peruana Cayetano Heredia"
+    - family-names: Zimic
+      given-names: Mirko
+      email: "mirko.zimic@upch.pe"
+      affiliation: "Universidad Peruana Cayetano Heredia"

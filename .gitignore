@@ -1,0 +1,58 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+wheels/
+.Python
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+myenv/
+
+# Testing & linting caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Editors & OS metadata
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Large generated pipeline outputs (data/demo/ remains tracked)
+data/raw/*
+!data/raw/.gitkeep
+data/analysis/*
+!data/analysis/.gitkeep
+
+# Temporary BLAST database files outside data/raw
+*.pin
+*.phr
+*.psq
+*.pdb
+*.pot
+*.ptf
+*.pto
+*.pjs

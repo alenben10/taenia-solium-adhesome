@@ -1,0 +1,44 @@
+{
+  "blast": {
+    "outfmt": 5,
+    "num_threads": 7,
+    "dbtype": "prot"
+  },
+  "hsp_filter": {
+    "min_align_length": 50,
+    "max_evalue": 1e-10,
+    "min_identity_percent": 30.0
+  },
+  "windows": {
+    "window_size": 2000,
+    "genome_position_limit": 180000,
+    "default_multifasta_families": ["Fibronectin"]
+  },
+  "protein_families": [
+    "Adhesin",
+    "Cadherin",
+    "Catenin",
+    "Collagen",
+    "Fibronectin",
+    "Alpha catulin",
+    "Adhesion",
+    "Claudin",
+    "GAIN domain",
+    "Immunoglobulin",
+    "Integrin",
+    "Intercellular adhesion molecule",
+    "Invasin",
+    "Laminin",
+    "Lectin",
+    "Plekstrin Homology Domain",
+    "Selectin",
+    "Triple Helix Repeat",
+    "Vimentin",
+    "Protocadherin",
+    "Dystrophin",
+    "Cell-cell adhesion",
+    "Bacteria adhesin",
+    "Aggrecan",
+    "Adhesion GPCr"
+  ]
+}

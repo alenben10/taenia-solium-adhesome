@@ -1,0 +1,17 @@
+name: taenia-solium-adhesome
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - blast>=2.14
+  - numpy>=1.24
+  - pandas>=2.0
+  - biopython>=1.81
+  - matplotlib>=3.7
+  - jupyter>=1.0
+  - nbclient>=0.9
+  - ipykernel>=6.25
+  - pytest>=8.0
+  - pip
