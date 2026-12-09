@@ -7,7 +7,13 @@
   "hsp_filter": {
     "min_align_length": 50,
     "max_evalue": 1e-10,
-    "min_identity_percent": 30.0
+    "min_identity_percent": 30.0,
+    "min_qcovhsp": 70.0,
+    "min_scovhsp": 70.0
+  },
+  "best_hsp": {
+    "selection_mode": "bitscore",
+    "group_by": "query_family"
   },
   "windows": {
     "window_size": 2000,

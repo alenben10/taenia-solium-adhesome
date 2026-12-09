@@ -1,10 +1,14 @@
 """Core library for the Taenia solium adhesome mapping pipeline."""
 
 from src.config import (
+    DEFAULT_BEST_HSP_GROUP_BY,
     DEFAULT_GENOME_POSITION_LIMIT,
     DEFAULT_MAX_EVALUE,
     DEFAULT_MIN_ALIGN_LENGTH,
     DEFAULT_MIN_IDENTITY_PERCENT,
+    DEFAULT_MIN_QCOVHSP,
+    DEFAULT_MIN_SCOVHSP,
+    DEFAULT_SELECTION_MODE,
     DEFAULT_WINDOW_SIZE,
     PROTEIN_FAMILIES,
     PipelineConfig,
@@ -12,10 +16,14 @@ from src.config import (
 )
 
 __all__ = [
+    "DEFAULT_BEST_HSP_GROUP_BY",
     "DEFAULT_GENOME_POSITION_LIMIT",
     "DEFAULT_MAX_EVALUE",
     "DEFAULT_MIN_ALIGN_LENGTH",
     "DEFAULT_MIN_IDENTITY_PERCENT",
+    "DEFAULT_MIN_QCOVHSP",
+    "DEFAULT_MIN_SCOVHSP",
+    "DEFAULT_SELECTION_MODE",
     "DEFAULT_WINDOW_SIZE",
     "PROTEIN_FAMILIES",
     "PipelineConfig",

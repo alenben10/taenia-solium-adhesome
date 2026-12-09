@@ -88,6 +88,10 @@ def iter_blast_hits(xml_path: str | Path, include_sequences: bool = False) -> It
             current_query_len = int(elem.text) if elem.text else 0
             continue
 
+        if tag == "Iteration":
+            elem.clear()
+            continue
+
         if tag != "Hit":
             continue
 

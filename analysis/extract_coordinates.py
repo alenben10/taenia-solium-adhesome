@@ -21,6 +21,7 @@ from src.config import (
     DEFAULT_MAX_EVALUE,
     DEFAULT_MIN_ALIGN_LENGTH,
     DEFAULT_MIN_IDENTITY_PERCENT,
+    DEFAULT_MIN_SCOVHSP,
     DEFAULT_WINDOW_SIZE,
     PROTEIN_FAMILIES,
     load_config,
@@ -48,6 +49,8 @@ def extract_genomic_coordinates(
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
     match_mode: MatchMode = "substring",
+    min_qcovhsp: float | None = None,
+    min_scovhsp: float | None = DEFAULT_MIN_SCOVHSP,
 ) -> dict[str, Path]:
     """Extract first and last non-nested HSP coordinates per hit for each family."""
     if window_size <= 0:
@@ -69,6 +72,10 @@ def extract_genomic_coordinates(
             min_align_length=min_align_length,
             max_evalue=max_evalue,
             min_identity_percent=min_identity_percent,
+            query_len=hit.query_len,
+            hit_len=hit.hit_len,
+            min_qcovhsp=min_qcovhsp,
+            min_scovhsp=min_scovhsp,
         )
         if not non_nested:
             continue
@@ -140,7 +147,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-align-len",
         type=int,
         default=None,
-        help=f"Minimum HSP alignment length, strict > (default: {DEFAULT_MIN_ALIGN_LENGTH}).",
+        help=f"Minimum HSP alignment length, >= (default: {DEFAULT_MIN_ALIGN_LENGTH}).",
     )
     parser.add_argument(
         "--max-evalue",
@@ -152,7 +159,22 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-identity",
         type=float,
         default=None,
-        help=f"Minimum HSP percent identity, strict > (default: {DEFAULT_MIN_IDENTITY_PERCENT}).",
+        help=f"Minimum HSP percent identity, >= (default: {DEFAULT_MIN_IDENTITY_PERCENT}).",
+    )
+    parser.add_argument(
+        "--min-qcov",
+        type=float,
+        default=None,
+        help="Optional minimum query HSP coverage %% (disabled by default for multi-kb scaffolds).",
+    )
+    parser.add_argument(
+        "--min-scov",
+        type=float,
+        default=None,
+        help=(
+            f"Minimum subject HSP coverage %% (scovhsp >= value; default: {DEFAULT_MIN_SCOVHSP}, "
+            "pass 0 to disable)."
+        ),
     )
     parser.add_argument(
         "--match-mode",
@@ -187,6 +209,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             args.min_identity if args.min_identity is not None else cfg.min_identity_percent
         ),
         match_mode=args.match_mode,
+        min_qcovhsp=args.min_qcov,
+        min_scovhsp=args.min_scov if args.min_scov is not None else cfg.min_scovhsp,
     )
     print(f"Saved coordinate tables for {len(written)} protein families to {args.output_dir}.")
 

@@ -21,8 +21,8 @@ The full study evaluates four *Taenia solium* genomic assemblies and the public 
 To map candidate adhesin-like domains across the *T. solium* genome and transcriptome, the reference protein database was built as follows:
 
 1. **Retrieval**: Candidate adhesion-related protein sequences were collected from **UniProtKB (Swiss-Prot and TrEMBL)** spanning **25 adhesion-related protein families** (`Adhesin`, `Cadherin`, `Catenin`, `Collagen`, `Fibronectin`, `Alpha catulin`, `Adhesion`, `Claudin`, `GAIN domain`, `Immunoglobulin`, `Integrin`, `Intercellular adhesion molecule`, `Invasin`, `Laminin`, `Lectin`, `Plekstrin Homology Domain`, `Selectin`, `Triple Helix Repeat`, `Vimentin`, `Protocadherin`, `Dystrophin`, `Cell-cell adhesion`, `Bacteria adhesin`, `Aggrecan`, `Adhesion GPCr`).
-2. **Redundancy Reduction**: Sequences were clustered at **90% sequence identity** using **CD-HIT**, yielding a curated non-redundant reference library of **1,066,030 sequences**.
-3. **Database Formatting**: The dereplicated FASTA file is formatted into a local protein BLAST database using `scripts/build_blast_db.sh` (`makeblastdb -dbtype prot`).
+2. **Redundancy Reduction & Title Deduplication**: Sequences were clustered at **90% sequence identity** using **CD-HIT**, and duplicate FASTA titles were removed (`src/prepare_reference_db.py`), yielding a curated non-redundant reference library of **1,066,030 sequences** (Table 2).
+3. **Database Formatting**: The deduplicated FASTA file is formatted into a local protein BLAST database using `scripts/build_blast_db.sh` (`makeblastdb -dbtype prot`).
 
 ## 3. Data Flow and Directory Layout
 
@@ -50,15 +50,15 @@ data/
 2. **Raw Metrics Extraction (`src/` -> `data/raw/<dataset>/`)**:
    - `src/prepare_raw_metrics.py` streams raw BLASTX XML files (and optional reference FASTA) to produce clean raw hit/HSP summary tables.
 3. **Downstream Adhesome Analysis (`analysis/` -> `data/analysis/<dataset>/`)**:
-   - `analysis/` scripts consume raw BLASTX XML / extracted metrics and write family counts, non-nested HSP tables, best-HSP summaries, 2000-nt genomic window multi-FASTA files, genomic coordinates, and genomic-vs-transcriptomic overlap tables to `data/analysis/<dataset>/`.
+   - `analysis/` scripts consume raw BLASTX XML / extracted metrics and write family counts, non-nested HSP tables, best-HSP summaries, 2000-nt genomic window multi-FASTA files, genomic coordinates, genomic-vs-transcriptomic overlap tables, and multi-assembly comparison matrices (`analysis/compare_datasets.py` -> `data/analysis/comparison/`) to `data/analysis/`.
 
 ## 4. Reduced Demo Dataset (`data/demo/`)
 
-The `data/demo/` directory provides a realistic, self-contained synthetic dataset designed for fast (<2 seconds) end-to-end execution, automated testing, and notebook verification:
+The `data/demo/` directory provides a realistic, self-contained synthetic dataset designed for fast (<3 seconds) end-to-end execution, automated testing, and notebook verification:
 
-- `reference_adhesins_demo.fasta`: 32 UniProt-style reference protein sequences covering 14 adhesion-related protein families (120–250 aa each).
-- `blastx_genome_demo.xml`: Well-formed NCBI BLASTX XML (`-outfmt 5`) across 3 synthetic *T. solium* genome scaffolds (`Tsol_scaffold_001`–`Tsol_scaffold_003`), covering valid HSPs, exact boundary-condition exclusions (`align_len == 50`, `evalue == 1e-9`, `identity_percent == 30.0`), nested/overlapping HSPs, multi-HSP hits, multi-family descriptions, plural matching, and `Fibronectin` hits spanning multiple 2000-nt genomic windows (`0-2000` through `6000-8000`).
-- `blastx_transcriptome_demo.xml`: Well-formed NCBI BLASTX XML (`-outfmt 5`) across 3 synthetic larval transcripts (`TsM_000120100.1`, `TsM_000240200.1`, `TsM_000380300.1`), combining shared genomic `Hit_def` matches and transcriptome-unique hits for cross-referencing.
+- `reference_adhesins_demo.fasta`: 32 UniProt-style reference protein sequences covering 16 adhesion-related protein families (140–240 aa each).
+- `blastx_genome_demo.xml`: Well-formed NCBI BLASTX XML (`-outfmt 5`) across 7 synthetic *T. solium* queries (`Tsol_locus_001_FN`–`Tsol_locus_006_Adhesin_Catenin_GAIN` plus the multi-window `Tsol_scaffold_FN_cluster`, 21 hits total), covering valid HSPs (`align_len >= 50`, `E <= 1e-10`, `identity >= 30%`, `qcovhsp >= 70%`, `scovhsp >= 70%`), exact inclusive boundary passes (`evalue == 1e-10`, `identity == 30.0%`), negative-control exclusions (`align_len == 49`, `evalue == 1e-09`, `identity == 29.3%`, `qcovhsp`/`scovhsp < 70%`), nested/overlapping HSPs, multi-hit query–family deduplication, multi-family descriptions, plural matching, and `Fibronectin` hits spanning four 2,000-nt genomic windows (`0-2000` through `6000-8000`).
+- `blastx_transcriptome_demo.xml`: Well-formed NCBI BLASTX XML (`-outfmt 5`) across 4 synthetic larval transcripts (`TsM_000120100.1_FN`, `TsM_000240200.1_Lectin_Cadherin`, `TsM_000380300.1_Integrin_ECM`, `TsM_000490400.1_Claudin_ICAM`, 14 hits total), combining 8 shared genomic `Hit_def` matches and 6 transcriptome-unique hits for cross-referencing.
 
 Run the entire pipeline on the demo dataset with:
 

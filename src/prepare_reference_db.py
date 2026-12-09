@@ -46,6 +46,7 @@ def deduplicate_fasta_by_title(
     unique_written = 0
 
     with out_path.open("w", encoding="utf-8") as out_fh:
+        needs_newline = False
         for fasta_path in input_fastas:
             keep_current = False
             with Path(fasta_path).open("r", encoding="utf-8", errors="replace") as in_fh:
@@ -59,11 +60,15 @@ def deduplicate_fasta_by_title(
                             seen_headers.add(header)
                             keep_current = True
                             unique_written += 1
+                            if needs_newline:
+                                out_fh.write("\n")
                             out_fh.write(line)
+                            needs_newline = not line.endswith("\n")
                             for family in matcher.match(header):
                                 counts[family] += 1
                     elif keep_current:
                         out_fh.write(line)
+                        needs_newline = not line.endswith("\n")
 
     rows = list(counts.items())
     df = pd.DataFrame(rows, columns=["Protein_Family", "DB_Unique_Proteins"])

@@ -59,7 +59,7 @@ All scripts are free of hard-coded paths and use constant-memory XML streaming (
 | **Methods — BLASTX** | Genome & transcriptome alignment against adhesin BLAST DB (`-outfmt 5`, `-num_threads 7`) | [`scripts/run_blastx.sh`](scripts/run_blastx.sh) | `data/raw/blast_xml/` |
 | **Methods — Raw Counts** | Total raw BLAST Hit IDs & unfiltered HSPs per family | [`src/prepare_raw_metrics.py`](src/prepare_raw_metrics.py), [`analysis/count_hits_and_hsps.py`](analysis/count_hits_and_hsps.py) | `data/raw/<dataset>/`, `data/analysis/<dataset>/` |
 | **Methods — HSP QC & Filtering** | E-value, identity, alignment-length filtering, nested HSP removal, weighted mean identity & length | [`analysis/filter_hsps.py`](analysis/filter_hsps.py) | `data/analysis/<dataset>/filtered_hsps.csv` |
-| **Methods — Best HSP Selection** | One representative valid HSP per hit with coverage, identity & E-value statistics | [`analysis/count_best_hsp.py`](analysis/count_best_hsp.py) | `data/analysis/<dataset>/best_hsps.csv` |
+| **Methods — Best HSP Selection** | One representative valid HSP per query–family with `qcovhsp`, `scovhsp`, identity, bitscore & E-value | [`analysis/count_best_hsp.py`](analysis/count_best_hsp.py) | `data/analysis/<dataset>/best_hsps.csv` |
 | **Tables 3–8** | Unified 8-column adhesome prediction tables per genome/transcriptome (with DB normalization & Total row) | [`analysis/summarize_adhesome.py`](analysis/summarize_adhesome.py) | `data/analysis/<dataset>/adhesome_summary.csv` |
 | **Results — Multi-Genome Comparison** | Cross-assembly comparison of filtered HSPs and normalized hit densities | [`analysis/compare_datasets.py`](analysis/compare_datasets.py) | `data/analysis/comparison/` |
 | **Downstream — Windowed FASTA** | Per-family 2,000-nt genomic window multifasta extraction | [`analysis/extract_multifasta_windows.py`](analysis/extract_multifasta_windows.py) | `data/analysis/<dataset>/multifasta_windows/` |
@@ -120,7 +120,7 @@ taenia-solium-adhesome/
 ├── analysis/                                       # Downstream analysis CLI modules (/analysis -> data/analysis)
 │   ├── count_hits_and_hsps.py                      # Total Hit IDs & unfiltered HSPs per family
 │   ├── filter_hsps.py                              # Filtered non-nested HSP counts, weighted identity & length
-│   ├── count_best_hsp.py                           # Best valid HSP per hit (coverage, identity, E-value)
+│   ├── count_best_hsp.py                           # Best valid HSP per query–family (qcovhsp, scovhsp, bitscore)
 │   ├── summarize_adhesome.py                       # Unified Tables 3–8 generator with DB normalization
 │   ├── compare_datasets.py                         # Multi-genome / transcriptome comparative matrices
 │   ├── extract_multifasta_windows.py               # 2,000-nt genomic window multifasta extraction
@@ -186,7 +186,7 @@ To verify your installation and replicate every downstream step of the pipeline 
 ```bash
 bash scripts/run_pipeline.sh --demo
 ```
-This runs the complete pipeline on [`data/demo/`](data/demo/) (32 reference adhesins, 20 genomic hits, 14 transcriptomic hits exercising every filtering boundary, nested-HSP removal rule, 2,000-nt window binning, coordinate extraction, and genomic–transcriptomic crossover), writing raw metrics to `data/raw/demo/` and analytical outputs to `data/analysis/demo/`.
+This runs the complete pipeline on [`data/demo/`](data/demo/) (32 reference adhesins, 21 genomic hits across 7 queries, 14 transcriptomic hits across 4 transcripts exercising every filtering boundary, nested-HSP removal rule, 2,000-nt window binning, coordinate extraction, and genomic–transcriptomic crossover), writing raw metrics to `data/raw/demo/` and analytical outputs to `data/analysis/demo/`.
 
 ### Via Interactive Jupyter Notebook
 ```bash
@@ -233,7 +233,7 @@ Full provenance details and accession links are documented in [`data/README.md`]
 ```bash
 bash scripts/build_blast_db.sh \
   -i data/raw/adhesin_reference_unique.fasta \
-  -o data/raw/blast_db/adhesins_db
+  -o data/raw/blast_db/adhesin_db
 ```
 
 ### Step 2 — Run BLASTX for Each Genome & Transcriptome (`scripts/` → `data/raw/blast_xml/`)
@@ -241,14 +241,14 @@ bash scripts/build_blast_db.sh \
 # Example: Mexican genome assembly
 bash scripts/run_blastx.sh \
   -q data/raw/mexico_GCA_001870725.1.fna \
-  -d data/raw/blast_db/adhesins_db \
+  -d data/raw/blast_db/adhesin_db \
   -o data/raw/blast_xml/mexico_blastx.xml \
   -t 7
 
 # Example: Larval transcriptome (CDS)
 bash scripts/run_blastx.sh \
   -q data/raw/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa \
-  -d data/raw/blast_db/adhesins_db \
+  -d data/raw/blast_db/adhesin_db \
   -o data/raw/blast_xml/transcriptome_cds_blastx.xml \
   -t 7
 ```
@@ -278,25 +278,25 @@ python -m analysis.compare_datasets \
 Every module supports `--help`, `--config <json>`, and explicit CLI overrides:
 
 ```bash
-# Example: apply optional 70% query & subject HSP coverage filters
+# Example: override coverage cutoffs (pass 0 to disable qcovhsp/scovhsp filtering)
 python -m analysis.filter_hsps \
   -i data/raw/blast_xml/mexico_blastx.xml \
-  -o data/analysis/mexico/filtered_hsps_cov70.csv \
+  -o data/analysis/mexico/filtered_hsps_nocov.csv \
   --min-align-len 50 --max-evalue 1e-10 --min-identity 30 \
-  --min-qcov 70 --min-scov 70
+  --min-qcov 0 --min-scov 0
 
-# Example: best-HSP selection ranked by highest bitscore (ties by alignment length)
+# Example: export individual retained query-family best HSP records with qcovhsp & scovhsp
 python -m analysis.count_best_hsp \
   -i data/raw/blast_xml/mexico_blastx.xml \
-  -o data/analysis/mexico/best_hsps_bitscore.csv \
-  --selection-mode bitscore
+  -o data/analysis/mexico/best_hsps.csv \
+  --records-output data/analysis/mexico/best_hsp_records.csv
 
 # Example: extract 2,000-nt windowed multifasta for multiple families without a position cap
 python -m analysis.extract_multifasta_windows \
   -i data/raw/blast_xml/mexico_blastx.xml \
   -o data/analysis/mexico/multifasta_windows \
   --families Fibronectin Lectin Cadherin \
-  --window-size 2000 --genome-limit 180000
+  --window-size 2000 --genome-limit 0
 ```
 
 ---
@@ -310,11 +310,13 @@ python -m analysis.extract_multifasta_windows \
 | BLAST format | `-outfmt 5` | — | Standard NCBI BLAST XML |
 | BLAST database type | `-dbtype prot` | — | Protein subject library |
 | BLAST threads | `7` | `-t` (`run_blastx.sh`) | Adjustable to machine core count |
-| Minimum alignment length | `> 50` aa | `--min-align-len` | Strict `>` threshold |
+| Minimum alignment length | `>= 50` aa | `--min-align-len` | Inclusive `>=` threshold |
 | Maximum E-value | `<= 1e-10` | `--max-evalue` | Inclusive `<=` threshold |
-| Minimum sequence identity | `> 30%` | `--min-identity` | Strict `>` threshold (`identities / align_len * 100`) |
-| Optional HSP coverage cutoffs | disabled (`None`) | `--min-qcov`, `--min-scov` | Optional `qcovhsp >= X` and `scovhsp >= Y` filters (e.g., `70`) |
-| Best-HSP ranking mode | `original` | `--selection-mode` | `original` (`(align_len, -evalue)` parity) or `bitscore` (`(bit_score, align_len)` descending) |
+| Minimum sequence identity | `>= 30%` | `--min-identity` | Inclusive `>=` threshold (`identities / align_len * 100`) |
+| Query HSP coverage (`qcovhsp`) | `>= 70%` | `--min-qcov` | Enforced in `filter_hsps`, `count_best_hsp`, `summarize_adhesome` (pass `0` to disable; disabled by default on multi-kb scaffold window/coordinate extractors) |
+| Subject HSP coverage (`scovhsp`) | `>= 70%` | `--min-scov` | Inclusive `>=` threshold (pass `0` to disable) |
+| Best-HSP ranking mode | `bitscore` | `--selection-mode` | Highest `bit_score`, ties broken by longest `align_len` (`original` available for legacy parity) |
+| Best-HSP grouping scope | `query_family` | `--group-by` | One best HSP per `(query, family)` pair (`hit_family` available for legacy per-hit mode) |
 | Genomic window size | `2000` nt | `--window-size` | Used by multifasta & coordinate extractors |
 | Genome position limit | `180000` nt | `--genome-limit` | Default cap for windowed multifasta (`0` = no limit) |
 | Protein families | 25 families | `--families` / config JSON | Exact canonical list from Table 2 |
@@ -326,7 +328,9 @@ python -m analysis.extract_multifasta_windows \
 - **`filtered_hsps.csv`**:
   `Protein_Family, Total_Filtered_HSPs, Avg_Identity_Filtered_HSPs (%), Avg_Filtered_HSP_Align_Length`
 - **`best_hsps.csv`**:
-  `Protein_Family, Best_HSPs_Count, Avg_Coverage, Avg_Identity, Avg_EValue`
+  `Protein_Family, Best_HSPs_Count, Avg_QCovHSP, Avg_SCovHSP, Avg_Identity, Avg_Align_Length, Avg_BitScore, Avg_EValue`
+- **`best_hsp_records.csv`** *(optional via `--records-output`)*:
+  `Query_Def, Protein_Family, Hit_ID, Hit_Def, BitScore, Align_Length, Identity (%), EValue, QCovHSP (%), SCovHSP (%)`
 - **`coordinates/resultados_<family>_first_last.csv`**:
   `Hit_Name, Window_Coords, Query_Start, Query_End, Sbjct_Start, Sbjct_End`
 - **`crossover/crossover_summary_all_families.csv`**:

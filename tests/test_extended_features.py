@@ -22,7 +22,7 @@ def test_deduplicate_fasta_by_title_removes_duplicates_and_counts(tmp_path: Path
     fasta_a.write_text(
         ">sp|P1|FINC_1 Fibronectin protein\nAAAA\n"
         ">sp|P1|FINC_1 Fibronectin protein\nAAAA\n"
-        ">sp|P2|LEC_1 C-type lectin\nCCCC\n",
+        ">sp|P2|LEC_1 C-type lectin\nCCCC",  # intentionally omit trailing newline
         encoding="utf-8",
     )
     fasta_b.write_text(
@@ -39,7 +39,9 @@ def test_deduplicate_fasta_by_title_removes_duplicates_and_counts(tmp_path: Path
 
     assert total_read == 5
     assert unique_written == 3
-    assert out_fasta.read_text(encoding="utf-8").count(">") == 3
+    out_text = out_fasta.read_text(encoding="utf-8")
+    assert out_text.count(">") == 3
+    assert "CCCC>" not in out_text
     assert counts_csv.exists()
 
     counts = dict(zip(df["Protein_Family"], df["DB_Unique_Proteins"]))
@@ -174,7 +176,7 @@ def test_select_best_hsp_bitscore_mode_and_cli_integration(tmp_path: Path) -> No
     assert fn_row["Total_Filtered_HSPs"] == 1
     assert fn_row["Avg_Filtered_HSP_Align_Length"] == pytest.approx(100.0)
 
-    best_bit = count_best_hsps(xml_path, selection_mode="bitscore")
+    best_bit = count_best_hsps(xml_path, selection_mode="bitscore", min_qcovhsp=0.0, min_scovhsp=0.0)
     assert best_bit.loc[0, "Avg_Identity"] == pytest.approx(60.0)
 
 

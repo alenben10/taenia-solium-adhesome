@@ -1,9 +1,15 @@
 """Filter valid non-nested HSPs and summarize identity and length per protein family.
 
-Refactors the attached ``filtrado_hsp_mish.py`` script, preserving its exact
-HSP quality criteria, nested-HSP removal rule, family matching mode
-(``word_plural``), residue-weighted average identity calculation, and output
-column schema.
+Implements the HSP quality-control criteria from Landa et al. (2025):
+- Alignment length >= 50 aa
+- E-value <= 1e-10
+- Sequence identity >= 30%
+- Query & subject HSP coverage (qcovhsp & scovhsp) >= 70%
+- Removal of nested and overlapping HSPs (sorted by bitscore & alignment length)
+- Residue-weighted average identity and mean alignment length per family
+
+All thresholds are configurable via CLI arguments or ``config/parameters.json``
+(pass ``--min-qcov 0 --min-scov 0`` to disable coverage cutoffs).
 """
 
 from __future__ import annotations
@@ -23,6 +29,8 @@ from src.config import (
     DEFAULT_MAX_EVALUE,
     DEFAULT_MIN_ALIGN_LENGTH,
     DEFAULT_MIN_IDENTITY_PERCENT,
+    DEFAULT_MIN_QCOVHSP,
+    DEFAULT_MIN_SCOVHSP,
     PROTEIN_FAMILIES,
     load_config,
 )
@@ -37,10 +45,10 @@ def filter_hsps_by_family(
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
     match_mode: MatchMode = "word_plural",
-    min_qcovhsp: float | None = None,
-    min_scovhsp: float | None = None,
+    min_qcovhsp: float | None = DEFAULT_MIN_QCOVHSP,
+    min_scovhsp: float | None = DEFAULT_MIN_SCOVHSP,
 ) -> pd.DataFrame:
-    """Filter non-nested HSPs per hit and aggregate metrics by protein family."""
+    """Filter non-nested, non-overlapping HSPs per hit and aggregate metrics by family."""
     matcher = FamilyMatcher(families, match_mode=match_mode)
     stats: dict[str, dict[str, int]] = {
         family: {"count": 0, "total_identity": 0, "total_align_len": 0}
@@ -116,7 +124,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-align-len",
         type=int,
         default=None,
-        help=f"Minimum HSP alignment length, strict > (default: {DEFAULT_MIN_ALIGN_LENGTH}).",
+        help=f"Minimum HSP alignment length, >= (default: {DEFAULT_MIN_ALIGN_LENGTH}).",
     )
     parser.add_argument(
         "--max-evalue",
@@ -128,19 +136,25 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-identity",
         type=float,
         default=None,
-        help=f"Minimum HSP percent identity, strict > (default: {DEFAULT_MIN_IDENTITY_PERCENT}).",
+        help=f"Minimum HSP percent identity, >= (default: {DEFAULT_MIN_IDENTITY_PERCENT}).",
     )
     parser.add_argument(
         "--min-qcov",
         type=float,
         default=None,
-        help="Optional minimum query HSP coverage %% (qcovhsp >= value; disabled by default).",
+        help=(
+            f"Minimum query HSP coverage %% (qcovhsp >= value; default: {DEFAULT_MIN_QCOVHSP}, "
+            "pass 0 to disable)."
+        ),
     )
     parser.add_argument(
         "--min-scov",
         type=float,
         default=None,
-        help="Optional minimum subject HSP coverage %% (scovhsp >= value; disabled by default).",
+        help=(
+            f"Minimum subject HSP coverage %% (scovhsp >= value; default: {DEFAULT_MIN_SCOVHSP}, "
+            "pass 0 to disable)."
+        ),
     )
     parser.add_argument(
         "--match-mode",
@@ -161,6 +175,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     cfg = load_config(args.config)
 
+    min_qcov = args.min_qcov if args.min_qcov is not None else cfg.min_qcovhsp
+    min_scov = args.min_scov if args.min_scov is not None else cfg.min_scovhsp
+
     df = filter_hsps_by_family(
         xml_path=args.input,
         families=cfg.protein_families,
@@ -172,8 +189,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             args.min_identity if args.min_identity is not None else cfg.min_identity_percent
         ),
         match_mode=args.match_mode,
-        min_qcovhsp=args.min_qcov,
-        min_scovhsp=args.min_scov,
+        min_qcovhsp=min_qcov,
+        min_scovhsp=min_scov,
     )
 
     out_path = Path(args.output)

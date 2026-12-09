@@ -40,7 +40,7 @@ Examples:
   scripts/run_pipeline.sh \
     --genome-xml data/raw/blast_xml/genome_mexico_blastx.xml \
     --transcriptome-xml data/raw/blast_xml/transcriptome_CDS_blastx.xml \
-    --db-fasta data/raw/adhesin_library_cdhit90.fasta \
+    --db-fasta data/raw/adhesin_reference_unique.fasta \
     --dataset mexico_larval
 EOF
 }
@@ -184,19 +184,20 @@ run_xml_suite() {
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/count_hits_and_hsps.py" \
     --input "${xml_file}" \
     --output-dir "${analysis_out}" \
-    "${cfg_args[@]}"
+    ${cfg_args[@]+"${cfg_args[@]}"}
 
   echo "[run_pipeline] Step 3/7 (${label}): filter_hsps.py"
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/filter_hsps.py" \
     --input "${xml_file}" \
     --output "${analysis_out}/filtered_hsps.csv" \
-    "${cfg_args[@]}"
+    ${cfg_args[@]+"${cfg_args[@]}"}
 
   echo "[run_pipeline] Step 4/7 (${label}): count_best_hsp.py"
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/count_best_hsp.py" \
     --input "${xml_file}" \
     --output "${analysis_out}/best_hsps.csv" \
-    "${cfg_args[@]}"
+    --records-output "${analysis_out}/best_hsp_records.csv" \
+    ${cfg_args[@]+"${cfg_args[@]}"}
 
   local summary_cmd=(
     "${PYTHON_BIN}" "${REPO_ROOT}/analysis/summarize_adhesome.py"
@@ -218,13 +219,13 @@ run_xml_suite() {
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/extract_multifasta_windows.py" \
     --input "${xml_file}" \
     --output-dir "${analysis_out}/multifasta_windows" \
-    "${cfg_args[@]}"
+    ${cfg_args[@]+"${cfg_args[@]}"}
 
   echo "[run_pipeline] Step 7/7 (${label}): extract_coordinates.py"
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/extract_coordinates.py" \
     --input "${xml_file}" \
     --output-dir "${analysis_out}/coordinates" \
-    "${cfg_args[@]}"
+    ${cfg_args[@]+"${cfg_args[@]}"}
 }
 
 echo "[run_pipeline] Dataset      : ${DATASET}"

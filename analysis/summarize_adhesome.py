@@ -202,13 +202,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-qcov",
         type=float,
         default=None,
-        help="Optional minimum query HSP coverage %% (qcovhsp >= value) when using --xml.",
+        help="Minimum query HSP coverage %% when using --xml (default: 70.0 from config; pass 0 to disable).",
     )
     parser.add_argument(
         "--min-scov",
         type=float,
         default=None,
-        help="Optional minimum subject HSP coverage %% (scovhsp >= value) when using --xml.",
+        help="Minimum subject HSP coverage %% when using --xml (default: 70.0 from config; pass 0 to disable).",
     )
     parser.add_argument(
         "--config",
@@ -239,6 +239,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         parser.error("Provide at most one of --db-fasta or --db-counts.")
 
     if has_xml:
+        min_qcov = args.min_qcov if args.min_qcov is not None else cfg.min_qcovhsp
+        min_scov = args.min_scov if args.min_scov is not None else cfg.min_scovhsp
         hit_ids_df, total_hsps_df = count_hits_and_hsps(
             xml_path=args.xml,
             families=cfg.protein_families,
@@ -255,8 +257,8 @@ def main(argv: Sequence[str] | None = None) -> None:
                 args.min_identity if args.min_identity is not None else cfg.min_identity_percent
             ),
             match_mode="word_plural",
-            min_qcovhsp=args.min_qcov,
-            min_scovhsp=args.min_scov,
+            min_qcovhsp=min_qcov,
+            min_scovhsp=min_scov,
         )
     else:
         hit_ids_df = pd.read_csv(args.hit_ids)
