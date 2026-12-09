@@ -11,7 +11,7 @@ from the original scripts:
 
 from __future__ import annotations
 
-from typing import Sequence
+from typing import Literal, Sequence
 
 from src.blast_parser import HspRecord
 from src.config import (
@@ -20,19 +20,45 @@ from src.config import (
     DEFAULT_MIN_IDENTITY_PERCENT,
 )
 
+SelectionMode = Literal["original", "bitscore"]
+
+
+def compute_qcovhsp(hsp: HspRecord, query_len: int) -> float:
+    """Compute query HSP coverage percentage (``qcovhsp``)."""
+    if query_len <= 0:
+        return 0.0
+    return (hsp.query_span / query_len) * 100.0
+
+
+def compute_scovhsp(hsp: HspRecord, hit_len: int) -> float:
+    """Compute subject HSP coverage percentage (``scovhsp``)."""
+    if hit_len <= 0:
+        return 0.0
+    return (hsp.hit_span / hit_len) * 100.0
+
 
 def is_hsp_valid(
     hsp: HspRecord,
     min_align_length: int = DEFAULT_MIN_ALIGN_LENGTH,
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
+    query_len: int = 0,
+    hit_len: int = 0,
+    min_qcovhsp: float | None = None,
+    min_scovhsp: float | None = None,
 ) -> bool:
-    """Return True if an HSP satisfies alignment length, E-value, and identity cutoffs."""
-    return (
+    """Return True if an HSP satisfies length, E-value, identity, and optional coverage cutoffs."""
+    if not (
         hsp.align_len > min_align_length
         and hsp.evalue <= max_evalue
         and hsp.identity_percent > min_identity_percent
-    )
+    ):
+        return False
+    if min_qcovhsp is not None and compute_qcovhsp(hsp, query_len) < min_qcovhsp:
+        return False
+    if min_scovhsp is not None and compute_scovhsp(hsp, hit_len) < min_scovhsp:
+        return False
+    return True
 
 
 def filter_non_nested_by_length(
@@ -40,6 +66,10 @@ def filter_non_nested_by_length(
     min_align_length: int = DEFAULT_MIN_ALIGN_LENGTH,
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
+    query_len: int = 0,
+    hit_len: int = 0,
+    min_qcovhsp: float | None = None,
+    min_scovhsp: float | None = None,
 ) -> list[HspRecord]:
     """Filter valid HSPs and remove nested HSPs using the ``filtrado_hsp_mish.py`` rule.
 
@@ -55,6 +85,10 @@ def filter_non_nested_by_length(
             min_align_length=min_align_length,
             max_evalue=max_evalue,
             min_identity_percent=min_identity_percent,
+            query_len=query_len,
+            hit_len=hit_len,
+            min_qcovhsp=min_qcovhsp,
+            min_scovhsp=min_scovhsp,
         )
     ]
     filtered.sort(key=lambda h: h.align_len, reverse=True)
@@ -75,6 +109,10 @@ def filter_non_nested_overlapping(
     min_align_length: int = DEFAULT_MIN_ALIGN_LENGTH,
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
+    query_len: int = 0,
+    hit_len: int = 0,
+    min_qcovhsp: float | None = None,
+    min_scovhsp: float | None = None,
 ) -> list[HspRecord]:
     """Filter valid HSPs and remove nested/overlapping HSPs using the coordinates rule.
 
@@ -92,6 +130,10 @@ def filter_non_nested_overlapping(
             min_align_length=min_align_length,
             max_evalue=max_evalue,
             min_identity_percent=min_identity_percent,
+            query_len=query_len,
+            hit_len=hit_len,
+            min_qcovhsp=min_qcovhsp,
+            min_scovhsp=min_scovhsp,
         )
     ]
 
@@ -112,11 +154,21 @@ def select_best_hsp(
     min_align_length: int = DEFAULT_MIN_ALIGN_LENGTH,
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
+    query_len: int = 0,
+    hit_len: int = 0,
+    min_qcovhsp: float | None = None,
+    min_scovhsp: float | None = None,
+    selection_mode: SelectionMode = "original",
 ) -> HspRecord | None:
-    """Select one representative valid HSP per hit using ``Count_Best_Hsp.py`` logic.
+    """Select one representative valid HSP per hit.
 
-    Filters valid HSPs and sorts them by ``(align_len, -evalue)`` ascending,
-    returning the first element (or ``None`` if no valid HSP exists).
+    Parameters
+    ----------
+    selection_mode:
+        - ``"original"`` (default): exact ``Count_Best_Hsp.py`` ordering
+          ``(align_len, -evalue)`` ascending, returning index ``0``.
+        - ``"bitscore"``: manuscript-described priority choosing the highest
+          ``bit_score``, breaking ties by longest ``align_len``.
     """
     valid = [
         hsp
@@ -126,11 +178,22 @@ def select_best_hsp(
             min_align_length=min_align_length,
             max_evalue=max_evalue,
             min_identity_percent=min_identity_percent,
+            query_len=query_len,
+            hit_len=hit_len,
+            min_qcovhsp=min_qcovhsp,
+            min_scovhsp=min_scovhsp,
         )
     ]
     if not valid:
         return None
-    valid.sort(key=lambda h: (h.align_len, -h.evalue))
+    if selection_mode == "bitscore":
+        valid.sort(key=lambda h: (h.bit_score, h.align_len), reverse=True)
+    elif selection_mode == "original":
+        valid.sort(key=lambda h: (h.align_len, -h.evalue))
+    else:
+        raise ValueError(
+            f"Unsupported selection_mode '{selection_mode}'. Choose 'original' or 'bitscore'."
+        )
     return valid[0]
 
 

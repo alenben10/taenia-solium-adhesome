@@ -34,6 +34,16 @@ class HspRecord:
             return 0.0
         return (self.identity / self.align_len) * 100.0
 
+    @property
+    def query_span(self) -> int:
+        """Inclusive nucleotide span covered on the query sequence."""
+        return abs(self.query_to - self.query_from) + 1
+
+    @property
+    def hit_span(self) -> int:
+        """Inclusive amino-acid span covered on the subject sequence."""
+        return abs(self.hit_to - self.hit_from) + 1
+
 
 @dataclass(frozen=True)
 class HitRecord:
@@ -44,6 +54,7 @@ class HitRecord:
     hit_len: int
     hsps: tuple[HspRecord, ...]
     query_def: str = ""
+    query_len: int = 0
 
 
 def _text(elem: ET.Element, tag: str, default: str = "") -> str:
@@ -65,12 +76,16 @@ def iter_blast_hits(xml_path: str | Path, include_sequences: bool = False) -> It
     """
     path = Path(xml_path)
     current_query_def = ""
+    current_query_len = 0
 
     context = ET.iterparse(path, events=("end",))
     for _event, elem in context:
         tag = elem.tag
         if tag == "Iteration_query-def":
             current_query_def = elem.text or ""
+            continue
+        if tag == "Iteration_query-len":
+            current_query_len = int(elem.text) if elem.text else 0
             continue
 
         if tag != "Hit":
@@ -114,6 +129,7 @@ def iter_blast_hits(xml_path: str | Path, include_sequences: bool = False) -> It
             hit_len=hit_len,
             hsps=tuple(hsps),
             query_def=current_query_def,
+            query_len=current_query_len,
         )
 
         # Free memory for the completed <Hit> subtree

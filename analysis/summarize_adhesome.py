@@ -199,6 +199,18 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Minimum HSP percent identity when using --xml (default: {DEFAULT_MIN_IDENTITY_PERCENT}).",
     )
     parser.add_argument(
+        "--min-qcov",
+        type=float,
+        default=None,
+        help="Optional minimum query HSP coverage %% (qcovhsp >= value) when using --xml.",
+    )
+    parser.add_argument(
+        "--min-scov",
+        type=float,
+        default=None,
+        help="Optional minimum subject HSP coverage %% (scovhsp >= value) when using --xml.",
+    )
+    parser.add_argument(
         "--config",
         default=None,
         help="Optional path to pipeline JSON configuration file.",
@@ -243,6 +255,8 @@ def main(argv: Sequence[str] | None = None) -> None:
                 args.min_identity if args.min_identity is not None else cfg.min_identity_percent
             ),
             match_mode="word_plural",
+            min_qcovhsp=args.min_qcov,
+            min_scovhsp=args.min_scov,
         )
     else:
         hit_ids_df = pd.read_csv(args.hit_ids)

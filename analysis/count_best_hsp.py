@@ -26,7 +26,7 @@ from src.config import (
     load_config,
 )
 from src.families import FamilyMatcher, MatchMode
-from src.hsp_filters import select_best_hsp
+from src.hsp_filters import SelectionMode, select_best_hsp
 
 
 def count_best_hsps(
@@ -36,6 +36,9 @@ def count_best_hsps(
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
     match_mode: MatchMode = "word",
+    min_qcovhsp: float | None = None,
+    min_scovhsp: float | None = None,
+    selection_mode: SelectionMode = "original",
 ) -> pd.DataFrame:
     """Select one best valid HSP per hit and compute per-family averages."""
     matcher = FamilyMatcher(families, match_mode=match_mode)
@@ -51,6 +54,11 @@ def count_best_hsps(
             min_align_length=min_align_length,
             max_evalue=max_evalue,
             min_identity_percent=min_identity_percent,
+            query_len=hit.query_len,
+            hit_len=hit.hit_len,
+            min_qcovhsp=min_qcovhsp,
+            min_scovhsp=min_scovhsp,
+            selection_mode=selection_mode,
         )
         if best_hsp is None:
             continue
@@ -128,6 +136,27 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Minimum HSP percent identity, strict > (default: {DEFAULT_MIN_IDENTITY_PERCENT}).",
     )
     parser.add_argument(
+        "--min-qcov",
+        type=float,
+        default=None,
+        help="Optional minimum query HSP coverage %% (qcovhsp >= value; disabled by default).",
+    )
+    parser.add_argument(
+        "--min-scov",
+        type=float,
+        default=None,
+        help="Optional minimum subject HSP coverage %% (scovhsp >= value; disabled by default).",
+    )
+    parser.add_argument(
+        "--selection-mode",
+        choices=("original", "bitscore"),
+        default="original",
+        help=(
+            "Best-HSP ranking rule: 'original' preserves Count_Best_Hsp.py "
+            "(align_len, -evalue); 'bitscore' selects highest bitscore then longest alignment."
+        ),
+    )
+    parser.add_argument(
         "--match-mode",
         choices=("word", "word_plural", "substring"),
         default="word",
@@ -157,6 +186,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             args.min_identity if args.min_identity is not None else cfg.min_identity_percent
         ),
         match_mode=args.match_mode,
+        min_qcovhsp=args.min_qcov,
+        min_scovhsp=args.min_scov,
+        selection_mode=args.selection_mode,
     )
 
     out_path = Path(args.output)

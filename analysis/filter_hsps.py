@@ -37,6 +37,8 @@ def filter_hsps_by_family(
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
     match_mode: MatchMode = "word_plural",
+    min_qcovhsp: float | None = None,
+    min_scovhsp: float | None = None,
 ) -> pd.DataFrame:
     """Filter non-nested HSPs per hit and aggregate metrics by protein family."""
     matcher = FamilyMatcher(families, match_mode=match_mode)
@@ -55,6 +57,10 @@ def filter_hsps_by_family(
             min_align_length=min_align_length,
             max_evalue=max_evalue,
             min_identity_percent=min_identity_percent,
+            query_len=hit.query_len,
+            hit_len=hit.hit_len,
+            min_qcovhsp=min_qcovhsp,
+            min_scovhsp=min_scovhsp,
         )
         if not filtered_hsps:
             continue
@@ -125,6 +131,18 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Minimum HSP percent identity, strict > (default: {DEFAULT_MIN_IDENTITY_PERCENT}).",
     )
     parser.add_argument(
+        "--min-qcov",
+        type=float,
+        default=None,
+        help="Optional minimum query HSP coverage %% (qcovhsp >= value; disabled by default).",
+    )
+    parser.add_argument(
+        "--min-scov",
+        type=float,
+        default=None,
+        help="Optional minimum subject HSP coverage %% (scovhsp >= value; disabled by default).",
+    )
+    parser.add_argument(
         "--match-mode",
         choices=("word", "word_plural", "substring"),
         default="word_plural",
@@ -154,6 +172,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             args.min_identity if args.min_identity is not None else cfg.min_identity_percent
         ),
         match_mode=args.match_mode,
+        min_qcovhsp=args.min_qcov,
+        min_scovhsp=args.min_scov,
     )
 
     out_path = Path(args.output)
