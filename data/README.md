@@ -1,58 +1,92 @@
-# Data Directory Guide
+# Data Directory & Exact Input Provenance Guide
 
-This directory stores the reduced, self-contained demo dataset tracked in Git (`data/demo/`) and serves as the output layout for full-scale BLASTX runs (`data/raw/`) and downstream adhesome analyses (`data/analysis/`).
+This directory stores:
+- [`datasets.json`](datasets.json): Machine-readable manifest of every public input dataset, accession, assembly metadata, and verified download URL used in **Landa et al. (2025)**.
+- [`demo/`](demo/): Reduced, self-contained synthetic dataset tracked in Git for fast (<3 seconds) end-to-end verification and notebook execution.
+- `raw/`: Raw downloaded genomes/transcriptomes, compiled BLAST protein databases, BLASTX XML outputs, and extracted raw metrics (git-ignored except `.gitkeep`).
+- `analysis/`: Downstream filtered HSP tables, best-HSP tables, publication summaries, 2,000-nt windowed multifastas, genomic coordinate tables, and genomic–transcriptomic crossovers (git-ignored except `.gitkeep`).
 
-Large raw BLASTX XML outputs, compiled BLAST databases, and generated analysis artifacts inside `data/raw/` and `data/analysis/` are git-ignored by default (only `.gitkeep` placeholders are tracked).
+---
 
-## 1. Public Genomic and Transcriptomic Datasets
+## 1. Automated Download of Public Inputs
 
-The full study evaluates four *Taenia solium* genomic assemblies and the public larval transcriptome:
+All publicly archived *Taenia solium* genomic and transcriptomic FASTA inputs can be downloaded and decompressed directly into `data/raw/` using:
 
-| Dataset | Source / Assembly | Accession / Reference |
-| --- | --- | --- |
-| *T. solium* genome (Mexico) | NCBI GenBank | `GCA_001870725.1` |
-| *T. solium* genome (Huancayo, Peru) | NCBI GenBank | `GCA_002082475.1` |
-| *T. solium* genome (Puno/Huancayo hybrid) | NCBI GenBank | `GCA_002221735.1` |
-| *T. solium* genome (China) | Published assembly | Hou et al. (2009) |
-| *T. solium* larval transcriptome (CDS & mRNA transcripts) | NCBI BioProject / WormBase ParaSite (WBPS18) | `PRJNA170813` (`CDS_transcripts.fa`, `mRNA_transcripts.fa`) |
+```bash
+bash scripts/download_data.sh --all
+```
 
-## 2. Adhesin-Like Reference Protein Library
+Preview URLs and local destination paths without downloading:
+```bash
+bash scripts/download_data.sh --all --uniprot-urls --dry-run
+```
 
-To map candidate adhesin-like domains across the *T. solium* genome and transcriptome, the reference protein database was built as follows:
+---
 
-1. **Retrieval**: Candidate adhesion-related protein sequences were collected from **UniProtKB (Swiss-Prot and TrEMBL)** spanning **25 adhesion-related protein families** (`Adhesin`, `Cadherin`, `Catenin`, `Collagen`, `Fibronectin`, `Alpha catulin`, `Adhesion`, `Claudin`, `GAIN domain`, `Immunoglobulin`, `Integrin`, `Intercellular adhesion molecule`, `Invasin`, `Laminin`, `Lectin`, `Plekstrin Homology Domain`, `Selectin`, `Triple Helix Repeat`, `Vimentin`, `Protocadherin`, `Dystrophin`, `Cell-cell adhesion`, `Bacteria adhesin`, `Aggrecan`, `Adhesion GPCr`).
-2. **Redundancy Reduction & Title Deduplication**: Sequences were clustered at **90% sequence identity** using **CD-HIT**, and duplicate FASTA titles were removed (`src/prepare_reference_db.py`), yielding a curated non-redundant reference library of **1,066,030 sequences** (Table 2).
-3. **Database Formatting**: The deduplicated FASTA file is formatted into a local protein BLAST database using `scripts/build_blast_db.sh` (`makeblastdb -dbtype prot`).
+## 2. Exact Genomic & Transcriptomic Inputs (Table 1 Metadata & Verified URLs)
 
-## 3. Data Flow and Directory Layout
+### *Taenia solium* Genome Assemblies (NCBI TaxID: `6204`)
+
+| Dataset | Accession | Assembly Name | BioProject / BioSample | Isolate / Origin | Size (bp) | Scaffolds / Contigs | Contig N50 / L50 | GC% | Level | Release Date | Direct FASTA Download |
+|---|---|---|---|---|---:|---:|---:|---:|---|---|---|
+| **Mexican Genome** | [`GCA_001870725.1`](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_001870725.1/) | `MEX_genome_complete.1-6-13` | [`PRJNA170813`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA170813) / `SAMN01090682` | `TsM` (Mexico) | 129,810,970 | 13,131 / 13,166 | 165,332 bp / 194 | 42.5 | Scaffold | 2016-11-07 | [`_genomic.fna.gz`](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/870/725/GCA_001870725.1_MEX_genome_complete.1-6-13/GCA_001870725.1_MEX_genome_complete.1-6-13_genomic.fna.gz) |
+| **Peruvian–Huancayo Genome** | [`GCA_002082475.1`](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_002082475.1/) | `Taenia_v01` | [`PRJNA183343`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343) / `SAMN01840458` | `Huancayo` (Peru) | 114,429,812 | 17,123 / 17,123 | 39,820 bp / 781 | 42.5 | Contig | 2017-04-10 | [`_genomic.fna.gz`](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/082/475/GCA_002082475.1_Taenia_v01/GCA_002082475.1_Taenia_v01_genomic.fna.gz) |
+| **Peruvian–Puno/Huancayo Hybrid** | [`GCA_002221735.1`](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_002221735.1/) | `solium_assembly_v2.54` | [`PRJNA183343`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343) / `SAMN03144737` | `Puno/Huancayo` (Peru) | 116,371,091 | 17,271 / 17,271 | 44,046 bp / 722 | 42.5 | Contig | 2017-07-19 | [`_genomic.fna.gz`](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/221/735/GCA_002221735.1_solium_assembly_v2.54/GCA_002221735.1_solium_assembly_v2.54_genomic.fna.gz) |
+| **Chinese Genome** | *Not in NCBI/ENA* | Hou et al. (2009) | — | China | 128,400,000 | 0 / 5,651 | 293,000 bp / 106 | 43.02 | Scaffold | 2009 | *Obtain from original authors; place at `data/raw/genomes/china_genome.fna`* |
+
+*Sequencing technologies (NCBI metadata):* `GCA_001870725.1` (`454; Illumina GAIIx`, submitter: *Taenia solium Genome Consortium*), `GCA_002082475.1` (`Illumina HiSeq`, submitter: *NIAID*), `GCA_002221735.1` (`454; Illumina HiSeq`, submitter: *NIAID*).
+
+### *Taenia solium* Larval Transcriptome (`PRJNA170813`, WormBase ParaSite `WBPS18`)
+
+| Dataset | Release | BioProject | Portal | Exact File & Direct Download URL |
+|---|---|---|---|---|
+| **Larval CDS Transcripts** | WormBase ParaSite `WBPS18` | [`PRJNA170813`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA170813) | [WormBase ParaSite](https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/) | [`taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa.gz`](https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa.gz) |
+| **Larval mRNA Transcripts** | WormBase ParaSite `WBPS18` | [`PRJNA170813`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA170813) | [WormBase ParaSite](https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/) | [`taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa.gz`](https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa.gz) |
+
+---
+
+## 3. Adhesin-Like Reference Protein Library (Table 2 Provenance)
+
+- **Source Databases & Archived Releases:**
+  - **UniProtKB/Swiss-Prot `2024_05`** — [Portal](https://www.uniprot.org/uniprotkb) · [Archived Release Tarball (`uniprot_sprot-only2024_05.tar.gz`)](https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_05/knowledgebase/uniprot_sprot-only2024_05.tar.gz)
+  - **UniProtKB/TrEMBL `2024_03`** — [Portal](https://www.uniprot.org/uniprotkb) · [Archived Release Tarball (`knowledgebase2024_03.tar.gz`)](https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_03/knowledgebase/knowledgebase2024_03.tar.gz)
+  - **Programmatic REST API:** [`https://rest.uniprot.org/uniprotkb/stream`](https://rest.uniprot.org/uniprotkb/stream)
+- **Pfam / InterPro Domain Accessions Cited:**
+  - [`PF00041`](https://www.ebi.ac.uk/interpro/entry/pfam/PF00041/) (Fibronectin type III domain)
+  - [`PF05720`](https://www.ebi.ac.uk/interpro/entry/pfam/PF05720/)
+  - [`PF07675`](https://www.ebi.ac.uk/interpro/entry/pfam/PF07675/)
+- **`protein_name` Filter Keywords:** `Adhesins`, `Cadherins`, `Collagens`, `Catenins`, `Fibronectins`, `Adhesion Protein FadA`, `Cantulin Alpha`, `Cell-cell Adhesion`, `Claudin`, `GAIN domain`, `Immunoglobulin`, `Integrin`, `Invasin`, `Laminin`, `Lectin`, `Intercellular adhesion molecules`, `Plekstrin Homology Domain`, `Selectin Superfamily`, `Triple Helix Repeat`.
+- **Redundancy Reduction & Title Deduplication:**
+  1. Cluster near-duplicates at 90% sequence identity with **CD-HIT v4.8.1** (`-c 0.90`).
+  2. Deduplicate identical FASTA headers with `src/prepare_reference_db.py` (reproducing Linux `unique_term`) to yield **1,066,030 sequences across 25 protein groups** (exact Table 2 counts are logged in [`datasets.json`](datasets.json)).
+  3. Format as a protein BLAST database using `scripts/build_blast_db.sh` (`makeblastdb -dbtype prot`).
+
+---
+
+## 4. Data Flow and Directory Layout
 
 ```text
 data/
-├── demo/                          # Tracked reduced synthetic dataset (<2 s runtime)
+├── datasets.json                  # Machine-readable input manifest (accessions, metadata, URLs)
+├── demo/                          # Tracked reduced synthetic dataset (<3 s runtime)
 │   ├── reference_adhesins_demo.fasta
 │   ├── blastx_genome_demo.xml
 │   └── blastx_transcriptome_demo.xml
 ├── raw/                           # Generated by scripts/ and src/ (git-ignored)
+│   ├── genomes/                   # Downloaded NCBI genome FASTAs (scripts/download_data.sh)
+│   ├── transcriptome/             # Downloaded WBPS18 CDS & mRNA FASTAs (scripts/download_data.sh)
 │   ├── blast_db/                  # Compiled protein BLAST DB (scripts/build_blast_db.sh)
 │   ├── blast_xml/                 # Raw BLASTX XML -outfmt 5 (scripts/run_blastx.sh)
 │   └── <dataset>/                 # Extracted raw metrics tables (src/prepare_raw_metrics.py)
 └── analysis/                      # Generated by analysis/ scripts (git-ignored)
-    └── <dataset>/                 # Filtered HSPs, best-HSP counts, adhesome summaries,
-                                   # 2000-nt window multi-FASTAs, genomic coordinates,
-                                   # and genome/transcriptome cross-reference tables
+    ├── <dataset>/                 # Filtered HSPs, best-HSP summaries/records, Tables 3–8,
+    │                              # 2,000-nt window multi-FASTAs, coordinates & crossovers
+    └── comparison/                # Cross-assembly comparative tables (analysis/compare_datasets.py)
 ```
 
-### Pipeline Stages
+---
 
-1. **BLAST Database & Search (`scripts/` -> `data/raw/`)**:
-   - `scripts/build_blast_db.sh` builds the protein BLAST database into `data/raw/blast_db/`.
-   - `scripts/run_blastx.sh` runs `blastx -outfmt 5 -num_threads 7` and writes XML outputs to `data/raw/blast_xml/`.
-2. **Raw Metrics Extraction (`src/` -> `data/raw/<dataset>/`)**:
-   - `src/prepare_raw_metrics.py` streams raw BLASTX XML files (and optional reference FASTA) to produce clean raw hit/HSP summary tables.
-3. **Downstream Adhesome Analysis (`analysis/` -> `data/analysis/<dataset>/`)**:
-   - `analysis/` scripts consume raw BLASTX XML / extracted metrics and write family counts, non-nested HSP tables, best-HSP summaries, 2000-nt genomic window multi-FASTA files, genomic coordinates, genomic-vs-transcriptomic overlap tables, and multi-assembly comparison matrices (`analysis/compare_datasets.py` -> `data/analysis/comparison/`) to `data/analysis/`.
-
-## 4. Reduced Demo Dataset (`data/demo/`)
+## 5. Reduced Demo Dataset (`data/demo/`)
 
 The `data/demo/` directory provides a realistic, self-contained synthetic dataset designed for fast (<3 seconds) end-to-end execution, automated testing, and notebook verification:
 

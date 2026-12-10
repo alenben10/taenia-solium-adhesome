@@ -54,7 +54,7 @@ All scripts are free of hard-coded paths and use constant-memory XML streaming (
 
 | Manuscript Component | Description | Script / Module | Output Location |
 |---|---|---|---|
-| **Table 1** | Public *T. solium* genome & transcriptome sources | [`data/README.md`](data/README.md) | `data/raw/` |
+| **Table 1** | Public *T. solium* genome & transcriptome sources + automated downloader | [`data/datasets.json`](data/datasets.json), [`scripts/download_data.sh`](scripts/download_data.sh), [`data/README.md`](data/README.md) | `data/raw/genomes/`, `data/raw/transcriptome/` |
 | **Table 2** | Curated UniProtKB adhesin reference library (25 groups, title deduplication & per-family counts) | [`src/prepare_reference_db.py`](src/prepare_reference_db.py), [`scripts/build_blast_db.sh`](scripts/build_blast_db.sh) | `data/raw/reference_library_table2.csv`, `data/raw/blast_db/` |
 | **Methods — BLASTX** | Genome & transcriptome alignment against adhesin BLAST DB (`-outfmt 5`, `-num_threads 7`) | [`scripts/run_blastx.sh`](scripts/run_blastx.sh) | `data/raw/blast_xml/` |
 | **Methods — Raw Counts** | Total raw BLAST Hit IDs & unfiltered HSPs per family | [`src/prepare_raw_metrics.py`](src/prepare_raw_metrics.py), [`analysis/count_hits_and_hsps.py`](analysis/count_hits_and_hsps.py) | `data/raw/<dataset>/`, `data/analysis/<dataset>/` |
@@ -107,6 +107,7 @@ taenia-solium-adhesome/
 │   └── parameters.json                             # Canonical 25 families & exact default thresholds
 ├── scripts/
 │   ├── setup_env.sh                                # Conda (Bioconda + BLAST+) or venv environment setup
+│   ├── download_data.sh                            # Downloads verified public NCBI genomes & WBPS18 transcripts
 │   ├── build_blast_db.sh                           # makeblastdb wrapper (-dbtype prot)
 │   ├── run_blastx.sh                               # blastx wrapper (-outfmt 5, -num_threads)
 │   └── run_pipeline.sh                             # End-to-end orchestrator (--demo or custom data)
@@ -127,6 +128,7 @@ taenia-solium-adhesome/
 │   ├── extract_coordinates.py                      # First/last non-nested HSP coordinates per family
 │   └── cross_genomic_transcriptomic.py             # Genomic vs. transcriptomic Hit_Name intersection
 ├── data/
+│   ├── datasets.json                               # Machine-readable input manifest (accessions, metadata, URLs)
 │   ├── README.md                                   # NCBI accessions, UniProtKB curation & data policy
 │   ├── demo/                                       # Reduced realistic dataset for fast verification
 │   ├── raw/                                        # Raw inputs, BLAST DBs, XMLs & raw metrics (gitignored)
@@ -198,21 +200,30 @@ The committed notebook includes pre-executed outputs, summary tables, and public
 
 ## 6. Data Acquisition & Reference Library Construction
 
-Full provenance details and accession links are documented in [`data/README.md`](data/README.md).
+Every input dataset, accession, assembly metric, and verified download URL is logged in [`data/datasets.json`](data/datasets.json) and [`data/README.md`](data/README.md).
 
-### Public *Taenia solium* Sequences (Table 1)
+### Automated Download of Public Genomes & Transcriptome
 
-| Dataset | Accession / Source | Genome Size | Assembly Level |
-|---|---|---|---|
-| **Mexican Genome** | NCBI `GCA_001870725.1` (Aguilar-Díaz et al., 2012) | 129.8 Mb | Scaffold |
-| **Peruvian–Huancayo Genome** | NCBI `GCA_002082475.1` (Pajuelo, 2015) | 114.4 Mb | Contig |
-| **Peruvian–Puno/Huancayo Hybrid** | NCBI `GCA_002221735.1` (Pajuelo, 2015) | 116.4 Mb | Contig |
-| **Chinese Genome** | Hou et al. (2009) | 128.4 Mb | Scaffold |
-| **Larval Transcriptome (CDS & mRNA)** | BioProject `PRJNA170813` / WormBase ParaSite WBPS18 (Tsai et al., 2013) | — | Transcripts (`CDS_transcripts.fa`, `mRNA_transcripts.fa`) |
+Download and decompress all 3 public NCBI *T. solium* genome assemblies and both WormBase ParaSite `WBPS18` larval transcriptome FASTAs (`CDS` & `mRNA`) in one command:
+
+```bash
+bash scripts/download_data.sh --all
+```
+
+### Public *Taenia solium* Sequences (Table 1 Metadata & Verified URLs)
+
+| Dataset | Accession / BioProject | Assembly Name | Size | Contigs / N50 | Level | Verified Direct Download |
+|---|---|---|---|---|---|---|
+| **Mexican Genome** | [`GCA_001870725.1`](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_001870725.1/) / [`PRJNA170813`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA170813) | `MEX_genome_complete.1-6-13` | 129.8 Mb | 13,166 / 165.3 kb | Scaffold | [NCBI FTP `.fna.gz`](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/870/725/GCA_001870725.1_MEX_genome_complete.1-6-13/GCA_001870725.1_MEX_genome_complete.1-6-13_genomic.fna.gz) |
+| **Peruvian–Huancayo Genome** | [`GCA_002082475.1`](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_002082475.1/) / [`PRJNA183343`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343) | `Taenia_v01` | 114.4 Mb | 17,123 / 39.8 kb | Contig | [NCBI FTP `.fna.gz`](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/082/475/GCA_002082475.1_Taenia_v01/GCA_002082475.1_Taenia_v01_genomic.fna.gz) |
+| **Peruvian–Puno/Huancayo Hybrid** | [`GCA_002221735.1`](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_002221735.1/) / [`PRJNA183343`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343) | `solium_assembly_v2.54` | 116.4 Mb | 17,271 / 44.0 kb | Contig | [NCBI FTP `.fna.gz`](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/221/735/GCA_002221735.1_solium_assembly_v2.54/GCA_002221735.1_solium_assembly_v2.54_genomic.fna.gz) |
+| **Chinese Genome** | Hou et al. (2009) *(not in NCBI/ENA)* | Chinese assembly | 128.4 Mb | 5,651 / 293.0 kb | Scaffold | Place manually at `data/raw/genomes/china_genome.fna` |
+| **Larval Transcriptome (CDS)** | [`PRJNA170813`](https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/) (`WBPS18`) | Tsai et al. (2013) | — | — | Transcripts | [EBI FTP `CDS_transcripts.fa.gz`](https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa.gz) |
+| **Larval Transcriptome (mRNA)** | [`PRJNA170813`](https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/) (`WBPS18`) | Tsai et al. (2013) | — | — | Transcripts | [EBI FTP `mRNA_transcripts.fa.gz`](https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa.gz) |
 
 ### Reference Adhesin-Like Protein Library (Table 2)
 
-1. Retrieve adhesion-related protein sequences from **UniProtKB/Swiss-Prot** and **UniProtKB/TrEMBL** across the 25 canonical family queries listed in [`config/parameters.json`](config/parameters.json).
+1. Retrieve adhesion-related protein sequences from archived [**UniProtKB/Swiss-Prot `2024_05`**](https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_05/knowledgebase/uniprot_sprot-only2024_05.tar.gz) and [**UniProtKB/TrEMBL `2024_03`**](https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_03/knowledgebase/knowledgebase2024_03.tar.gz) (or query [UniProtKB](https://www.uniprot.org/uniprotkb)) using the `protein_name` keywords and Pfam entries ([`PF00041`](https://www.ebi.ac.uk/interpro/entry/pfam/PF00041/), [`PF05720`](https://www.ebi.ac.uk/interpro/entry/pfam/PF05720/), [`PF07675`](https://www.ebi.ac.uk/interpro/entry/pfam/PF07675/)) logged in [`data/datasets.json`](data/datasets.json).
 2. Cluster near-duplicate sequences at 90% identity using CD-HIT v4.8.1:
    ```bash
    cd-hit -i data/raw/uniprot_adhesins_raw.fasta -o data/raw/uniprot_adhesins_cdhit90.fasta -c 0.90 -n 5 -T 8 -M 0
@@ -240,14 +251,14 @@ bash scripts/build_blast_db.sh \
 ```bash
 # Example: Mexican genome assembly
 bash scripts/run_blastx.sh \
-  -q data/raw/mexico_GCA_001870725.1.fna \
+  -q data/raw/genomes/mexico_GCA_001870725.1.fna \
   -d data/raw/blast_db/adhesin_db \
   -o data/raw/blast_xml/mexico_blastx.xml \
   -t 7
 
 # Example: Larval transcriptome (CDS)
 bash scripts/run_blastx.sh \
-  -q data/raw/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa \
+  -q data/raw/transcriptome/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa \
   -d data/raw/blast_db/adhesin_db \
   -o data/raw/blast_xml/transcriptome_cds_blastx.xml \
   -t 7
