@@ -25,8 +25,11 @@ Run the end-to-end Taenia solium adhesome extraction and analysis pipeline:
 Options:
   --demo                        Run end-to-end on the reduced demo dataset in data/demo/
                                 (writes outputs to data/raw/demo and data/analysis/demo)
-  --genome-xml <path>           Genomic BLASTX XML (-outfmt 5) file (required unless --demo)
-  --transcriptome-xml <path>    Optional transcriptomic BLASTX XML (-outfmt 5) file
+  --genome-hits <path>          Genomic homology search output: BLASTX XML (-outfmt 5) or
+                                MMseqs2 TSV (--format-mode 4/0); required unless --demo
+  --genome-xml <path>           Alias for --genome-hits (accepts BLASTX XML or MMseqs2 TSV)
+  --transcriptome-hits <path>   Optional transcriptomic BLASTX XML (-outfmt 5) or MMseqs2 TSV
+  --transcriptome-xml <path>    Alias for --transcriptome-hits (accepts BLASTX XML or MMseqs2 TSV)
   --db-fasta <path>             Optional reference protein FASTA for DB normalization counts
   --dataset <name>              Dataset output subdirectory name (default: 'demo' for --demo,
                                 otherwise 'custom')
@@ -42,6 +45,11 @@ Examples:
     --transcriptome-xml data/raw/blast_xml/transcriptome_CDS_blastx.xml \
     --db-fasta data/raw/adhesin_reference_unique.fasta \
     --dataset mexico_larval
+  scripts/run_pipeline.sh \
+    --genome-hits data/raw/mmseqs_tsv/genome_mexico_mmseqs.tsv \
+    --transcriptome-hits data/raw/mmseqs_tsv/transcriptome_CDS_mmseqs.tsv \
+    --db-fasta data/raw/adhesin_reference_unique.fasta \
+    --dataset mexico_mmseqs
 EOF
 }
 
@@ -51,13 +59,13 @@ while [[ $# -gt 0 ]]; do
       DEMO_MODE=1
       shift
       ;;
-    --genome-xml)
-      [[ $# -ge 2 ]] || { echo "Error: --genome-xml requires a file path." >&2; exit 1; }
+    --genome-xml|--genome-hits)
+      [[ $# -ge 2 ]] || { echo "Error: $1 requires a file path." >&2; exit 1; }
       GENOME_XML="$2"
       shift 2
       ;;
-    --transcriptome-xml)
-      [[ $# -ge 2 ]] || { echo "Error: --transcriptome-xml requires a file path." >&2; exit 1; }
+    --transcriptome-xml|--transcriptome-hits)
+      [[ $# -ge 2 ]] || { echo "Error: $1 requires a file path." >&2; exit 1; }
       TRANSCRIPTOME_XML="$2"
       shift 2
       ;;
@@ -103,18 +111,18 @@ else
 fi
 
 if [[ -z "${GENOME_XML}" ]]; then
-  echo "Error: Provide --demo or --genome-xml <path>." >&2
+  echo "Error: Provide --demo or --genome-hits / --genome-xml <path>." >&2
   usage >&2
   exit 1
 fi
 
 if [[ ! -f "${GENOME_XML}" ]]; then
-  echo "Error: Genome BLASTX XML file not found: ${GENOME_XML}" >&2
+  echo "Error: Genome BLASTX XML / MMseqs2 TSV file not found: ${GENOME_XML}" >&2
   exit 1
 fi
 
 if [[ -n "${TRANSCRIPTOME_XML}" && ! -f "${TRANSCRIPTOME_XML}" ]]; then
-  echo "Error: Transcriptome BLASTX XML file not found: ${TRANSCRIPTOME_XML}" >&2
+  echo "Error: Transcriptome BLASTX XML / MMseqs2 TSV file not found: ${TRANSCRIPTOME_XML}" >&2
   exit 1
 fi
 
@@ -155,8 +163,8 @@ run_xml_suite() {
 
   echo ""
   echo "========================================================================"
-  echo "[run_pipeline] Processing ${label} BLASTX XML"
-  echo "  Input XML    : ${xml_file}"
+  echo "[run_pipeline] Processing ${label} homology hits (BLASTX XML / MMseqs2 TSV)"
+  echo "  Input hits   : ${xml_file}"
   echo "  Raw output   : ${raw_out}"
   echo "  Analysis out : ${analysis_out}"
   echo "========================================================================"

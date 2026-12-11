@@ -4,6 +4,17 @@
     "num_threads": 7,
     "dbtype": "prot"
   },
+  "mmseqs": {
+    "gpu": 1,
+    "search_type": 2,
+    "translation_mode": 0,
+    "format_mode": 4,
+    "format_output": "query,target,nident,alnlen,evalue,qstart,qend,tstart,tend,bits,qlen,tlen,qheader,theader,taln",
+    "evalue": 0.001,
+    "max_seqs": 300,
+    "threads": 8,
+    "padded_db": true
+  },
   "hsp_filter": {
     "min_align_length": 50,
     "max_evalue": 1e-10,

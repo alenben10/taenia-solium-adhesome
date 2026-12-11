@@ -110,11 +110,13 @@ taenia-solium-adhesome/
 │   ├── download_data.sh                            # Downloads verified public NCBI genomes & WBPS18 transcripts
 │   ├── build_blast_db.sh                           # makeblastdb wrapper (-dbtype prot)
 │   ├── run_blastx.sh                               # blastx wrapper (-outfmt 5, -num_threads)
-│   └── run_pipeline.sh                             # End-to-end orchestrator (--demo or custom data)
+│   ├── build_mmseqs_db.sh                          # MMseqs2 protein DB builder (GPU-padded via makepaddedseqdb)
+│   ├── run_mmseqs_gpu.sh                           # Translated MMseqs2-GPU search (--search-type 2, --gpu 1)
+│   └── run_pipeline.sh                             # End-to-end orchestrator (--demo, XML, or MMseqs2 TSV)
 ├── src/                                            # Core Python library & raw extraction (/src -> data/raw)
 │   ├── config.py                                   # Parameter dataclasses, defaults & JSON config loader
 │   ├── families.py                                 # 25-family regex/substring matchers & DB counter
-│   ├── blast_parser.py                             # Constant-memory streaming BLAST XML parser
+│   ├── blast_parser.py                             # Constant-memory streaming BLAST XML & MMseqs2 TSV parser
 │   ├── hsp_filters.py                              # Validity, non-nested filters, coverage & best-HSP rules
 │   ├── prepare_reference_db.py                     # FASTA title deduplication & Table 2 counts
 │   └── prepare_raw_metrics.py                      # Raw Hit/HSP/DB count extraction -> data/raw/
@@ -283,6 +285,43 @@ python -m analysis.compare_datasets \
      china=data/analysis/china/genome/adhesome_summary.csv \
      cds=data/analysis/mexico/transcriptome/adhesome_summary.csv \
   -o data/analysis/comparison
+```
+
+### GPU-Accelerated Search with MMseqs2
+
+For rapid translated homology screening (`--search-type 2`, BLASTX equivalent) on NVIDIA GPUs, the pipeline supports **MMseqs2-GPU** natively—`src/blast_parser.py` auto-detects both BLASTX XML and MMseqs2 tabular TSV (`--format-mode 4` / `0`) with identical downstream results.
+
+**Key requirements:**
+- **CUDA-enabled MMseqs2 GPU build** (e.g., MMseqs2 Release `20+` compiled with CUDA; override executable path via `MMSEQS_BIN` if not in `PATH`).
+- **GPU-padded target database (`makepaddedseqdb`)**: required for `--gpu 1` exhaustive gapless prefiltering and created automatically by `scripts/build_mmseqs_db.sh` (pass `--no-pad` only for CPU-only runs).
+- **Fast scratch storage (`--tmp-dir`)**: place temporary MMseqs2 work files on a local NVMe/SSD drive with ample space (defaults to a sibling directory next to `--output` rather than `/tmp`).
+
+```bash
+# 1. Build a GPU-padded protein MMseqs2 database (runs createdb + makepaddedseqdb)
+bash scripts/build_mmseqs_db.sh \
+  -i data/raw/adhesin_reference_unique.fasta \
+  -o data/raw/mmseqs_db/adhesin_db \
+  -t 8
+
+# 2. Run translated GPU searches for genome and transcriptome queries
+bash scripts/run_mmseqs_gpu.sh \
+  -q data/raw/genomes/mexico_GCA_001870725.1.fna \
+  -d data/raw/mmseqs_db/adhesin_db \
+  -o data/raw/mmseqs_tsv/mexico_mmseqs.tsv \
+  --gpu 1 -t 8 --tmp-dir /path/to/nvme_tmp/mexico
+
+bash scripts/run_mmseqs_gpu.sh \
+  -q data/raw/transcriptome/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa \
+  -d data/raw/mmseqs_db/adhesin_db \
+  -o data/raw/mmseqs_tsv/transcriptome_cds_mmseqs.tsv \
+  --gpu 1 -t 8 --tmp-dir /path/to/nvme_tmp/transcriptome
+
+# 3. Run the full downstream adhesome & crossover pipeline directly on MMseqs2 TSVs
+bash scripts/run_pipeline.sh \
+  --dataset mexico_mmseqs \
+  --genome-hits data/raw/mmseqs_tsv/mexico_mmseqs.tsv \
+  --transcriptome-hits data/raw/mmseqs_tsv/transcriptome_cds_mmseqs.tsv \
+  --db-fasta data/raw/adhesin_reference_unique.fasta
 ```
 
 ### Running Individual Analysis Modules & Overriding Parameters
