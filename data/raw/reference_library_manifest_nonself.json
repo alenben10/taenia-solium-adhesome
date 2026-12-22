@@ -1,0 +1,32 @@
+{
+  "created_utc": "2026-12-22T04:31:31.986266+00:00",
+  "match_mode": "word_plural",
+  "inputs": [
+    {
+      "path": "data/raw/uniprot/uniprot_adhesin_2026_04_nonself_cdhit90.fasta",
+      "size_bytes": 503819326,
+      "sha256": "ab50fc4e0ecc6946d9853eaa9c4907b1938955caae16c303633969547707f705"
+    }
+  ],
+  "output_fasta": {
+    "path": "data/raw/adhesin_reference_nonself.fasta",
+    "size_bytes": 503819326,
+    "sha256": "ab50fc4e0ecc6946d9853eaa9c4907b1938955caae16c303633969547707f705"
+  },
+  "counts_csv": {
+    "path": "data/raw/reference_library_table2_nonself.csv",
+    "size_bytes": 478,
+    "sha256": "d025077a8adfe63a3fc696c7ca0e3c0e776d4f76576656d3d72fa5c2edb5b3a2"
+  },
+  "redundancy_audit": {
+    "total_records_read": 535431,
+    "unique_headers_written": 535431,
+    "duplicate_headers_skipped": 0,
+    "conflicting_sequences_identical_headers": 0,
+    "unique_sequences": 535431,
+    "identical_sequences_distinct_headers": 0,
+    "identical_sequence_groups": 0,
+    "unique_proteins_matching_any_family": 453917,
+    "category_assignment_sum": 473807
+  }
+}

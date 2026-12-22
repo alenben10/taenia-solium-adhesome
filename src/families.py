@@ -1,13 +1,22 @@
 """Protein family classification and reference FASTA counting utilities.
 
-Preserves the exact matching modes used across the original scripts:
-- ``"word"``: whole-word regex match, allowing optional trailing ``s`` for
-  ``"Adhesion"`` (used in ``total_Hit_IDs.py``, ``total_Hsps.py``,
-  ``Count_Best_Hsp.py``).
-- ``"word_plural"``: whole-word regex match with optional trailing ``s`` for
-  all families (used in the attached ``filtrado_hsp_mish.py``).
-- ``"substring"``: case-insensitive substring check (used in
-  ``multifasta_window_2000.py`` and ``Genomica_coordenadas.py``).
+Supports three whole-word / substring matching modes:
+- ``"word_plural"`` (unified default across all pipeline stages): whole-word
+  regex match with optional trailing ``s`` for all families, preventing
+  substring cross-contamination (e.g., ``Protocadherin`` will NOT match
+  ``Cadherin``) while matching both singular and plural UniProt descriptions.
+- ``"word"`` (legacy): whole-word regex match, allowing optional trailing ``s``
+  only for ``"Adhesion"``.
+- ``"substring"`` (legacy): case-insensitive substring check.
+
+Includes canonical synonym/alias resolution so UniProt nomenclature variants
+and historical manuscript spelling variants are captured cleanly:
+- ``"Pleckstrin Homology Domain"`` also matches legacy ``"Plekstrin Homology Domain"``
+  and ``"Pleckstrin homology"``.
+- ``"Alpha catulin"`` also matches ``"Alpha-catulin"``, ``"Catulin alpha"``,
+  and legacy ``"Cantulin alpha"``.
+- ``"Adhesion GPCr"`` also matches ``"Adhesion G-protein coupled receptor"``
+  and ``"Adhesion G protein-coupled receptor"``.
 """
 
 from __future__ import annotations
@@ -16,9 +25,35 @@ import re
 from pathlib import Path
 from typing import Iterable, Literal, Sequence
 
-from src.config import PROTEIN_FAMILIES
+from src.config import DEFAULT_MATCH_MODE, PROTEIN_FAMILIES
 
 MatchMode = Literal["word", "word_plural", "substring"]
+
+# Synonyms/aliases mapped from lowercase canonical family name -> additional search phrases
+FAMILY_ALIASES: dict[str, tuple[str, ...]] = {
+    "pleckstrin homology domain": (
+        "plekstrin homology domain",
+        "pleckstrin homology",
+    ),
+    "plekstrin homology domain": (
+        "pleckstrin homology domain",
+        "pleckstrin homology",
+    ),
+    "alpha catulin": (
+        "alpha-catulin",
+        "catulin alpha",
+        "catulin-alpha",
+        "cantulin alpha",
+    ),
+    "adhesion gpcr": (
+        "adhesion g-protein coupled receptor",
+        "adhesion g protein-coupled receptor",
+        "adhesion g-protein-coupled receptor",
+    ),
+    "bacteria adhesin": (
+        "bacterial adhesin",
+    ),
+}
 
 
 class FamilyMatcher:
@@ -27,7 +62,8 @@ class FamilyMatcher:
     def __init__(
         self,
         protein_families: Sequence[str] = PROTEIN_FAMILIES,
-        match_mode: MatchMode = "word",
+        match_mode: MatchMode = DEFAULT_MATCH_MODE,  # type: ignore[assignment]
+        use_aliases: bool = True,
     ) -> None:
         if match_mode not in ("word", "word_plural", "substring"):
             raise ValueError(
@@ -36,29 +72,38 @@ class FamilyMatcher:
             )
         self.protein_families: tuple[str, ...] = tuple(protein_families)
         self.match_mode: MatchMode = match_mode
-        self._compiled: list[tuple[str, re.Pattern[str] | str]] = []
+        self.use_aliases: bool = use_aliases
+        self._compiled: list[tuple[str, re.Pattern[str] | tuple[str, ...]]] = []
 
         for family in self.protein_families:
             fam_lower = family.lower()
+            terms: list[str] = [fam_lower]
+            if use_aliases:
+                for alias in FAMILY_ALIASES.get(fam_lower, ()):
+                    if alias not in terms:
+                        terms.append(alias)
+
             if match_mode == "substring":
-                self._compiled.append((family, fam_lower))
+                self._compiled.append((family, tuple(terms)))
             elif match_mode == "word_plural":
-                pattern = re.compile(r"\b" + re.escape(fam_lower) + r"s?\b")
-                self._compiled.append((family, pattern))
+                branches = [r"\b" + re.escape(t) + r"s?\b" for t in terms]
+                self._compiled.append((family, re.compile("|".join(branches))))
             else:  # "word"
-                if family == "Adhesion":
-                    pattern = re.compile(rf"\b{fam_lower}s?\b")
-                else:
-                    pattern = re.compile(r"\b" + re.escape(fam_lower) + r"\b")
-                self._compiled.append((family, pattern))
+                branches = []
+                for t in terms:
+                    if family == "Adhesion" and t == fam_lower:
+                        branches.append(rf"\b{re.escape(t)}s?\b")
+                    else:
+                        branches.append(r"\b" + re.escape(t) + r"\b")
+                self._compiled.append((family, re.compile("|".join(branches))))
 
     def match(self, description: str) -> list[str]:
         """Return all matching protein families for a BLAST Hit_def or FASTA header."""
         desc_lower = description.lower()
         found: list[str] = []
         if self.match_mode == "substring":
-            for family, needle in self._compiled:
-                if needle in desc_lower:  # type: ignore[operator]
+            for family, needles in self._compiled:
+                if any(needle in desc_lower for needle in needles):  # type: ignore[union-attr]
                     found.append(family)
         else:
             for family, pattern in self._compiled:
@@ -70,23 +115,29 @@ class FamilyMatcher:
 def get_protein_families(
     hit_description: str,
     protein_families: Sequence[str] = PROTEIN_FAMILIES,
-    match_mode: MatchMode = "word",
+    match_mode: MatchMode = DEFAULT_MATCH_MODE,  # type: ignore[assignment]
+    use_aliases: bool = True,
 ) -> list[str]:
     """Convenience wrapper returning all protein families matching ``hit_description``."""
-    return FamilyMatcher(protein_families, match_mode=match_mode).match(hit_description)
+    return FamilyMatcher(
+        protein_families, match_mode=match_mode, use_aliases=use_aliases
+    ).match(hit_description)
 
 
 def count_database_proteins_by_family(
     fasta_path: str | Path,
     protein_families: Sequence[str] = PROTEIN_FAMILIES,
-    match_mode: MatchMode = "word",
+    match_mode: MatchMode = DEFAULT_MATCH_MODE,  # type: ignore[assignment]
+    use_aliases: bool = True,
 ) -> dict[str, int]:
     """Count unique FASTA records per protein family in a reference protein database.
 
     Streams the FASTA file line-by-line (inspecting ``>`` headers) so million-sequence
     UniProtKB FASTA files can be counted with constant memory.
     """
-    matcher = FamilyMatcher(protein_families, match_mode=match_mode)
+    matcher = FamilyMatcher(
+        protein_families, match_mode=match_mode, use_aliases=use_aliases
+    )
     counts: dict[str, int] = {family: 0 for family in protein_families}
     seen_headers: set[str] = set()
 

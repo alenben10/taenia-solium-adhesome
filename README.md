@@ -1,21 +1,18 @@
-# Genome- and Transcriptome-Scale Mapping of the *Taenia solium* Adhesome
+# Multi-Layer Mapping and Deconvolution of the *Taenia solium* Adhesome
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
 [![BLAST+ 2.14+](https://img.shields.io/badge/NCBI%20BLAST%2B-2.14%2B-orange.svg)](environment.yml)
-[![Code Tests](https://img.shields.io/badge/Tests-pytest%20verified-brightgreen.svg)](tests/)
+[![Code Tests](https://img.shields.io/badge/Tests-160%20pytest%20verified-brightgreen.svg)](tests/)
 
-Official code repository accompanying the manuscript:
+> **Current Audited Study & Deliverables (`manuscript/`, `figures/`, `manuscript/supplementary_tables/`):**
+> This repository implements the full audited **Phase A + Phase B1–B5** *Taenia solium* adhesome pipeline using a frozen non-self UniProtKB `2026_04` reference library (`535,431` CD-HIT 90% representatives after pre-clustering `OX=6204` exclusion), matched-build WormBase ParaSite WBPS18 GFF3 gene reconciliation (`2,056` unique genes), whole-proteome Pfam-A 39.0 + TMbed + DeepSig deconvolution (`87` Tier 1 predicted surface/secreted candidates; `171` Tier 2 linkers; `19` Tier 2 sarcomeric/signaling FNIII/Ig; `2,395` Tier 3 homology-only), FNIII/length/repeat HC3 OLS & bootstrap inflation controls, `miniprot` cross-assembly completeness across all four public assemblies (`wbps18`, `mexico`, `huancayo`, `puno_huancayo`), 32-run within-study RNA-seq DESeq2 (`PRJNA1108604`, `PRJNA1218421`, `PRJNA733169`), WBPS18 Compara orthology context, and Navarrete-Perea et al. (2017) larval cyst proteomics support.
+>
+> - **Final Manuscript:** `manuscript/manuscript.md`, `manuscript/Taenia_solium_Adhesome_Manuscript.docx`, `manuscript/Taenia_solium_Adhesome_Manuscript.pdf`
+> - **Publication Figures (300 DPI PNG + vector PDF):** `figures/Fig1..Fig6`, `figures/FigS1` (`scripts/generate_publication_figures.py`)
+> - **Supplementary Information & Tables S1–S10:** `manuscript/supplementary_materials.md`, `manuscript/supplementary_tables/Supplementary_Tables_S1_to_S10.xlsx` (`scripts/build_supplementary_tables.py`)
 
-> **Genome/transcriptome-scale mapping of the *Taenia solium* adhesome reveals a redundant fibronectin-like arsenal potentially driving early host attachment**
->
-> Mishell Landa<sup>1</sup>, María B. Balta<sup>1</sup>, Alen Zimic<sup>1</sup>, Patricia Sheen<sup>1</sup>, Robert H. Gilman<sup>2</sup>, Hector H. García<sup>3,4</sup>, and Mirko Zimic<sup>1,\*</sup>, for the Cysticercosis Working Group in Peru (CWGP)
->
-> <sup>1</sup> Bioinformatics, Molecular Biology, and Technological Development Laboratory, Faculty of Science and Engineering, Universidad Peruana Cayetano Heredia (UPCH), Lima, Peru
-> <sup>2</sup> Department of International Health, Bloomberg School of Public Health, Johns Hopkins University, Baltimore, MD, USA
-> <sup>3</sup> Global Health Center, Universidad Peruana Cayetano Heredia, Lima, Peru
-> <sup>4</sup> Cysticercosis Unit, National Institute of Neurological Sciences, Lima, Peru
-> <sup>\*</sup> Corresponding author: `mirko.zimic@upch.pe`
+This repository evolved from the earlier consortium survey (*"Genome/transcriptome-scale mapping of the Taenia solium adhesome..."*, Mishell Landa, María B. Balta, Alen Zimic, Patricia Sheen, Robert H. Gilman, Hector H. García, and Mirko Zimic, Cysticercosis Working Group in Peru, UPCH / JHSPH / INCN; historical register preserved in `data/datasets.json`).
 
 ---
 
@@ -55,16 +52,24 @@ All scripts are free of hard-coded paths and use constant-memory XML streaming (
 | Manuscript Component | Description | Script / Module | Output Location |
 |---|---|---|---|
 | **Table 1** | Public *T. solium* genome & transcriptome sources + automated downloader | [`data/datasets.json`](data/datasets.json), [`scripts/download_data.sh`](scripts/download_data.sh), [`data/README.md`](data/README.md) | `data/raw/genomes/`, `data/raw/transcriptome/` |
-| **Table 2** | Curated UniProtKB adhesin reference library (25 groups, title deduplication & per-family counts) | [`src/prepare_reference_db.py`](src/prepare_reference_db.py), [`scripts/build_blast_db.sh`](scripts/build_blast_db.sh) | `data/raw/reference_library_table2.csv`, `data/raw/blast_db/` |
-| **Methods — BLASTX** | Genome & transcriptome alignment against adhesin BLAST DB (`-outfmt 5`, `-num_threads 7`) | [`scripts/run_blastx.sh`](scripts/run_blastx.sh) | `data/raw/blast_xml/` |
-| **Methods — Raw Counts** | Total raw BLAST Hit IDs & unfiltered HSPs per family | [`src/prepare_raw_metrics.py`](src/prepare_raw_metrics.py), [`analysis/count_hits_and_hsps.py`](analysis/count_hits_and_hsps.py) | `data/raw/<dataset>/`, `data/analysis/<dataset>/` |
-| **Methods — HSP QC & Filtering** | E-value, identity, alignment-length filtering, nested HSP removal, weighted mean identity & length | [`analysis/filter_hsps.py`](analysis/filter_hsps.py) | `data/analysis/<dataset>/filtered_hsps.csv` |
-| **Methods — Best HSP Selection** | One representative valid HSP per query–family with `qcovhsp`, `scovhsp`, identity, bitscore & E-value | [`analysis/count_best_hsp.py`](analysis/count_best_hsp.py) | `data/analysis/<dataset>/best_hsps.csv` |
-| **Tables 3–8** | Unified 8-column adhesome prediction tables per genome/transcriptome (with DB normalization & Total row) | [`analysis/summarize_adhesome.py`](analysis/summarize_adhesome.py) | `data/analysis/<dataset>/adhesome_summary.csv` |
+| **Table 2** | Curated UniProtKB adhesin reference library (25 groups, local/REST curation, title deduplication & per-family counts) | [`src/fetch_uniprot_adhesins.py`](src/fetch_uniprot_adhesins.py), [`src/prepare_reference_db.py`](src/prepare_reference_db.py), [`scripts/build_blast_db.sh`](scripts/build_blast_db.sh) | `data/raw/reference_library_table2.csv`, `data/raw/blast_db/` |
+| **Methods — BLASTX / MMseqs2** | Genome & transcriptome alignment against adhesin DB (`-outfmt 5` or MMseqs2-GPU 16-col TSV) + concordance benchmark | [`scripts/run_blastx.sh`](scripts/run_blastx.sh), [`scripts/run_mmseqs_gpu.sh`](scripts/run_mmseqs_gpu.sh), [`analysis/benchmark_search_engines.py`](analysis/benchmark_search_engines.py) | `data/raw/blast_xml/`, `data/raw/mmseqs_tsv/`, `data/analysis/benchmark/` |
+| **Methods — Raw Counts** | Total raw BLAST Hit IDs & unfiltered HSPs per family (unified `word_plural` matching + aliases) | [`src/prepare_raw_metrics.py`](src/prepare_raw_metrics.py), [`analysis/count_hits_and_hsps.py`](analysis/count_hits_and_hsps.py) | `data/raw/<dataset>/`, `data/analysis/<dataset>/` |
+| **Methods — HSP QC & Filtering** | Profile-aware QC (`--profile genome` vs `transcriptome`), nested HSP removal, residue-weighted identity & length | [`analysis/filter_hsps.py`](analysis/filter_hsps.py) | `data/analysis/<dataset>/filtered_hsps.csv` |
+| **Methods — Best HSP Selection** | One representative valid HSP per query–family with `qcovhsp`, `scovhsp`, strand, identity, bitscore & E-value | [`analysis/count_best_hsp.py`](analysis/count_best_hsp.py) | `data/analysis/<dataset>/best_hsps.csv` |
+| **Tables 3–8** | Unified 8-column adhesome prediction tables per genome/transcriptome (DB normalization & exact residue-weighted Total row) | [`analysis/summarize_adhesome.py`](analysis/summarize_adhesome.py) | `data/analysis/<dataset>/adhesome_summary.csv` |
+| **Methods — Non-Redundant Loci** | Cross-target sweep-line clustering into non-redundant strand-aware putative adhesin loci (CSV, BED6, non-double-counted Total) | [`analysis/cluster_loci.py`](analysis/cluster_loci.py) | `data/analysis/<dataset>/loci/` |
 | **Results — Multi-Genome Comparison** | Cross-assembly comparison of filtered HSPs and normalized hit densities | [`analysis/compare_datasets.py`](analysis/compare_datasets.py) | `data/analysis/comparison/` |
-| **Downstream — Windowed FASTA** | Per-family 2,000-nt genomic window multifasta extraction | [`analysis/extract_multifasta_windows.py`](analysis/extract_multifasta_windows.py) | `data/analysis/<dataset>/multifasta_windows/` |
-| **Downstream — Locus Coordinates** | Per-family first & last non-nested HSP coordinates and 2,000-nt window assignments | [`analysis/extract_coordinates.py`](analysis/extract_coordinates.py) | `data/analysis/<dataset>/coordinates/` |
-| **Downstream — Expression Crossover** | Intersection of genomic and transcriptomic `Hit_Name` sets per protein family | [`analysis/cross_genomic_transcriptomic.py`](analysis/cross_genomic_transcriptomic.py) | `data/analysis/<dataset>/crossover/` |
+| **Downstream — Windowed FASTA** | Per-scaffold 2,000-nt windowed degapped parasite peptide (`qseq`) multifasta extraction (unbounded scaffold coordinates) | [`analysis/extract_multifasta_windows.py`](analysis/extract_multifasta_windows.py) | `data/analysis/<dataset>/multifasta_windows/` |
+| **Downstream — Locus Coordinates** | Per-family strand-normalized first & last non-nested HSP coordinates (`Query_Def`, `Hit_ID`, `Strand`) | [`analysis/extract_coordinates.py`](analysis/extract_coordinates.py) | `data/analysis/<dataset>/coordinates/` |
+| **Downstream — Expression Crossover** | Accession-level (`Hit_ID`) intersection of genomic and transcriptomic homolog sets per protein family | [`analysis/cross_genomic_transcriptomic.py`](analysis/cross_genomic_transcriptomic.py) | `data/analysis/<dataset>/crossover/` |
+| **Phase B1 — Domain & Topology Deconvolution** | Non-circular Pfam-A + `tmbed` + `deepsig` deconvolution of complete WBPS18 proteins (surface adhesins vs. intracellular linkers & sarcomeric FNIII/Ig confounders) | [`analysis/deconvolve_adhesome.py`](analysis/deconvolve_adhesome.py), [`scripts/run_proteome_annotation.sh`](scripts/run_proteome_annotation.sh) | `data/analysis/deconvolution/` |
+| **Phase B2 — GFF3 Gene Reconciliation** | Intersects genomic homology intervals against coordinate-matched `WBPS18.annotations.gff3` (annotated genes as primary unit + exon-splitting ratio) | [`analysis/reconcile_gff3_loci.py`](analysis/reconcile_gff3_loci.py) | `data/analysis/<dataset>/genome/gff3_reconciliation/` |
+| **Phase B3 — Assembly QC & `miniprot` Audit** | Nuclear/mtDNA assembly QC + spliced `miniprot` cross-assembly gene completeness & contig-edge truncation audit | [`analysis/audit_assemblies.py`](analysis/audit_assemblies.py), [`scripts/run_miniprot_audit.sh`](scripts/run_miniprot_audit.sh) | `data/analysis/assembly_audit/` |
+| **Phase B4 — Within-Study RNA-Seq Atlas** | ENA-verified 32-run manifest (`PRJNA1108604`, `PRJNA1218421`, `PRJNA733169`), decoy-aware `salmon`, strictly within-study DE & Fisher tier enrichment | [`data/rnaseq_manifest.json`](data/rnaseq_manifest.json), [`scripts/run_rnaseq_salmon.sh`](scripts/run_rnaseq_salmon.sh), [`analysis/analyze_rnaseq_expression.py`](analysis/analyze_rnaseq_expression.py) | `data/analysis/rnaseq/` |
+| **Phase B5 — Comparative Orthology Context** | Descriptive comparative ortholog mapping from real 6-column `WBPS18.orthologs.tsv.gz` across cestodes, trematodes, fungi & metazoa | [`analysis/annotate_orthology.py`](analysis/annotate_orthology.py) | `data/analysis/orthology/` |
+| **Supporting — FNIII Inflation Control** | Gene-level HC3-robust OLS & leave-giant-out sensitivity testing whether Fibronectin HSP abundance survives length, exon & repeat confounding | [`analysis/analyze_fniii_inflation.py`](analysis/analyze_fniii_inflation.py) | `data/analysis/fniii_inflation/` |
+| **Supporting — Cyst Proteome Lookup** | Exact `TsM_` ID lookup against Navarrete-Perea et al. (2017, S2 Data) cyst proteomics for orthogonal protein-existence evidence | [`analysis/annotate_cyst_proteomics.py`](analysis/annotate_cyst_proteomics.py) | `data/analysis/proteomics_support/` |
 | **Fast Reproducible Walkthrough** | Executable end-to-end demo notebook with tables and summary figures | [`notebooks/01_taenia_solium_adhesome_pipeline_demo.ipynb`](notebooks/01_taenia_solium_adhesome_pipeline_demo.ipynb) | `data/raw/demo/`, `data/analysis/demo/` |
 
 ---
@@ -114,21 +119,24 @@ taenia-solium-adhesome/
 │   ├── run_mmseqs_gpu.sh                           # Translated MMseqs2-GPU search (--search-type 2, --gpu 1)
 │   └── run_pipeline.sh                             # End-to-end orchestrator (--demo, XML, or MMseqs2 TSV)
 ├── src/                                            # Core Python library & raw extraction (/src -> data/raw)
-│   ├── config.py                                   # Parameter dataclasses, defaults & JSON config loader
-│   ├── families.py                                 # 25-family regex/substring matchers & DB counter
-│   ├── blast_parser.py                             # Constant-memory streaming BLAST XML & MMseqs2 TSV parser
+│   ├── config.py                                   # Parameter dataclasses, genome/transcriptome profiles & JSON loader
+│   ├── families.py                                 # 25-family regex matchers (word_plural + UniProt aliases) & DB counter
+│   ├── blast_parser.py                             # Constant-memory streaming BLAST XML & MMseqs2 16-col TSV parser
 │   ├── hsp_filters.py                              # Validity, non-nested filters, coverage & best-HSP rules
+│   ├── fetch_uniprot_adhesins.py                   # Reproducible UniProtKB REST / local archive curation + CD-HIT
 │   ├── prepare_reference_db.py                     # FASTA title deduplication & Table 2 counts
 │   └── prepare_raw_metrics.py                      # Raw Hit/HSP/DB count extraction -> data/raw/
 ├── analysis/                                       # Downstream analysis CLI modules (/analysis -> data/analysis)
 │   ├── count_hits_and_hsps.py                      # Total Hit IDs & unfiltered HSPs per family
-│   ├── filter_hsps.py                              # Filtered non-nested HSP counts, weighted identity & length
-│   ├── count_best_hsp.py                           # Best valid HSP per query–family (qcovhsp, scovhsp, bitscore)
-│   ├── summarize_adhesome.py                       # Unified Tables 3–8 generator with DB normalization
+│   ├── filter_hsps.py                              # Profile-aware filtered non-nested HSP counts & weighted metrics
+│   ├── count_best_hsp.py                           # Best valid HSP per query–family (qcovhsp, scovhsp, strand, bitscore)
+│   ├── summarize_adhesome.py                       # Unified Tables 3–8 generator with DB normalization & exact Total row
+│   ├── cluster_loci.py                             # Cross-target sweep-line clustering -> non-redundant loci CSV + BED6
+│   ├── benchmark_search_engines.py                 # Quantitative BLASTX vs. MMseqs2-GPU concordance benchmark
 │   ├── compare_datasets.py                         # Multi-genome / transcriptome comparative matrices
-│   ├── extract_multifasta_windows.py               # 2,000-nt genomic window multifasta extraction
-│   ├── extract_coordinates.py                      # First/last non-nested HSP coordinates per family
-│   └── cross_genomic_transcriptomic.py             # Genomic vs. transcriptomic Hit_Name intersection
+│   ├── extract_multifasta_windows.py               # Per-scaffold 2,000-nt windowed degapped query peptide FASTAs
+│   ├── extract_coordinates.py                      # Strand-normalized first/last HSP coordinates (Query_Def, Hit_ID, Strand)
+│   └── cross_genomic_transcriptomic.py             # Accession-level (Hit_ID) genomic vs. transcriptomic intersection
 ├── data/
 │   ├── datasets.json                               # Machine-readable input manifest (accessions, metadata, URLs)
 │   ├── README.md                                   # NCBI accessions, UniProtKB curation & data policy
@@ -220,23 +228,28 @@ bash scripts/download_data.sh --all
 | **Peruvian–Huancayo Genome** | [`GCA_002082475.1`](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_002082475.1/) / [`PRJNA183343`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343) | `Taenia_v01` | 114.4 Mb | 17,123 / 39.8 kb | Contig | [NCBI FTP `.fna.gz`](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/082/475/GCA_002082475.1_Taenia_v01/GCA_002082475.1_Taenia_v01_genomic.fna.gz) |
 | **Peruvian–Puno/Huancayo Hybrid** | [`GCA_002221735.1`](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_002221735.1/) / [`PRJNA183343`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343) | `solium_assembly_v2.54` | 116.4 Mb | 17,271 / 44.0 kb | Contig | [NCBI FTP `.fna.gz`](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/221/735/GCA_002221735.1_solium_assembly_v2.54/GCA_002221735.1_solium_assembly_v2.54_genomic.fna.gz) |
 | **Chinese Genome** | Hou et al. (2009) *(not in NCBI/ENA)* | Chinese assembly | 128.4 Mb | 5,651 / 293.0 kb | Scaffold | Place manually at `data/raw/genomes/china_genome.fna` |
-| **Larval Transcriptome (CDS)** | [`PRJNA170813`](https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/) (`WBPS18`) | Tsai et al. (2013) | — | — | Transcripts | [EBI FTP `CDS_transcripts.fa.gz`](https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa.gz) |
-| **Larval Transcriptome (mRNA)** | [`PRJNA170813`](https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/) (`WBPS18`) | Tsai et al. (2013) | — | — | Transcripts | [EBI FTP `mRNA_transcripts.fa.gz`](https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa.gz) |
+| **WBPS18 Predicted CDS Models** | [`PRJNA170813`](https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/) (`WBPS18`) | Tsai et al. (2013) | — | — | Gene Models | [EBI FTP `CDS_transcripts.fa.gz`](https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa.gz) |
+| **WBPS18 Predicted mRNA Models** | [`PRJNA170813`](https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/) (`WBPS18`) | Tsai et al. (2013) | — | — | Gene Models | [EBI FTP `mRNA_transcripts.fa.gz`](https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa.gz) |
+
+> **Provenance note:** WBPS18 `CDS_transcripts.fa` and `mRNA_transcripts.fa` are genome-derived predicted gene models (99.91% exact sequence identity across shared IDs) — they provide **annotation support**, not independent larval expression evidence. Independent transcriptomic expression is analyzed via real public ENA RNA-seq runs (`PRJNA1108604`, `PRJNA1218421`, `PRJNA733169`) in [`data/rnaseq_manifest.json`](data/rnaseq_manifest.json). Download the complete coordinate-matched WBPS18 bundle (`genomic.fa`, `annotations.gff3`, `protein.fa`, `CDS`, `mRNA`, `orthologs.tsv`) with `bash scripts/download_data.sh --wbps18-bundle`.
 
 ### Reference Adhesin-Like Protein Library (Table 2)
 
-1. Retrieve adhesion-related protein sequences from archived [**UniProtKB/Swiss-Prot `2024_05`**](https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_05/knowledgebase/uniprot_sprot-only2024_05.tar.gz) and [**UniProtKB/TrEMBL `2024_03`**](https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_03/knowledgebase/knowledgebase2024_03.tar.gz) (or query [UniProtKB](https://www.uniprot.org/uniprotkb)) using the `protein_name` keywords and Pfam entries ([`PF00041`](https://www.ebi.ac.uk/interpro/entry/pfam/PF00041/), [`PF05720`](https://www.ebi.ac.uk/interpro/entry/pfam/PF05720/), [`PF07675`](https://www.ebi.ac.uk/interpro/entry/pfam/PF07675/)) logged in [`data/datasets.json`](data/datasets.json).
-2. Cluster near-duplicate sequences at 90% identity using CD-HIT v4.8.1:
-   ```bash
-   cd-hit -i data/raw/uniprot_adhesins_raw.fasta -o data/raw/uniprot_adhesins_cdhit90.fasta -c 0.90 -n 5 -T 8 -M 0
-   ```
-3. Deduplicate identical FASTA headers (reproducing the manuscript's `unique_term` filtering step) and generate Table 2 per-family counts:
-   ```bash
-   python -m src.prepare_reference_db \
-     -i data/raw/uniprot_adhesins_cdhit90.fasta \
-     -o data/raw/adhesin_reference_unique.fasta \
-     --counts-csv data/raw/reference_library_table2.csv
-   ```
+Build the reference database reproducibly using [`src/fetch_uniprot_adhesins.py`](src/fetch_uniprot_adhesins.py) either from archived [**UniProtKB/Swiss-Prot `2024_05`**](https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_05/knowledgebase/uniprot_sprot-only2024_05.tar.gz) + [**UniProtKB/TrEMBL `2024_03`**](https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_03/knowledgebase/knowledgebase2024_03.tar.gz) FASTAs or directly via the UniProtKB REST API (using `--exclude-taxid 6204` before CD-HIT clustering to exclude *T. solium* self-matches and eliminate circularity):
+
+```bash
+# Option A: Filter local UniProtKB FASTA/FASTA.GZ archives, exclude T. solium self-matches, cluster (CD-HIT 90%), and deduplicate
+python -m src.fetch_uniprot_adhesins \
+  --mode filter-local \
+  -i data/raw/uniprot_sprot.fasta.gz data/raw/uniprot_trembl.fasta.gz \
+  --exclude-taxid 6204 \
+  --run-cdhit --cdhit-as 0.80 --threads 8 \
+  -o data/raw/adhesin_reference_unique.fasta \
+  --counts-csv data/raw/reference_library_table2.csv
+
+# Option B: Inspect or stream directly from UniProtKB REST API
+python -m src.fetch_uniprot_adhesins --mode print-query
+```
 
 ---
 
@@ -316,13 +329,22 @@ bash scripts/run_mmseqs_gpu.sh \
   -o data/raw/mmseqs_tsv/transcriptome_cds_mmseqs.tsv \
   --gpu 1 -t 8 --tmp-dir /path/to/nvme_tmp/transcriptome
 
-# 3. Run the full downstream adhesome & crossover pipeline directly on MMseqs2 TSVs
+# 3. Run the full downstream adhesome, locus-clustering & crossover pipeline directly on MMseqs2 TSVs
 bash scripts/run_pipeline.sh \
   --dataset mexico_mmseqs \
   --genome-hits data/raw/mmseqs_tsv/mexico_mmseqs.tsv \
   --transcriptome-hits data/raw/mmseqs_tsv/transcriptome_cds_mmseqs.tsv \
   --db-fasta data/raw/adhesin_reference_unique.fasta
+
+# 4. Quantitatively benchmark MMseqs2-GPU concordance against BLASTX on the same queries (e.g. CDS transcriptome)
+python -m analysis.benchmark_search_engines \
+  --reference data/raw/blast_xml/transcriptome_cds_blastx.xml \
+  --candidate data/raw/mmseqs_tsv/transcriptome_cds_mmseqs.tsv \
+  --profile transcriptome \
+  -o data/analysis/benchmark/transcriptome_cds
 ```
+
+> **Note on BLASTX vs. MMseqs2-GPU equivalence:** Empirically, MMseqs2-GPU (`ae60ef69`) in **`--translation-mode 0` (ORF mode, default)** achieves exact base-pair and strand parity with BLASTX on multi-exon `+`/`-` genomic loci, whereas `--translation-mode 1` exhibits a +1 bp reverse-frame coordinate offset and bridges across short introns. Always keep `--translation-mode 0` as the validated GPU mode, verify MMseqs2 vs. BLASTX concordance on a held-out real genomic/CDS subset using `analysis/benchmark_search_engines.py` (which reports 1-to-1 interval IoU, base-pair IoU, and split/merge counts), and run exact `blastp`/`hmmsearch` directly on complete `WBPS18.protein.fa` gene models for the primary catalog.
 
 ### Running Individual Analysis Modules & Overriding Parameters
 Every module supports `--help`, `--config <json>`, and explicit CLI overrides:
@@ -363,30 +385,36 @@ python -m analysis.extract_multifasta_windows \
 | Minimum alignment length | `>= 50` aa | `--min-align-len` | Inclusive `>=` threshold |
 | Maximum E-value | `<= 1e-10` | `--max-evalue` | Inclusive `<=` threshold |
 | Minimum sequence identity | `>= 30%` | `--min-identity` | Inclusive `>=` threshold (`identities / align_len * 100`) |
-| Query HSP coverage (`qcovhsp`) | `>= 70%` | `--min-qcov` | Enforced in `filter_hsps`, `count_best_hsp`, `summarize_adhesome` (pass `0` to disable; disabled by default on multi-kb scaffold window/coordinate extractors) |
-| Subject HSP coverage (`scovhsp`) | `>= 70%` | `--min-scov` | Inclusive `>=` threshold (pass `0` to disable) |
+| Query/subject HSP coverage (`qcovhsp`/`scovhsp`) | `genome` & `transcriptome`: diagnostic (`null`); `transcriptome_strict_70`: `>= 70%` | `--profile genome\|transcriptome\|transcriptome_strict_70`, `--min-qcov`, `--min-scov` | Reported diagnostically in primary profiles so multi-domain adhesins (Fibronectin/Laminin/Cadherin) are preserved; `transcriptome_strict_70` retained for sensitivity analysis |
+| Family matching mode | `word_plural` (+ UniProt aliases) | `--match-mode` | Unified across all pipeline stages; prevents `Protocadherin` → `Cadherin` bleed and captures `Pleckstrin`/`Catulin`/`Adhesion GPCR` variants |
 | Best-HSP ranking mode | `bitscore` | `--selection-mode` | Highest `bit_score`, ties broken by longest `align_len` (`original` available for legacy parity) |
-| Best-HSP grouping scope | `query_family` | `--group-by` | One best HSP per `(query, family)` pair (`hit_family` available for legacy per-hit mode) |
-| Genomic window size | `2000` nt | `--window-size` | Used by multifasta & coordinate extractors |
-| Genome position limit | `180000` nt | `--genome-limit` | Default cap for windowed multifasta (`0` = no limit) |
-| Protein families | 25 families | `--families` / config JSON | Exact canonical list from Table 2 |
+| Best-HSP grouping scope | `query_family` | `--group-by` | One best HSP per `(query, family)` pair (use `analysis/cluster_loci.py` for multi-gene genomic scaffolds) |
+| Locus clustering | `merge_distance = 0`, strand-specific | `--merge-distance`, `--merge-strands` | Sweep-line interval clustering across all target proteins (`loci.csv`, `loci.bed`, `loci_summary.csv`) |
+| Genomic window size | `2000` nt | `--window-size` | Per-scaffold strand-normalized binning (`--pool-scaffolds` for legacy pooled mode) |
+| Genome position limit | `0` (unbounded) | `--genome-limit` | No silent 180 kb truncation on long scaffolds |
+| Multifasta sequence source | `query` (degapped `qseq`) | `--sequence-source`, `--keep-gaps` | Extracts translated *T. solium* query peptide by default (`subject` available for UniProt `hseq`) |
+| Protein families | 25 families | `--families` / config JSON | Canonical list from Table 2 (with `Pleckstrin Homology Domain` spelling corrected) |
 
 ### Key Output Schemas
 
-- **`adhesome_summary.csv`** *(reproduces Tables 3–8)*:
+- **`adhesome_summary.csv`** *(reproduces Tables 3–8 with exact residue-weighted Total identity)*:
   `Protein_Family, Total_BLAST_Hits, DB_Unique_Proteins, Normalized_BLAST_Hits, Total_HSPs, Total_Filtered_HSPs, Avg_Identity_Filtered_HSPs (%), Avg_Filtered_HSP_Align_Length`
+- **`loci/loci.csv`** & **`loci/loci.bed`** *(non-redundant putative adhesin loci)*:
+  `Locus_ID, Query_Def, Strand, Locus_Start, Locus_End, Locus_Span_nt, Primary_Family, All_Matched_Families, Best_Hit_ID, Best_Hit_Def, Best_BitScore, Best_EValue, Best_Identity (%), Best_Align_Length, Best_QCovHSP (%), Best_SCovHSP (%), Supporting_Hits_Count, Supporting_HSPs_Count`
+- **`loci/loci_summary.csv`** *(zero double-counting across families)*:
+  `Protein_Family, Non_Redundant_Loci, Avg_Best_Identity (%), Avg_Best_Align_Length, Avg_Best_BitScore, Median_Supporting_Hits`
 - **`filtered_hsps.csv`**:
   `Protein_Family, Total_Filtered_HSPs, Avg_Identity_Filtered_HSPs (%), Avg_Filtered_HSP_Align_Length`
 - **`best_hsps.csv`**:
   `Protein_Family, Best_HSPs_Count, Avg_QCovHSP, Avg_SCovHSP, Avg_Identity, Avg_Align_Length, Avg_BitScore, Avg_EValue`
 - **`best_hsp_records.csv`** *(optional via `--records-output`)*:
-  `Query_Def, Protein_Family, Hit_ID, Hit_Def, BitScore, Align_Length, Identity (%), EValue, QCovHSP (%), SCovHSP (%)`
+  `Query_Def, Protein_Family, Hit_ID, Hit_Def, Strand, Query_Start, Query_End, BitScore, Align_Length, Identity (%), EValue, QCovHSP (%), SCovHSP (%)`
 - **`coordinates/resultados_<family>_first_last.csv`**:
-  `Hit_Name, Window_Coords, Query_Start, Query_End, Sbjct_Start, Sbjct_End`
+  `Query_Def, Hit_ID, Hit_Name, Strand, Window_Coords, Query_Start, Query_End, Sbjct_Start, Sbjct_End`
 - **`crossover/crossover_summary_all_families.csv`**:
   `Protein_Family, Total Transcriptomic Hits, Total Genomic Hits, Total Common Hits`
 - **`crossover/<family>/common_hits.txt`**:
-  Deterministic newline-delimited list of shared `Hit_Name` identifiers (header `Hit_Name`).
+  Deterministic newline-delimited list of shared `Hit_ID` accessions (auto-falls back to `Hit_Name` for legacy CSVs).
 
 ---
 

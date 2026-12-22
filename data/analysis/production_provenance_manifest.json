@@ -1,0 +1,311 @@
+{
+  "created_utc": "2026-12-22T10:09:47.057449+00:00",
+  "study": "Taenia solium multi-layer adhesome mapping and characterization",
+  "gates": {
+    "G1_Frozen_WBPS18_And_UniProt": "PASS (WBPS18 PRJNA170813 bundle + 3 public NCBI assemblies; UniProt 2026_04 frozen 1,015,762 raw -> 535,431 non-self / 535,561 inclusive CD-HIT 90% reps; 195 OX=6204 excluded pre-clustering; China excluded)",
+    "G2_Coordinate_Integrity": "PASS (0 Unknown_SeqID_Mismatch intervals on WBPS18 GFF3; 90.5% exonic)",
+    "G3_Cross_Assembly_MtDNA_Exclusion": "PASS (Huancayo 4 mtDNA contigs, Puno/Huancayo 8 mtDNA contigs auto-detected & excluded; 0/87 Tier-1 and 0/411 Pfam-adhesome unmapped)",
+    "G4_Search_Engine_Concordance": "CONDITIONAL_PASS_HYBRID (Gold-standard NCBI blastp for proteome & blastx for CDS transcriptome; validated MMseqs2 --translation-mode 0 -s 5.7 --min-length 50 for full genomes with exact 210/210 parity vs GPU MMseqs2, 0 strand errors, 0 intron bridges, 95.8% WBPS18 gene recall)",
+    "G5_RNAseq_Within_Study_And_QC": "PASS (32/32 runs decoy-aware Salmon quantified; strict >=30% QC passes 21/21 PRJNA1218421; calibrated >=10% QC recovers 9/9 PRJNA1108604 with 3.5-7.2M mapped pairs/run; PRJNA733169 strictly descriptive; zero cross-BioProject DE)",
+    "G6_Confounding_And_Sensitivity": "PASS (PRJNA1108604 host-confounding flagged on racemose wall & 6-permutation pairing sensitivity run; PRJNA1218421 single-pig pooled design noted)",
+    "G7_Biological_Discipline": "PASS (Distinguished raw HSPs, filtered HSPs, intervals, unique genes, Pfam+topology tiers, FNIII/length/repeat HC3 OLS + 500-bootstrap leave-giant-out, expression, orthology scope, and Navarrete-Perea cyst proteomics)"
+  },
+  "manifests": [
+    {
+      "path": "data/analysis/cyst_proteomics/proteomics_support_manifest.json",
+      "sha256": "fb1e09fb5795d7c74250311f61b255bcf4460ab747a5f5f7cc890b795eb25fff",
+      "size_bytes": 3843
+    },
+    {
+      "path": "data/analysis/fniii_inflation/fniii_inflation_manifest.json",
+      "sha256": "ba61c19456342cfd36a96bbf3f135123919c365c84773518bcf9178850be5f3b",
+      "size_bytes": 12062
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/heldout_cds_blastx.xml.manifest.json",
+      "sha256": "824182c31ca3c43787d9808d512e5ae64d36c6dcb0e2b8a62290dd64b002edaa",
+      "size_bytes": 816
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/heldout_cds_mmseqs_tm0.tsv.manifest.json",
+      "sha256": "fff04588d15f49e4d355f9170a74f960dde36a7a93d875e5680e440dc7b81f45",
+      "size_bytes": 1242
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/heldout_cds_mmseqs_tm0_alt10.tsv.manifest.json",
+      "sha256": "b5aea40570e9b3faf21d1699c63f1e496e41c4c3fac7941acca028fa285fa081",
+      "size_bytes": 1250
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/heldout_scaffolds_blastx.xml.manifest.json",
+      "sha256": "7cbd65813090ff870c175805c59a18a5df565a024fb7e7aef32d4c7eb2e79d33",
+      "size_bytes": 839
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/heldout_scaffolds_mmseqs_tm0.tsv.manifest.json",
+      "sha256": "c68f60e0a1b6568e7b1648faed3f64379db63149a9febe9bd8695f962ec5c207",
+      "size_bytes": 1253
+    },
+    {
+      "path": "data/analysis/orthology_context/orthology_analysis_manifest.json",
+      "sha256": "0ccf1ccb6780427635e7381c89cc8490e62b28c238a603f43d89d558aae2dde7",
+      "size_bytes": 5863
+    },
+    {
+      "path": "data/analysis/provenance_history/pre_round1.json",
+      "sha256": "262ba20d4049df93eb241f001f01666c2edc05a926a9203018485ec5065ec34a",
+      "size_bytes": 13738
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/rnaseq_analysis_manifest.json",
+      "sha256": "020dd552362b73eef018a3124040aa622814f38a8c788890e779a5b990c38972",
+      "size_bytes": 14278
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/rnaseq_analysis_manifest.json",
+      "sha256": "d3a5d3224c5ba88100f629fe9ba3093d3464d2e90539452702a93f701721e098",
+      "size_bytes": 10762
+    },
+    {
+      "path": "data/analysis/rnaseq_egg_atlas/rnaseq_analysis_manifest.json",
+      "sha256": "f54d27cd2edd28e63cdb105842b6b06aff676dabfb0b3210b5b0c5093d859f7f",
+      "size_bytes": 2123
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR14668032/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR14668033/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28956998/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28956999/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957000/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957001/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957002/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957003/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957004/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957005/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957006/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203139/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203140/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203141/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203142/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203143/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203144/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203145/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203146/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203147/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203148/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203149/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203150/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203151/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203152/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203153/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203154/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203155/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203156/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203157/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203158/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203159/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/salmon_index_decoy/index_manifest.json",
+      "sha256": "dbb19cfb85e126e2021b489a75a73514f4115ff487fb10b26370109e7241e459",
+      "size_bytes": 673
+    },
+    {
+      "path": "data/raw/blast_db/adhesin_inclusive_db.manifest.json",
+      "sha256": "228c9cf9c2dfb7ba7b04b3d94a000d2b8e6f68c13e7a783437d633181a846007",
+      "size_bytes": 529
+    },
+    {
+      "path": "data/raw/blast_db/adhesin_nonself_db.manifest.json",
+      "sha256": "93ff7a27e2cea8e69402d18effab6c3a16979c3a1d149c19e2e10065aec8a3e9",
+      "size_bytes": 521
+    },
+    {
+      "path": "data/raw/blast_xml/wbps18_cds_inclusive_blastx.xml.manifest.json",
+      "sha256": "25e03d223c6f50363c724427e529a7f32f7fe41ae064206355150a4cfae48e26",
+      "size_bytes": 852
+    },
+    {
+      "path": "data/raw/blast_xml/wbps18_cds_nonself_blastx.xml.manifest.json",
+      "sha256": "0f7e3a890b49d5c71a8b3cf349f6218f182a1b3ba6630602cec1b5defb899f94",
+      "size_bytes": 824
+    },
+    {
+      "path": "data/raw/blast_xml/wbps18_proteome_nonself_blastp.xml.manifest.json",
+      "sha256": "442209a2a00beb08e057a0db6e1a82f98788271c0ff10d714024887763c2be62",
+      "size_bytes": 526
+    },
+    {
+      "path": "data/raw/mmseqs_tsv/huancayo_nonself_genome_mmseqs.tsv.manifest.json",
+      "sha256": "3917ffca380cfd5d5541bb61d029cf59a2b0fdc1de5109a2407d84e02ea1ec2a",
+      "size_bytes": 758
+    },
+    {
+      "path": "data/raw/mmseqs_tsv/mexico_nonself_genome_mmseqs.tsv.manifest.json",
+      "sha256": "66b2d73a5d75df4c53d8b5227f6a316a65f20a1da5d82e35eded6066f48b53b1",
+      "size_bytes": 752
+    },
+    {
+      "path": "data/raw/mmseqs_tsv/puno_huancayo_nonself_genome_mmseqs.tsv.manifest.json",
+      "sha256": "03f64f90656ae978b17acfa76dc6e0f7cca6cb603a450e395bc0d8bf1f6feb8e",
+      "size_bytes": 773
+    },
+    {
+      "path": "data/raw/mmseqs_tsv/wbps18_inclusive_genome_mmseqs.tsv.manifest.json",
+      "sha256": "b0098d9366eb46b1ac1bffda2b66bef841a2f2d6d44012136986eabfe394b84f",
+      "size_bytes": 774
+    },
+    {
+      "path": "data/raw/mmseqs_tsv/wbps18_nonself_genome_mmseqs.tsv.manifest.json",
+      "sha256": "09b3979ee9d7d38224ff1ad17c899d4eae0e9d70a72c4d727d32ce316b69e9d8",
+      "size_bytes": 768
+    },
+    {
+      "path": "data/raw/reference_library_manifest_inclusive.json",
+      "sha256": "83d7f7b67bc48af87b164cbcfb2f0ef4d601e9c15246bc200991565158ea5a9b",
+      "size_bytes": 1088
+    },
+    {
+      "path": "data/raw/reference_library_manifest_nonself.json",
+      "sha256": "6b98ac830606613631f38678fdc04af9570c2445ce0bcfe5b20c1b9f82557d97",
+      "size_bytes": 1082
+    },
+    {
+      "path": "data/rnaseq_manifest.json",
+      "sha256": "cb6bb6e84ccf360e5a192329352cefc62d67eba4ebf4a66f16557225739fb62a",
+      "size_bytes": 65768
+    },
+    {
+      "path": "figures/figures_manifest.json",
+      "sha256": "896d8520a47a56d5f6f0a1d691c25554cbc937b75c9761106f205e28d96883b9",
+      "size_bytes": 9825
+    }
+  ],
+  "updated_utc": "2026-12-22T10:34:14.194832+00:00"
+}

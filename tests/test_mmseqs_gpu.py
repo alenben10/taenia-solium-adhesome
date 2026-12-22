@@ -84,7 +84,7 @@ def _reverse_complement(dna_seq: str) -> str:
 
 
 def _format_tsv_row(values: dict[str, object], columns: tuple[str, ...] = MMSEQS_DEFAULT_COLUMNS) -> str:
-    return "\t".join(str(values[col]) for col in columns)
+    return "\t".join(str(values.get(col, "")) for col in columns)
 
 
 def _xml_to_mmseqs_tsv(
@@ -118,6 +118,7 @@ def _xml_to_mmseqs_tsv(
                 "tlen": hit.hit_len,
                 "qheader": hit.query_def,
                 "theader": theader,
+                "qaln": hsp.qseq,
                 "taln": hsp.hseq,
             }
             lines.append(_format_tsv_row(row, columns=columns))
@@ -148,6 +149,7 @@ def test_mmseqs_headered_and_headerless_parsing_and_autodetect(tmp_path: Path) -
             "tlen": 200,
             "qheader": "contig_1 synthetic fibronectin locus",
             "theader": "sp|P02751|FINC_HUMAN Fibronectin type-III domain protein",
+            "qaln": "ACDEFGHIKLMNPQRSTVWY" * 3,
             "taln": "ACDEFGHIKLMNPQRSTVWY" * 3,
         },
         {
@@ -165,6 +167,7 @@ def test_mmseqs_headered_and_headerless_parsing_and_autodetect(tmp_path: Path) -
             "tlen": 150,
             "qheader": "contig_2 reverse cadherin locus",
             "theader": "sp|P12830|CADH1_HUMAN Epithelial cadherin precursor",
+            "qaln": "MKLPVQSTGRAW" * 5,
             "taln": "MKLPVQSTGRAW" * 5,
         },
     ]
@@ -209,6 +212,7 @@ def test_mmseqs_headered_and_headerless_parsing_and_autodetect(tmp_path: Path) -
         hit_to=154,
         hseq="ACDEFGHIKLMNPQRSTVWY" * 3,
         bit_score=245.5,
+        qseq="ACDEFGHIKLMNPQRSTVWY" * 3,
     )
     assert second.hsps[0].query_from == 400
     assert second.hsps[0].query_to == 71
@@ -666,14 +670,31 @@ def test_exact_numerical_parity_xml_vs_mmseqs_tsv(tmp_path: Path) -> None:
     tsv_path = tmp_path / "blastx_genome_demo_equiv.tsv"
     _xml_to_mmseqs_tsv(DEMO_GENOME_XML, tsv_path, include_header=True)
 
-    # Direct record-by-record parity (headered and headerless TSV)
+    # Direct record-by-record parity (ignoring BLAST XML-only query_frame metadata)
     tsv_headerless = tmp_path / "blastx_genome_demo_equiv_mode0.tsv"
     _xml_to_mmseqs_tsv(DEMO_GENOME_XML, tsv_headerless, include_header=False)
     xml_records: list[HitRecord] = list(iter_blast_hits(DEMO_GENOME_XML, include_sequences=True))
     tsv_records: list[HitRecord] = list(iter_blast_hits(tsv_path, include_sequences=True))
     tsv_m0_records: list[HitRecord] = list(iter_blast_hits(tsv_headerless, include_sequences=True))
-    assert tsv_records == xml_records
-    assert tsv_m0_records == xml_records
+    assert tsv_m0_records == tsv_records
+    assert len(tsv_records) == len(xml_records)
+    for t_rec, x_rec in zip(tsv_records, xml_records, strict=True):
+        assert (t_rec.hit_id, t_rec.hit_def, t_rec.hit_len, t_rec.query_def, t_rec.query_len) == (
+            x_rec.hit_id,
+            x_rec.hit_def,
+            x_rec.hit_len,
+            x_rec.query_def,
+            x_rec.query_len,
+        )
+        assert len(t_rec.hsps) == len(x_rec.hsps)
+        for t_h, x_h in zip(t_rec.hsps, x_rec.hsps, strict=True):
+            assert (
+                t_h.align_len, t_h.identity, t_h.evalue, t_h.query_from, t_h.query_to,
+                t_h.hit_from, t_h.hit_to, t_h.hseq, t_h.bit_score, t_h.qseq, t_h.strand,
+            ) == (
+                x_h.align_len, x_h.identity, x_h.evalue, x_h.query_from, x_h.query_to,
+                x_h.hit_from, x_h.hit_to, x_h.hseq, x_h.bit_score, x_h.qseq, x_h.strand,
+            )
 
     # 1. count_hits_and_hsps
     xml_hits, xml_hsps = count_hits_and_hsps(DEMO_GENOME_XML)
@@ -875,13 +896,16 @@ def test_mmseqs_gpu_end_to_end_pipeline(tmp_path: Path) -> None:
             f"run_pipeline.sh failed:\n{pipe_res.stdout}\n{pipe_res.stderr}"
         )
 
-        # Verify expected genomic & transcriptomic outputs
+        # Verify expected genomic & transcriptomic outputs (including non-redundant loci)
         for subset in ("genome", "transcriptome"):
             sub_dir = analysis_out_dir / subset
             assert (sub_dir / "adhesome_summary.csv").exists()
             assert (sub_dir / "filtered_hsps.csv").exists()
             assert (sub_dir / "best_hsps.csv").exists()
             assert (sub_dir / "best_hsp_records.csv").exists()
+            assert (sub_dir / "loci" / "loci.csv").exists()
+            assert (sub_dir / "loci" / "loci.bed").exists()
+            assert (sub_dir / "loci" / "loci_summary.csv").exists()
             assert (sub_dir / "coordinates").is_dir()
             assert (sub_dir / "multifasta_windows").is_dir()
 
@@ -908,10 +932,13 @@ def test_mmseqs_gpu_end_to_end_pipeline(tmp_path: Path) -> None:
         for family in ("Fibronectin", "Cadherin", "Lectin", "Laminin", "Integrin"):
             assert gen_best_counts.get(family, 0) >= 1
 
-        # Multifasta windows for Fibronectin must be non-empty
-        fn_window_fasta = analysis_out_dir / "genome" / "multifasta_windows" / "fibronectin_0_2000.fasta"
-        assert fn_window_fasta.exists()
-        assert len(list(SeqIO.parse(fn_window_fasta, "fasta"))) >= 2
+        # Multifasta windows for Fibronectin must be non-empty (grouped per scaffold)
+        fn_window_fastas = sorted(
+            (analysis_out_dir / "genome" / "multifasta_windows").glob("fibronectin_*.fasta")
+        )
+        assert len(fn_window_fastas) >= 2
+        total_fn_seqs = sum(len(list(SeqIO.parse(p, "fasta"))) for p in fn_window_fastas)
+        assert total_fn_seqs >= 2
 
         # Coordinates directory has all 25 families with hits for expected families
         coord_files = list((analysis_out_dir / "genome" / "coordinates").glob("resultados_*_first_last.csv"))

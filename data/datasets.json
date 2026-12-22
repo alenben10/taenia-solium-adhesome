@@ -28,6 +28,7 @@
       "bioproject_url": "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA170813",
       "download_url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/870/725/GCA_001870725.1_MEX_genome_complete.1-6-13/GCA_001870725.1_MEX_genome_complete.1-6-13_genomic.fna.gz",
       "local_path": "data/raw/genomes/mexico_GCA_001870725.1.fna",
+      "coordinate_mismatch_note": "NCBI GenBank GCA_001870725.1 contains 13,131 scaffolds with GenBank contig accessions (MEX_genome_complete.1-6-13) and does NOT share sequence IDs or coordinates with WormBase ParaSite WBPS18 PRJNA170813 (11,237 scaffolds). Always use the matched wbps18_matched_bundle genomic.fa + annotations.gff3 for gene-model reconciliation.",
       "citation": "Aguilar-Díaz et al. (2012); Tsai et al. (2013), Nature 496:57-63"
     },
     {
@@ -53,6 +54,7 @@
       "bioproject_url": "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343",
       "download_url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/082/475/GCA_002082475.1_Taenia_v01/GCA_002082475.1_Taenia_v01_genomic.fna.gz",
       "local_path": "data/raw/genomes/huancayo_GCA_002082475.1.fna",
+      "mitochondrial_contig_note": "Whole-genome shotgun contig assembly includes mitochondrial contigs alongside nuclear contigs; audit/filter mitochondrial sequences when quantifying nuclear adhesome loci.",
       "citation": "Pajuelo (2015)"
     },
     {
@@ -78,6 +80,7 @@
       "bioproject_url": "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343",
       "download_url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/221/735/GCA_002221735.1_solium_assembly_v2.54/GCA_002221735.1_solium_assembly_v2.54_genomic.fna.gz",
       "local_path": "data/raw/genomes/puno_huancayo_GCA_002221735.1.fna",
+      "mitochondrial_contig_note": "Whole-genome shotgun contig assembly includes mitochondrial contigs alongside nuclear contigs; audit/filter mitochondrial sequences when quantifying nuclear adhesome loci.",
       "citation": "Pajuelo (2015)"
     },
     {
@@ -129,6 +132,47 @@
       "citation": "Tsai et al. (2013), Nature 496:57-63"
     }
   ],
+  "wbps18_matched_bundle": {
+    "name": "WormBase ParaSite WBPS18 PRJNA170813 Coordinate-Matched Reference Bundle",
+    "bioproject": "PRJNA170813",
+    "release": "WormBase ParaSite WBPS18",
+    "num_scaffolds": 11237,
+    "portal_url": "https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/",
+    "coordinate_compatibility_note": "Use this matched WBPS18 genomic.fa (11,237 scaffolds) together with WBPS18 annotations.gff3, protein.fa, CDS_transcripts.fa, mRNA_transcripts.fa, and orthologs.tsv for GFF3 gene-model reconciliation and proteome-level validation. Do NOT mix WBPS18 annotations.gff3 coordinates with NCBI GenBank GCA_001870725.1 (13,131 scaffolds).",
+    "files": [
+      {
+        "id": "wbps18_genomic",
+        "download_url": "https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.genomic.fa.gz",
+        "local_path": "data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.genomic.fa"
+      },
+      {
+        "id": "wbps18_annotations_gff3",
+        "download_url": "https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.annotations.gff3.gz",
+        "local_path": "data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.annotations.gff3"
+      },
+      {
+        "id": "wbps18_protein",
+        "download_url": "https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.protein.fa.gz",
+        "local_path": "data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.protein.fa"
+      },
+      {
+        "id": "wbps18_cds_transcripts",
+        "download_url": "https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa.gz",
+        "local_path": "data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa"
+      },
+      {
+        "id": "wbps18_mrna_transcripts",
+        "download_url": "https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa.gz",
+        "local_path": "data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa"
+      },
+      {
+        "id": "wbps18_orthologs",
+        "download_url": "https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.orthologs.tsv.gz",
+        "local_path": "data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.orthologs.tsv"
+      }
+    ],
+    "citation": "Tsai et al. (2013), Nature 496:57-63"
+  },
   "reference_protein_library": {
     "name": "Curated Adhesin-Like Reference Protein Library",
     "total_sequences": 1066030,
@@ -171,7 +215,7 @@
       "Catenins",
       "Fibronectins",
       "Adhesion Protein FadA",
-      "Cantulin Alpha",
+      "Catulin Alpha",
       "Cell-cell Adhesion",
       "Claudin",
       "GAIN domain",
@@ -181,10 +225,14 @@
       "Laminin",
       "Lectin",
       "Intercellular adhesion molecules",
-      "Plekstrin Homology Domain",
+      "Pleckstrin Homology Domain",
       "Selectin Superfamily",
       "Triple Helix Repeat"
     ],
+    "manuscript_spelling_notes": {
+      "Pleckstrin Homology Domain": "Spelled 'Plekstrin Homology Domain' in the original 2025 manuscript (explaining n=1 in original Table 2); src/families.py matches both spellings.",
+      "Catulin Alpha": "Spelled 'Cantulin Alpha' in the original 2025 manuscript keyword list; src/families.py matches 'Alpha catulin', 'Catulin alpha', and 'Cantulin alpha'."
+    },
     "table2_group_counts": {
       "Lectin": 181402,
       "Fibronectin": 165900,

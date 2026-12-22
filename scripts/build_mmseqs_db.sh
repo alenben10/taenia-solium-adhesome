@@ -94,11 +94,11 @@ resolve_mmseqs() {
     command -v mmseqs
     return 0
   fi
-  if [[ -f "/home/berg/bin/mmseqs" && -x "/home/berg/bin/mmseqs" ]]; then
-    echo "/home/berg/bin/mmseqs"
+  if [[ -n "${HOME:-}" && -f "${HOME}/bin/mmseqs" && -x "${HOME}/bin/mmseqs" ]]; then
+    echo "${HOME}/bin/mmseqs"
     return 0
   fi
-  echo "Error: 'mmseqs' not found in PATH (or /home/berg/bin/mmseqs). Install MMseqs2 or set MMSEQS_BIN." >&2
+  echo "Error: 'mmseqs' not found in PATH (or \$HOME/bin/mmseqs). Install MMseqs2 or set MMSEQS_BIN." >&2
   return 1
 }
 

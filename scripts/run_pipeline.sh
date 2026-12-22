@@ -9,6 +9,7 @@ DEMO_MODE=0
 GENOME_XML=""
 TRANSCRIPTOME_XML=""
 DB_FASTA=""
+GFF3_PATH=""
 DATASET=""
 PYTHON_BIN=""
 CONFIG_PATH=""
@@ -31,6 +32,8 @@ Options:
   --transcriptome-hits <path>   Optional transcriptomic BLASTX XML (-outfmt 5) or MMseqs2 TSV
   --transcriptome-xml <path>    Alias for --transcriptome-hits (accepts BLASTX XML or MMseqs2 TSV)
   --db-fasta <path>             Optional reference protein FASTA for DB normalization counts
+  --gff3 <path>                 Optional coordinate-matched WBPS18 GFF3 for Phase B2 gene-model
+                                reconciliation of genomic homology intervals
   --dataset <name>              Dataset output subdirectory name (default: 'demo' for --demo,
                                 otherwise 'custom')
   --python <executable>         Python interpreter to use (default: ./.venv/bin/python if present,
@@ -72,6 +75,11 @@ while [[ $# -gt 0 ]]; do
     --db-fasta)
       [[ $# -ge 2 ]] || { echo "Error: --db-fasta requires a file path." >&2; exit 1; }
       DB_FASTA="$2"
+      shift 2
+      ;;
+    --gff3)
+      [[ $# -ge 2 ]] || { echo "Error: --gff3 requires a file path." >&2; exit 1; }
+      GFF3_PATH="$2"
       shift 2
       ;;
     --dataset)
@@ -131,6 +139,11 @@ if [[ -n "${DB_FASTA}" && ! -f "${DB_FASTA}" ]]; then
   exit 1
 fi
 
+if [[ -n "${GFF3_PATH}" && ! -f "${GFF3_PATH}" ]]; then
+  echo "Error: GFF3 annotation file not found: ${GFF3_PATH}" >&2
+  exit 1
+fi
+
 if [[ -z "${PYTHON_BIN}" ]]; then
   if [[ -x "${REPO_ROOT}/.venv/bin/python" ]]; then
     PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
@@ -155,19 +168,25 @@ mkdir -p "${RAW_DIR}" "${ANALYSIS_DIR}"
 
 run_xml_suite() {
   local label="$1"
-  local xml_file="$2"
-  local raw_out="$3"
-  local analysis_out="$4"
+  local profile="$2"
+  local xml_file="$3"
+  local raw_out="$4"
+  local analysis_out="$5"
 
   mkdir -p "${raw_out}" "${analysis_out}"
 
   echo ""
   echo "========================================================================"
-  echo "[run_pipeline] Processing ${label} homology hits (BLASTX XML / MMseqs2 TSV)"
+  echo "[run_pipeline] Processing ${label} homology hits (profile: ${profile})"
   echo "  Input hits   : ${xml_file}"
   echo "  Raw output   : ${raw_out}"
   echo "  Analysis out : ${analysis_out}"
   echo "========================================================================"
+
+  # Prevent stale normalization tables from leaking across reruns without --db-fasta
+  if [[ -z "${DB_FASTA}" ]]; then
+    rm -f "${raw_out}/db_protein_counts.csv"
+  fi
 
   local raw_cmd=(
     "${PYTHON_BIN}" "${REPO_ROOT}/src/prepare_raw_metrics.py"
@@ -180,7 +199,7 @@ run_xml_suite() {
   if [[ -n "${CONFIG_PATH}" ]]; then
     raw_cmd+=(--config "${CONFIG_PATH}")
   fi
-  echo "[run_pipeline] Step 1/7 (${label}): prepare_raw_metrics.py"
+  echo "[run_pipeline] Step 1/8 (${label}): prepare_raw_metrics.py"
   "${raw_cmd[@]}"
 
   local cfg_args=()
@@ -188,23 +207,26 @@ run_xml_suite() {
     cfg_args=(--config "${CONFIG_PATH}")
   fi
 
-  echo "[run_pipeline] Step 2/7 (${label}): count_hits_and_hsps.py"
+  echo "[run_pipeline] Step 2/8 (${label}): count_hits_and_hsps.py"
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/count_hits_and_hsps.py" \
     --input "${xml_file}" \
     --output-dir "${analysis_out}" \
     ${cfg_args[@]+"${cfg_args[@]}"}
 
-  echo "[run_pipeline] Step 3/7 (${label}): filter_hsps.py"
+  echo "[run_pipeline] Step 3/8 (${label}): filter_hsps.py (--profile ${profile})"
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/filter_hsps.py" \
     --input "${xml_file}" \
     --output "${analysis_out}/filtered_hsps.csv" \
+    --unique-totals-output "${analysis_out}/filtered_unique_totals.json" \
+    --profile "${profile}" \
     ${cfg_args[@]+"${cfg_args[@]}"}
 
-  echo "[run_pipeline] Step 4/7 (${label}): count_best_hsp.py"
+  echo "[run_pipeline] Step 4/8 (${label}): count_best_hsp.py (--profile ${profile})"
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/count_best_hsp.py" \
     --input "${xml_file}" \
     --output "${analysis_out}/best_hsps.csv" \
     --records-output "${analysis_out}/best_hsp_records.csv" \
+    --profile "${profile}" \
     ${cfg_args[@]+"${cfg_args[@]}"}
 
   local summary_cmd=(
@@ -212,27 +234,39 @@ run_xml_suite() {
     --hit-ids "${analysis_out}/hit_ids.csv"
     --total-hsps "${analysis_out}/total_hsps.csv"
     --filtered-hsps "${analysis_out}/filtered_hsps.csv"
+    --unique-totals "${raw_out}/raw_unique_totals.json" "${analysis_out}/filtered_unique_totals.json"
+    --require-complete-totals
     --output "${analysis_out}/adhesome_summary.csv"
   )
-  if [[ -f "${raw_out}/db_protein_counts.csv" ]]; then
+  if [[ -n "${DB_FASTA}" && -f "${raw_out}/db_protein_counts.csv" ]]; then
     summary_cmd+=(--db-counts "${raw_out}/db_protein_counts.csv")
   fi
   if [[ -n "${CONFIG_PATH}" ]]; then
     summary_cmd+=(--config "${CONFIG_PATH}")
   fi
-  echo "[run_pipeline] Step 5/7 (${label}): summarize_adhesome.py"
+  echo "[run_pipeline] Step 5/8 (${label}): summarize_adhesome.py"
   "${summary_cmd[@]}"
 
-  echo "[run_pipeline] Step 6/7 (${label}): extract_multifasta_windows.py"
+  echo "[run_pipeline] Step 6/8 (${label}): cluster_loci.py (--profile ${profile})"
+  "${PYTHON_BIN}" "${REPO_ROOT}/analysis/cluster_loci.py" \
+    --input "${xml_file}" \
+    --output-dir "${analysis_out}/loci" \
+    --profile "${profile}" \
+    ${cfg_args[@]+"${cfg_args[@]}"}
+
+  echo "[run_pipeline] Step 7/8 (${label}): extract_multifasta_windows.py (--profile ${profile})"
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/extract_multifasta_windows.py" \
     --input "${xml_file}" \
     --output-dir "${analysis_out}/multifasta_windows" \
+    --profile "${profile}" \
     ${cfg_args[@]+"${cfg_args[@]}"}
 
-  echo "[run_pipeline] Step 7/7 (${label}): extract_coordinates.py"
+  echo "[run_pipeline] Step 8/8 (${label}): extract_coordinates.py (--profile ${profile})"
+  rm -rf "${analysis_out}/coordinates"
   "${PYTHON_BIN}" "${REPO_ROOT}/analysis/extract_coordinates.py" \
     --input "${xml_file}" \
     --output-dir "${analysis_out}/coordinates" \
+    --profile "${profile}" \
     ${cfg_args[@]+"${cfg_args[@]}"}
 }
 
@@ -245,12 +279,27 @@ fi
 
 run_xml_suite \
   "genome" \
+  "genome" \
   "${GENOME_XML}" \
   "${RAW_DIR}/genome" \
   "${ANALYSIS_DIR}/genome"
 
+rm -rf "${ANALYSIS_DIR}/genome/gff3_reconciliation"
+if [[ -n "${GFF3_PATH}" ]]; then
+  echo ""
+  echo "========================================================================"
+  echo "[run_pipeline] Phase B2: Reconciling genomic intervals against GFF3"
+  echo "========================================================================"
+  "${PYTHON_BIN}" "${REPO_ROOT}/analysis/reconcile_gff3_loci.py" \
+    --loci "${ANALYSIS_DIR}/genome/loci/loci.csv" \
+    --gff3 "${GFF3_PATH}" \
+    --output-dir "${ANALYSIS_DIR}/genome/gff3_reconciliation"
+fi
+
+rm -rf "${ANALYSIS_DIR}/crossover"
 if [[ -n "${TRANSCRIPTOME_XML}" ]]; then
   run_xml_suite \
+    "transcriptome" \
     "transcriptome" \
     "${TRANSCRIPTOME_XML}" \
     "${RAW_DIR}/transcriptome" \

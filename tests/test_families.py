@@ -30,7 +30,7 @@ EXPECTED_CANONICAL_FAMILIES = (
     "Invasin",
     "Laminin",
     "Lectin",
-    "Plekstrin Homology Domain",
+    "Pleckstrin Homology Domain",
     "Selectin",
     "Triple Helix Repeat",
     "Vimentin",
@@ -60,6 +60,24 @@ def test_every_canonical_family_matches_itself_in_all_modes(
     description = f"Putative {family.upper()} homolog"
     matched = matcher.match(description)
     assert family in matched
+
+
+def test_family_aliases_and_spelling_fixes() -> None:
+    """Verify Pleckstrin/Plekstrin, Catulin/Cantulin, and Adhesion GPCR aliases."""
+    matcher = FamilyMatcher(PROTEIN_FAMILIES, match_mode="word_plural")
+    assert matcher.match("Pleckstrin homology domain-containing protein") == [
+        "Pleckstrin Homology Domain"
+    ]
+    assert matcher.match("Legacy Plekstrin Homology Domain entry") == [
+        "Pleckstrin Homology Domain"
+    ]
+    assert matcher.match("Catulin alpha-like protein") == ["Alpha catulin"]
+    assert matcher.match("Legacy Cantulin alpha entry") == ["Alpha catulin"]
+    assert matcher.match("Adhesion G-protein coupled receptor L1") == [
+        "Adhesion",
+        "Adhesion GPCr",
+    ]
+    assert matcher.match("Bacterial adhesin YadA") == ["Adhesin", "Bacteria adhesin"]
 
 
 def test_word_mode_adhesion_plural_and_cadherin_boundary() -> None:

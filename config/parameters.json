@@ -2,14 +2,16 @@
   "blast": {
     "outfmt": 5,
     "num_threads": 7,
-    "dbtype": "prot"
+    "dbtype": "prot",
+    "max_target_seqs": null
   },
   "mmseqs": {
     "gpu": 1,
     "search_type": 2,
     "translation_mode": 0,
+    "alt_ali": 0,
     "format_mode": 4,
-    "format_output": "query,target,nident,alnlen,evalue,qstart,qend,tstart,tend,bits,qlen,tlen,qheader,theader,taln",
+    "format_output": "query,target,nident,alnlen,evalue,qstart,qend,tstart,tend,bits,qlen,tlen,qheader,theader,qaln,taln",
     "evalue": 0.001,
     "max_seqs": 300,
     "threads": 8,
@@ -19,17 +21,49 @@
     "min_align_length": 50,
     "max_evalue": 1e-10,
     "min_identity_percent": 30.0,
-    "min_qcovhsp": 70.0,
-    "min_scovhsp": 70.0
+    "min_qcovhsp": null,
+    "min_scovhsp": null
+  },
+  "profiles": {
+    "genome": {
+      "min_align_length": 50,
+      "max_evalue": 1e-10,
+      "min_identity_percent": 30.0,
+      "min_qcovhsp": null,
+      "min_scovhsp": null
+    },
+    "transcriptome": {
+      "min_align_length": 50,
+      "max_evalue": 1e-10,
+      "min_identity_percent": 30.0,
+      "min_qcovhsp": null,
+      "min_scovhsp": null
+    },
+    "transcriptome_strict_70": {
+      "min_align_length": 50,
+      "max_evalue": 1e-10,
+      "min_identity_percent": 30.0,
+      "min_qcovhsp": 70.0,
+      "min_scovhsp": 70.0
+    }
+  },
+  "matching": {
+    "default_match_mode": "word_plural"
   },
   "best_hsp": {
     "selection_mode": "bitscore",
     "group_by": "query_family"
   },
+  "loci": {
+    "merge_distance": 0,
+    "strand_specific": true
+  },
   "windows": {
     "window_size": 2000,
-    "genome_position_limit": 180000,
-    "default_multifasta_families": ["Fibronectin"]
+    "genome_position_limit": 0,
+    "default_multifasta_families": ["Fibronectin"],
+    "sequence_source": "query",
+    "group_by_query": true
   },
   "protein_families": [
     "Adhesin",
@@ -47,7 +81,7 @@
     "Invasin",
     "Laminin",
     "Lectin",
-    "Plekstrin Homology Domain",
+    "Pleckstrin Homology Domain",
     "Selectin",
     "Triple Helix Repeat",
     "Vimentin",

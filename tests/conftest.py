@@ -22,12 +22,16 @@ def make_hsp(
     hit_to: int = 90,
     hseq: str | None = None,
     bit_score: float = 120.5,
+    query_frame: int | None = None,
+    qseq: str | None = None,
 ) -> dict[str, Any]:
     """Build a dictionary describing one BLAST XML HSP element."""
     if hseq is None:
         motif = "ACDEFGHIKLMNPQRSTVWY"
         repeats = (align_len // len(motif)) + 1
         hseq = (motif * repeats)[:align_len]
+    if query_frame is None:
+        query_frame = -1 if query_from > query_to else 1
     return {
         "align_len": align_len,
         "identity": identity,
@@ -37,7 +41,9 @@ def make_hsp(
         "hit_from": hit_from,
         "hit_to": hit_to,
         "hseq": hseq,
+        "qseq": hseq if qseq is None else qseq,
         "bit_score": bit_score,
+        "query_frame": query_frame,
     }
 
 
@@ -129,6 +135,8 @@ def build_blast_xml(iterations: Sequence[dict[str, Any]]) -> str:
 
             for hsp_idx, hsp in enumerate(hit.get("hsps", []), start=1):
                 hseq = hsp["hseq"]
+                qseq = hsp.get("qseq", hseq)
+                qframe = hsp.get("query_frame", -1 if hsp["query_from"] > hsp["query_to"] else 1)
                 lines.extend(
                     [
                         "            <Hsp>",
@@ -140,13 +148,13 @@ def build_blast_xml(iterations: Sequence[dict[str, Any]]) -> str:
                         f"              <Hsp_query-to>{hsp['query_to']}</Hsp_query-to>",
                         f"              <Hsp_hit-from>{hsp['hit_from']}</Hsp_hit-from>",
                         f"              <Hsp_hit-to>{hsp['hit_to']}</Hsp_hit-to>",
-                        "              <Hsp_query-frame>1</Hsp_query-frame>",
+                        f"              <Hsp_query-frame>{qframe}</Hsp_query-frame>",
                         "              <Hsp_hit-frame>0</Hsp_hit-frame>",
                         f"              <Hsp_identity>{hsp['identity']}</Hsp_identity>",
                         f"              <Hsp_positive>{hsp['identity']}</Hsp_positive>",
                         "              <Hsp_gaps>0</Hsp_gaps>",
                         f"              <Hsp_align-len>{hsp['align_len']}</Hsp_align-len>",
-                        f"              <Hsp_qseq>{escape(hseq)}</Hsp_qseq>",
+                        f"              <Hsp_qseq>{escape(qseq)}</Hsp_qseq>",
                         f"              <Hsp_hseq>{escape(hseq)}</Hsp_hseq>",
                         f"              <Hsp_midline>{escape(hseq)}</Hsp_midline>",
                         "            </Hsp>",

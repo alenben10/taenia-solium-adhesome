@@ -112,7 +112,7 @@ def test_filter_non_nested_by_length_handles_reverse_strand_coordinates() -> Non
 
 
 def test_filter_non_nested_overlapping_removes_nested_and_overlapping() -> None:
-    """Keeps first valid HSP in BLAST order and drops any subsequent overlapping/nested HSP."""
+    """Unified deterministic ranking keeps best valid HSP and drops overlapping HSPs on same strand."""
     invalid_wide = make_hsp_record(align_len=49, identity=40, evalue=1e-30, query_from=1, query_to=9999)
     base = make_hsp_record(align_len=100, identity=50, evalue=1e-20, query_from=100, query_to=500)
     strictly_inside = make_hsp_record(align_len=80, identity=40, evalue=1e-18, query_from=200, query_to=400)
@@ -121,10 +121,18 @@ def test_filter_non_nested_overlapping_removes_nested_and_overlapping() -> None:
     enclosing = make_hsp_record(align_len=120, identity=60, evalue=1e-25, query_from=50, query_to=600)
     disjoint = make_hsp_record(align_len=60, identity=35, evalue=1e-12, query_from=1000, query_to=1200)
 
+    # Default unified deterministic ranking selects enclosing (lowest evalue / longest align_len) + disjoint
     result = filter_non_nested_overlapping(
         [invalid_wide, base, strictly_inside, overlap_right, overlap_left, enclosing, disjoint]
     )
-    assert result == [base, disjoint]
+    assert result == [enclosing, disjoint]
+
+    # Legacy input-order mode preserves base + disjoint
+    legacy_result = filter_non_nested_overlapping(
+        [invalid_wide, base, strictly_inside, overlap_right, overlap_left, enclosing, disjoint],
+        preserve_input_order=True,
+    )
+    assert legacy_result == [base, disjoint]
 
 
 # ---------------------------------------------------------------------------
@@ -172,21 +180,21 @@ def test_select_best_hsp_legacy_original_mode() -> None:
 @pytest.mark.parametrize(
     ("query_start", "expected"),
     [
-        (0, "0-2000"),
-        (1, "0-2000"),
-        (1999, "0-2000"),
-        (2000, "2000-4000"),
-        (2001, "2000-4000"),
-        (4500, "4000-6000"),
+        (0, "1-2000"),
+        (1, "1-2000"),
+        (1999, "1-2000"),
+        (2000, "1-2000"),
+        (2001, "2001-4000"),
+        (4500, "4001-6000"),
     ],
 )
 def test_compute_window_coords_default_2000(query_start: int, expected: str) -> None:
-    """Verify 2000-nt window binning across boundary positions."""
+    """Verify 1-based inclusive 2000-nt window binning across boundary positions."""
     assert compute_window_coords(query_start) == expected
 
 
 def test_compute_window_coords_custom_window_size() -> None:
-    """Verify custom window_size parameter."""
-    assert compute_window_coords(0, window_size=500) == "0-500"
-    assert compute_window_coords(499, window_size=500) == "0-500"
-    assert compute_window_coords(500, window_size=500) == "500-1000"
+    """Verify custom window_size parameter under 1-based inclusive windows."""
+    assert compute_window_coords(1, window_size=500) == "1-500"
+    assert compute_window_coords(500, window_size=500) == "1-500"
+    assert compute_window_coords(501, window_size=500) == "501-1000"

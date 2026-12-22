@@ -204,6 +204,6 @@ def test_compare_adhesome_summaries(tmp_path: Path) -> None:
     assert (tmp_path / "normalized_hits_comparison.csv").exists()
     assert hsp_mat.loc[0, "Protein_Family"] == "Fibronectin"
     assert hsp_mat.loc[0, "Combined_Filtered_HSPs"] == 16206 + 16827
-    assert hsp_mat.iloc[-1]["Protein_Family"] == "Total"
+    assert hsp_mat.iloc[-1]["Protein_Family"] == "Category_Assignment_Sum"
     assert hsp_mat.iloc[-1]["Combined_Filtered_HSPs"] == 16206 + 16827 + 7039 + 7611
     assert list(norm_mat["Protein_Family"]) == ["Fibronectin", "Lectin"]

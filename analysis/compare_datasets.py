@@ -1,8 +1,8 @@
-"""Compare adhesome summary tables across multiple genomes and transcriptomes.
+"""Compare adhesome summary tables or loci summaries across genomes and transcriptomes.
 
-Combines per-dataset ``adhesome_summary.csv`` outputs (e.g., Mexico, Huancayo,
-Puno/Huancayo, China, transcriptome CDS, transcriptome mRNA) into cross-dataset
-comparative matrices for filtered HSP counts and normalized BLAST hit densities.
+Combines per-dataset ``adhesome_summary.csv`` outputs (filtered HSP counts and
+normalized BLAST hit densities) or ``loci_summary.csv`` outputs (non-redundant
+homology interval counts) across multiple *T. solium* assemblies/transcriptomes.
 """
 
 from __future__ import annotations
@@ -16,6 +16,10 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd
+
+SUMMARY_FOOTER_LABELS: frozenset[str] = frozenset(
+    {"Total", "Category_Assignment_Sum", "Unique_Total"}
+)
 
 
 def compare_adhesome_summaries(
@@ -40,7 +44,7 @@ def compare_adhesome_summaries(
     norm_frames: list[pd.DataFrame] = []
 
     for label, df in summary_tables.items():
-        per_family = df[df["Protein_Family"] != "Total"].copy()
+        per_family = df[~df["Protein_Family"].isin(SUMMARY_FOOTER_LABELS)].copy()
         hsp_frames.append(
             per_family[["Protein_Family", "Total_Filtered_HSPs"]].rename(
                 columns={"Total_Filtered_HSPs": label}
@@ -64,7 +68,7 @@ def compare_adhesome_summaries(
         by="Combined_Filtered_HSPs", ascending=False, kind="mergesort"
     ).reset_index(drop=True)
 
-    total_row = {"Protein_Family": "Total"}
+    total_row: dict[str, object] = {"Protein_Family": "Category_Assignment_Sum"}
     for label in labels:
         total_row[label] = int(hsp_matrix[label].sum())
     total_row["Combined_Filtered_HSPs"] = int(hsp_matrix["Combined_Filtered_HSPs"].sum())
@@ -73,7 +77,9 @@ def compare_adhesome_summaries(
     norm_matrix = norm_frames[0]
     for frame in norm_frames[1:]:
         norm_matrix = norm_matrix.merge(frame, on="Protein_Family", how="outer", sort=False)
-    order = hsp_matrix[hsp_matrix["Protein_Family"] != "Total"]["Protein_Family"].tolist()
+    order = hsp_matrix[~hsp_matrix["Protein_Family"].isin(SUMMARY_FOOTER_LABELS)][
+        "Protein_Family"
+    ].tolist()
     norm_matrix = norm_matrix.set_index("Protein_Family").reindex(order).reset_index()
 
     if output_dir is not None:
@@ -83,6 +89,54 @@ def compare_adhesome_summaries(
         norm_matrix.to_csv(out_dir / "normalized_hits_comparison.csv", index=False)
 
     return hsp_matrix, norm_matrix
+
+
+def compare_loci_summaries(
+    summary_tables: Mapping[str, pd.DataFrame],
+    output_dir: str | Path | None = None,
+) -> pd.DataFrame:
+    """Build cross-dataset non-redundant homology interval comparison matrix from ``loci_summary.csv``."""
+    if not summary_tables:
+        raise ValueError("Provide at least one dataset loci_summary table to compare.")
+
+    loci_frames: list[pd.DataFrame] = []
+    for label, df in summary_tables.items():
+        if "Non_Redundant_Loci" not in df.columns:
+            raise ValueError(
+                f"Dataset '{label}' is missing required column 'Non_Redundant_Loci'."
+            )
+        per_family = df[~df["Protein_Family"].isin(SUMMARY_FOOTER_LABELS)].copy()
+        loci_frames.append(
+            per_family[["Protein_Family", "Non_Redundant_Loci"]].rename(
+                columns={"Non_Redundant_Loci": label}
+            )
+        )
+
+    labels = list(summary_tables.keys())
+    loci_matrix = loci_frames[0]
+    for frame in loci_frames[1:]:
+        loci_matrix = loci_matrix.merge(frame, on="Protein_Family", how="outer", sort=False)
+    for label in labels:
+        loci_matrix[label] = loci_matrix[label].fillna(0).astype(int)
+    loci_matrix["Combined_Non_Redundant_Loci"] = loci_matrix[labels].sum(axis=1)
+    loci_matrix = loci_matrix.sort_values(
+        by="Combined_Non_Redundant_Loci", ascending=False, kind="mergesort"
+    ).reset_index(drop=True)
+
+    total_row: dict[str, object] = {"Protein_Family": "Total"}
+    for label in labels:
+        total_row[label] = int(loci_matrix[label].sum())
+    total_row["Combined_Non_Redundant_Loci"] = int(
+        loci_matrix["Combined_Non_Redundant_Loci"].sum()
+    )
+    loci_matrix = pd.concat([loci_matrix, pd.DataFrame([total_row])], ignore_index=True)
+
+    if output_dir is not None:
+        out_dir = Path(output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        loci_matrix.to_csv(out_dir / "loci_comparison.csv", index=False)
+
+    return loci_matrix
 
 
 def _parse_dataset_spec(spec: str) -> tuple[str, Path]:
@@ -100,8 +154,8 @@ def build_parser() -> argparse.ArgumentParser:
     """Create CLI argument parser."""
     parser = argparse.ArgumentParser(
         description=(
-            "Compare adhesome summary tables across multiple T. solium genomes "
-            "and/or transcriptomes."
+            "Compare adhesome summary tables (adhesome_summary.csv) or non-redundant "
+            "homology interval summaries (loci_summary.csv) across multiple T. solium datasets."
         )
     )
     parser.add_argument(
@@ -111,8 +165,14 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help=(
             "Dataset summary CSVs formatted as LABEL=PATH (e.g., "
-            "mexico=data/analysis/mexico/genome/adhesome_summary.csv)."
+            "mexico=data/analysis/mexico/genome/adhesome_summary.csv or loci_summary.csv)."
         ),
+    )
+    parser.add_argument(
+        "--metric",
+        choices=("auto", "hsps", "loci"),
+        default="auto",
+        help="Comparison mode: 'auto' (detect from CSV columns), 'hsps' (adhesome_summary.csv), or 'loci' (loci_summary.csv).",
     )
     parser.add_argument(
         "-o",
@@ -129,15 +189,40 @@ def main(argv: Sequence[str] | None = None) -> None:
     tables: dict[str, pd.DataFrame] = {}
     for spec in args.datasets:
         label, path = _parse_dataset_spec(spec)
+        if label in tables:
+            raise ValueError(
+                f"Duplicate dataset label '{label}' supplied in --datasets. "
+                "Provide unique LABEL=PATH entries."
+            )
         tables[label] = pd.read_csv(path)
 
-    hsp_matrix, norm_matrix = compare_adhesome_summaries(tables, output_dir=args.output_dir)
+    mode = args.metric
+    if mode == "auto":
+        all_loci = all("Non_Redundant_Loci" in df.columns for df in tables.values())
+        all_hsps = all("Total_Filtered_HSPs" in df.columns for df in tables.values())
+        if all_loci and not all_hsps:
+            mode = "loci"
+        elif all_hsps:
+            mode = "hsps"
+        else:
+            raise ValueError(
+                "Could not infer a consistent schema across input CSVs: provide either all "
+                "adhesome_summary.csv files (Total_Filtered_HSPs) or all loci_summary.csv "
+                "files (Non_Redundant_Loci)."
+            )
 
-    print("\nFiltered HSPs Comparison Across Datasets:")
-    print(hsp_matrix.to_string(index=False))
-    print("\nNormalized BLAST Hits Comparison Across Datasets:")
-    print(norm_matrix.to_string(index=False))
-    print()
+    if mode == "loci":
+        loci_matrix = compare_loci_summaries(tables, output_dir=args.output_dir)
+        print("\nNon-Redundant Homology Intervals Comparison Across Datasets:")
+        print(loci_matrix.to_string(index=False))
+        print()
+    else:
+        hsp_matrix, norm_matrix = compare_adhesome_summaries(tables, output_dir=args.output_dir)
+        print("\nFiltered HSPs Comparison Across Datasets:")
+        print(hsp_matrix.to_string(index=False))
+        print("\nNormalized BLAST Hits Comparison Across Datasets:")
+        print(norm_matrix.to_string(index=False))
+        print()
 
 
 if __name__ == "__main__":

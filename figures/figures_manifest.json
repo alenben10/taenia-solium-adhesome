@@ -1,0 +1,204 @@
+{
+  "Fig1_genomic_reconciliation_and_cross_assembly": {
+    "inches": [
+      7.2,
+      8.75
+    ],
+    "pixels": [
+      2160,
+      2625
+    ],
+    "dpi": 300,
+    "sources": {
+      "data/analysis/assembly_audit_all_proteome/assembly_qc_summary.csv": "1726a4371350cf4d4331cd0200d8288d4de24042ea879d015b901b52b641a84d",
+      "data/analysis/cross_genome_comparison_loci/loci_comparison.csv": "e5151eae19516c444a0c853342dfdc489c9ae01736643bb65658865d16709cdb",
+      "data/analysis/wbps18_inclusive/genome/adhesome_summary.csv": "61808f8eb65498f5dd3364d4a596d50ad0afacd912376e2a86ad702dffd270e3",
+      "data/analysis/wbps18_inclusive/genome/gff3_reconciliation/gene_level_adhesome_summary.csv": "3e58e79f039b6961678a6b6adbe66248253cb4e7036bd6e7c22ca38326ca9645",
+      "data/analysis/wbps18_inclusive/genome/loci/loci_summary.csv": "2d63b16eba1e255c0b43c39bb44b5e01ec872b9370229b6934831ab17afb5659",
+      "data/analysis/wbps18_nonself/genome/adhesome_summary.csv": "f0fff5c0e6f04c95ddcb7a1922a02c1cdec8cc6c40fe612d08f0ff3f035fb769",
+      "data/analysis/wbps18_nonself/genome/gff3_reconciliation/gene_level_adhesome_summary.csv": "c3f5687d6572c4a42a8e4f8026d04d90ebba9045e701feca2cab6c4fa744b257",
+      "data/analysis/wbps18_nonself/genome/loci/loci_summary.csv": "847f9b97d6f2f055c75510d6958cd88eb95856334d83db253b1800fad2684615"
+    },
+    "files": {
+      "Fig1_genomic_reconciliation_and_cross_assembly.png": {
+        "bytes": 557503,
+        "sha256": "965f2847f11048ec101b6b24c7462201a51c13c92afa6d28fadb66acc35adc2f"
+      },
+      "Fig1_genomic_reconciliation_and_cross_assembly.pdf": {
+        "bytes": 49484,
+        "sha256": "df5045c5dc1d9558be7db79df9ff695d9ea73a717443c9ee4007f9ccdcdd8b14"
+      }
+    }
+  },
+  "Fig2_proteome_deconvolution_architecture": {
+    "inches": [
+      7.2,
+      8.75
+    ],
+    "pixels": [
+      2160,
+      2625
+    ],
+    "dpi": 300,
+    "sources": {
+      "data/analysis/master_integrated_adhesome_catalog.csv": "3563b6c122a60f44544ad3576d40e86e6dac8f0966477a532da1830279a9a500",
+      "data/analysis/proteome_deconvolution/adhesome_gene_catalog.csv": "554490b30beb799f979d7219c7558bc54eaa0c559914942e6750f000238d6c0e",
+      "data/analysis/proteome_deconvolution/deconvolution_summary.csv": "de6a44867e2e63209a92d19e3067652fd9236c28204ab2609238996b8e12a0b9"
+    },
+    "files": {
+      "Fig2_proteome_deconvolution_architecture.png": {
+        "bytes": 489744,
+        "sha256": "befcd907d7a9a85f04afbc2edadcf4726d75b02e999ac4da3fd51c9e5809dc02"
+      },
+      "Fig2_proteome_deconvolution_architecture.pdf": {
+        "bytes": 43695,
+        "sha256": "82da74eeeb60b45515b2fa897266624fc9653a3e1175e229912b6b6da37c027f"
+      }
+    }
+  },
+  "Fig3_fniii_length_repeat_inflation": {
+    "inches": [
+      7.2,
+      8.75
+    ],
+    "pixels": [
+      2160,
+      2625
+    ],
+    "dpi": 300,
+    "sources": {
+      "data/analysis/fniii_inflation/fniii_inflation_manifest.json": "ba61c19456342cfd36a96bbf3f135123919c365c84773518bcf9178850be5f3b",
+      "data/analysis/fniii_inflation/fniii_inflation_regression.csv": "7eb8316df5a011644431c9ea990cc278cd459c716539f454e1190106ddafaf91",
+      "data/analysis/fniii_inflation/fniii_leave_giant_out_sensitivity.csv": "37f1abcdf079925edf400e206b834b4801564f30c010c547d78c4dd7a1859a78",
+      "data/analysis/fniii_inflation/gene_inflation_features.csv": "630dfa03493763b8bc3c159c53daeca9be454ed4823ff4e3249bec57ff724b86",
+      "data/analysis/wbps18_nonself/genome/gff3_reconciliation/gene_level_adhesome_summary.csv": "c3f5687d6572c4a42a8e4f8026d04d90ebba9045e701feca2cab6c4fa744b257"
+    },
+    "files": {
+      "Fig3_fniii_length_repeat_inflation.png": {
+        "bytes": 595622,
+        "sha256": "1aca105b576d7998b3fb6b234d7d0f71a260582acfb8083d3f19cbcfc5ed5605"
+      },
+      "Fig3_fniii_length_repeat_inflation.pdf": {
+        "bytes": 158913,
+        "sha256": "1f6903d00ae175c8a83c06eb8ad005f64dc9dd1edb1be44f02bf0d824152eb4d"
+      }
+    }
+  },
+  "Fig4_cross_assembly_miniprot_completeness": {
+    "inches": [
+      7.2,
+      8.0
+    ],
+    "pixels": [
+      2160,
+      2400
+    ],
+    "dpi": 300,
+    "sources": {
+      "data/analysis/assembly_audit_all_proteome/assembly_qc_summary.csv": "1726a4371350cf4d4331cd0200d8288d4de24042ea879d015b901b52b641a84d",
+      "data/analysis/assembly_audit_all_proteome/cross_assembly_summary.csv": "d6d586f2ff054309c4ac82249f97a1213059be2e9cc3433894bf91410dde84dd",
+      "data/analysis/assembly_audit_tier1/cross_assembly_summary.csv": "5f71069c8799ddf9f220b8479e9474672207024a41ffee918fbb035683cfdfd9",
+      "data/analysis/assembly_audit_tier1_2_ambig/cross_assembly_summary.csv": "38901c6b85d7216fb7f3be703872543ec74e387f03df078c2018270bacd8ab74"
+    },
+    "files": {
+      "Fig4_cross_assembly_miniprot_completeness.png": {
+        "bytes": 365628,
+        "sha256": "80d73af5e3d60f4d8de10d0885bbbd224183f6aaa3602ed24fb59f0a6aafa8fe"
+      },
+      "Fig4_cross_assembly_miniprot_completeness.pdf": {
+        "bytes": 33721,
+        "sha256": "c3123665108f67cf982ff0a9ce2e207fc490b0781e09812f07bb54bd07d163e8"
+      }
+    }
+  },
+  "Fig5_within_study_rnaseq_expression": {
+    "inches": [
+      7.2,
+      8.75
+    ],
+    "pixels": [
+      2160,
+      2625
+    ],
+    "dpi": 300,
+    "sources": {
+      "data/analysis/master_integrated_adhesome_catalog.csv": "3563b6c122a60f44544ad3576d40e86e6dac8f0966477a532da1830279a9a500",
+      "data/analysis/rnaseq_deseq2_cal10/adhesome_expression_enrichment.csv": "b3c25a1aad7b19f6f4d44857f53fa15277c3051cba11b448f88670896c00ec35",
+      "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv": "fbff3b076276b658ac52c40913456e70b341e9e6fe496aa99f6c14a3638a19b8",
+      "data/analysis/rnaseq_deseq2_cal10/expression_tpm_matrix.csv": "c61cbbad4ba00a0f3a15425a4424966a4b88490cc79aa94ed63a743b00dae6b8",
+      "data/analysis/rnaseq_deseq2_cal10/rnaseq_analysis_manifest.json": "020dd552362b73eef018a3124040aa622814f38a8c788890e779a5b990c38972",
+      "data/analysis/rnaseq_deseq2_strict30/adhesome_expression_enrichment.csv": "76c6cb674f194684089caf8a3e4dc6a9374899ba0615fc67a94ad7a4a114c91f",
+      "data/analysis/rnaseq_deseq2_strict30/expression_tpm_matrix.csv": "8bb7f16e768974e9aff269b7419bd8aa2366e6540c148f17697199cff130b4d6",
+      "data/analysis/rnaseq_deseq2_strict30/rnaseq_analysis_manifest.json": "d3a5d3224c5ba88100f629fe9ba3093d3464d2e90539452702a93f701721e098",
+      "data/analysis/rnaseq_egg_atlas/expression_tpm_matrix.csv": "d3676182b528a88bbd621425e0bf63812ac1ae75d6b62ece1f9205874cda853b",
+      "data/analysis/rnaseq_salmon/salmon_qc_summary.tsv": "c9007447a8670596d94ea3bc1d36cab96dc3e21598ede6760027d2cd1c7ea1b6"
+    },
+    "files": {
+      "Fig5_within_study_rnaseq_expression.png": {
+        "bytes": 778585,
+        "sha256": "aff1d86728e2884103ed16e87af5976645e12c9a660432f9465a7632f1129f93"
+      },
+      "Fig5_within_study_rnaseq_expression.pdf": {
+        "bytes": 159570,
+        "sha256": "b72621609a80ee2a03a6be68aee19256328a62f9146cd9341f3396dfecd8d723"
+      }
+    }
+  },
+  "Fig6_orthology_and_cyst_proteomics": {
+    "inches": [
+      7.2,
+      8.75
+    ],
+    "pixels": [
+      2160,
+      2625
+    ],
+    "dpi": 300,
+    "sources": {
+      "data/analysis/cyst_proteomics/proteomics_support_by_tier.csv": "13b3b442e3785f96defc58bd07f0b85777580d401cf37e25a70cc8b4ba744484",
+      "data/analysis/master_integrated_adhesome_catalog.csv": "3563b6c122a60f44544ad3576d40e86e6dac8f0966477a532da1830279a9a500",
+      "data/analysis/orthology_context/orthology_summary_by_tier.csv": "d0e73f0deb69599ab9d3b38ac4de4b9be4ca86b82bf0a9fc9331de3f4c227e1e",
+      "data/analysis/rnaseq_deseq2_cal10/rnaseq_analysis_manifest.json": "020dd552362b73eef018a3124040aa622814f38a8c788890e779a5b990c38972"
+    },
+    "files": {
+      "Fig6_orthology_and_cyst_proteomics.png": {
+        "bytes": 520480,
+        "sha256": "8bc1a2bd674e5a01ee0f90ec81ff4ae1f23fa993bffecf3ccbb72dd41c8e6cf5"
+      },
+      "Fig6_orthology_and_cyst_proteomics.pdf": {
+        "bytes": 51516,
+        "sha256": "ece3230f6d3dfc08fe5f58ed069ff5ba0cf2a82f74f325cfb53f1ddc5bae1173"
+      }
+    }
+  },
+  "FigS1_g4_engine_benchmark_and_pairing_sensitivity": {
+    "inches": [
+      7.2,
+      6.416666666666667
+    ],
+    "pixels": [
+      2160,
+      1925
+    ],
+    "dpi": 300,
+    "sources": {
+      "data/analysis/g4_engine_benchmark/g4_gate_decision.json": "79632d5b2332dd9f3f758c092dc2e681db1b3c60180770181b35f7cc3c394c5c",
+      "data/analysis/g4_engine_benchmark/scaffolds_cpu_min50_vs_gpu/benchmark_metrics.json": "8227a1fa32f6ff5d6c7dbc44bfc49659e5485016b0247a71398247aeeec9a83f",
+      "data/analysis/g4_engine_benchmark/scaffolds_diamond_rc_f15_vs_blastx/benchmark_metrics.json": "a5aa795d2ddae55b4f043fcf5302c40d8e78b21c740c55242922c4ba5d72c0d4",
+      "data/analysis/g4_engine_benchmark/scaffolds_diamond_vs_blastx/benchmark_metrics.json": "d3c6e6394d6a1a27215770d8c6f852120a8e94ccc83b27bbcf38f98df795905f",
+      "data/analysis/g4_engine_benchmark/scaffolds_tm0_vs_blastx/benchmark_metrics.json": "48305c01786da5650b19444eaa6a76fe4ed511941a862eb95c95a24876b9122d",
+      "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv": "fbff3b076276b658ac52c40913456e70b341e9e6fe496aa99f6c14a3638a19b8",
+      "data/analysis/rnaseq_deseq2_cal10/pairing_sensitivity_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv": "6a787413aad577d9a7d7450ea12b2c8ceac18fba279445da10b3f86076e8c786"
+    },
+    "files": {
+      "FigS1_g4_engine_benchmark_and_pairing_sensitivity.png": {
+        "bytes": 362258,
+        "sha256": "027d71d0387b4fea10374e790a5ea34ad7bb179fede88d88eb42fc42e989d757"
+      },
+      "FigS1_g4_engine_benchmark_and_pairing_sensitivity.pdf": {
+        "bytes": 52697,
+        "sha256": "a4304a75c4c06700e68563761a4182cb2b11ca92e37c62ca19a2f960cadd70f8"
+      }
+    }
+  }
+}

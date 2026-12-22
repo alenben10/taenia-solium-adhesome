@@ -1,0 +1,5 @@
+Query_Group,Proteins,All_Library_HSPs,Regex_Fibronectin_HSPs,Denominator,Reference_HSPs,Share_Pct
+No FNIII or Ig domain,516,45452,9508,All Fibronectin HSPs,11006,86.4
+Ankyrin repeats (including hits to FANK1),35,8207,5804,All Fibronectin HSPs,11006,52.7
+"Ankyrin repeats and length >1,167.2 aa",7,4835,3716,Fibronectin HSPs removed with longest 5%,4795,77.5
+Tier 2 sarcomeric/signaling,19,23227,65,All library HSPs in this tier,23227,0.3

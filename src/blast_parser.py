@@ -6,20 +6,41 @@ Supports both:
   ``--format-mode 0`` headerless TSV) streamed line-by-line in constant
   per-query memory
 
-Both formats yield identical :class:`HitRecord` / :class:`HspRecord` objects so
-multi-gigabyte homology searches can be processed seamlessly by all downstream
-analysis scripts.
+Both formats yield identical :class:`HitRecord` / :class:`HspRecord` objects
+(including both aligned query ``qseq`` and subject ``hseq`` sequences when
+``include_sequences=True``) so multi-gigabyte homology searches can be
+processed seamlessly by all downstream analysis scripts.
 """
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator
 
-# Default 15-column MMseqs2 convertalis schema (matching BLAST XML semantics)
+# Default 16-column MMseqs2 convertalis schema (matching BLAST XML semantics)
 MMSEQS_DEFAULT_COLUMNS: tuple[str, ...] = (
+    "query",
+    "target",
+    "nident",
+    "alnlen",
+    "evalue",
+    "qstart",
+    "qend",
+    "tstart",
+    "tend",
+    "bits",
+    "qlen",
+    "tlen",
+    "qheader",
+    "theader",
+    "qaln",
+    "taln",
+)
+# Legacy 15-column positional schema (prior to qaln addition)
+MMSEQS_LEGACY_15_COLUMNS: tuple[str, ...] = (
     "query",
     "target",
     "nident",
@@ -44,6 +65,27 @@ _MMSEQS_REQUIRED_COLUMNS: frozenset[str] = frozenset(
 _MMSEQS_HEADER_SENTINELS: frozenset[str] = frozenset(
     {"evalue", "alnlen", "nident", "bits", "qstart", "tstart", "pident", "fident"}
 )
+_UNIPROT_PIPE_ID_RE = re.compile(r"^(?:sp|tr)\|[^|\s]+\|[^|\s]+$", re.IGNORECASE)
+_CANONICAL_DB_PREFIXES: frozenset[str] = frozenset(
+    {"sp", "tr", "gb", "emb", "dbj", "ref", "pir", "prf", "lcl"}
+)
+
+
+def extract_canonical_accession(hit_id: str) -> str:
+    """Extract a canonical protein accession from a BLAST/MMseqs2 hit ID.
+
+    Examples:
+    - ``sp|P02751|FINC_HUMAN`` -> ``P02751``
+    - ``tr|A0A0R3V101|A0A0R3V101_TAESO`` -> ``A0A0R3V101``
+    - ``P02751`` -> ``P02751``
+    """
+    cleaned = hit_id.strip()
+    if not cleaned:
+        return ""
+    parts = cleaned.split("|")
+    if len(parts) >= 2 and parts[0].lower() in _CANONICAL_DB_PREFIXES and parts[1].strip():
+        return parts[1].strip()
+    return cleaned
 
 
 @dataclass(frozen=True)
@@ -59,6 +101,28 @@ class HspRecord:
     hit_to: int
     hseq: str = ""
     bit_score: float = 0.0
+    qseq: str = ""
+    query_frame: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.align_len < 0:
+            raise ValueError(f"HspRecord.align_len must be >= 0, got {self.align_len}.")
+        if self.identity < 0:
+            raise ValueError(f"HspRecord.identity must be >= 0, got {self.identity}.")
+        if self.identity > self.align_len:
+            raise ValueError(
+                f"HspRecord.identity ({self.identity}) cannot exceed align_len ({self.align_len})."
+            )
+        if self.query_from < 0 or self.query_to < 0:
+            raise ValueError(
+                f"HspRecord query coordinates must be >= 0, got ({self.query_from}, {self.query_to})."
+            )
+        if self.hit_from < 0 or self.hit_to < 0:
+            raise ValueError(
+                f"HspRecord hit coordinates must be >= 0, got ({self.hit_from}, {self.hit_to})."
+            )
+        if self.evalue < 0.0:
+            raise ValueError(f"HspRecord.evalue must be >= 0, got {self.evalue}.")
 
     @property
     def identity_percent(self) -> float:
@@ -66,6 +130,40 @@ class HspRecord:
         if self.align_len == 0:
             return 0.0
         return (self.identity / self.align_len) * 100.0
+
+    @property
+    def strand(self) -> str:
+        """Query alignment strand (``'+'`` for forward, ``'-'`` for reverse).
+
+        In NCBI BLASTX XML, ``Hsp_query-from`` is always <= ``Hsp_query-to`` even on
+        minus-strand frames, so ``Hsp_query-frame`` (negative for -1/-2/-3, positive
+        for +1/+2/+3) is authoritative whenever present and non-zero. Falls back to
+        coordinate orientation for MMseqs2/tabular records where ``query_frame`` is
+        ``None``.
+        """
+        if self.query_frame is not None and self.query_frame != 0:
+            return "-" if self.query_frame < 0 else "+"
+        return "-" if self.query_from > self.query_to else "+"
+
+    @property
+    def query_start(self) -> int:
+        """Strand-normalized 5' (smaller) query coordinate."""
+        return min(self.query_from, self.query_to)
+
+    @property
+    def query_end(self) -> int:
+        """Strand-normalized 3' (larger) query coordinate."""
+        return max(self.query_from, self.query_to)
+
+    @property
+    def hit_start(self) -> int:
+        """Normalized smaller subject coordinate."""
+        return min(self.hit_from, self.hit_to)
+
+    @property
+    def hit_end(self) -> int:
+        """Normalized larger subject coordinate."""
+        return max(self.hit_from, self.hit_to)
 
     @property
     def query_span(self) -> int:
@@ -93,6 +191,42 @@ class HitRecord:
 def _text(elem: ET.Element, tag: str, default: str = "") -> str:
     child = elem.find(tag)
     return child.text if child is not None and child.text is not None else default
+
+
+def _normalize_blast_xml_hit(
+    raw_hit_id: str,
+    raw_hit_accession: str,
+    raw_hit_def: str,
+) -> tuple[str, str]:
+    """Recover a stable protein ID when BLAST XML emits ``gnl|BL_ORD_ID|<n>``.
+
+    When ``makeblastdb`` is run without ``-parse_seqids``, NCBI BLAST+ emits
+    synthetic ordinal IDs (``gnl|BL_ORD_ID|0``) and places the full FASTA header
+    inside ``<Hit_def>``. This helper restores a stable ID consistent with
+    ``makeblastdb -parse_seqids`` and MMseqs2 ``theader`` parsing.
+    """
+    hit_id = raw_hit_id.strip()
+    hit_acc = raw_hit_accession.strip()
+    hit_def = raw_hit_def.strip()
+
+    if not hit_id.startswith("gnl|BL_ORD_ID|"):
+        return hit_id, hit_def
+
+    ordinal = hit_id.split("|", 2)[2].strip() if hit_id.count("|") >= 2 else ""
+    def_parts = hit_def.split(None, 1) if hit_def else []
+    first_tok = def_parts[0] if def_parts else ""
+
+    if first_tok and _UNIPROT_PIPE_ID_RE.match(first_tok):
+        cleaned_def = def_parts[1].strip() if len(def_parts) == 2 else first_tok
+        return first_tok, cleaned_def
+
+    if hit_acc and hit_acc.upper() != "BL_ORD_ID" and hit_acc != ordinal:
+        return hit_acc, hit_def
+
+    if first_tok:
+        return first_tok, hit_def
+
+    return hit_id, hit_def
 
 
 def _is_xml_input(path: Path) -> bool:
@@ -150,6 +284,62 @@ def _get_field(fields: list[str], col_idx: dict[str, int], name: str, default: s
     return fields[idx]
 
 
+def _iter_blast_xml_events(xml_path: Path) -> Iterator[tuple[str, ET.Element]]:
+    """Stream end-tag XML events across single- or multi-document BLAST+ XML files.
+
+    Modern NCBI BLAST+ (``-outfmt 5``) emits concatenated ``<?xml ...?><BlastOutput>
+    ... </BlastOutput>`` documents for multi-query batches. Feeding each complete
+    document into a fresh ``XMLPullParser`` keeps memory constant while handling
+    both single-document and concatenated multi-document BLAST XML streams.
+    """
+    end_marker = b"</BlastOutput>"
+    parser: ET.XMLPullParser | None = None
+    buf = bytearray()
+    has_non_ws = False
+
+    def _flush_to_parser(data: bytes) -> Iterator[tuple[str, ET.Element]]:
+        nonlocal parser
+        if not data:
+            return
+        if parser is None:
+            parser = ET.XMLPullParser(events=("end",))
+        parser.feed(data)
+        yield from parser.read_events()
+
+    with xml_path.open("rb") as fh:
+        for line in fh:
+            if end_marker in line:
+                before, _, after = line.partition(end_marker)
+                buf.extend(before)
+                buf.extend(end_marker)
+                yield from _flush_to_parser(bytes(buf))
+                buf.clear()
+                if parser is not None:
+                    parser.close()
+                    yield from parser.read_events()
+                    parser = None
+                has_non_ws = False
+                if after.strip():
+                    buf.extend(after)
+                    has_non_ws = True
+            else:
+                if not has_non_ws:
+                    if not line.strip():
+                        continue
+                    has_non_ws = True
+                buf.extend(line)
+                if len(buf) >= 65536:
+                    yield from _flush_to_parser(bytes(buf))
+                    buf.clear()
+
+    if buf:
+        yield from _flush_to_parser(bytes(buf))
+        buf.clear()
+    if parser is not None:
+        parser.close()
+        yield from parser.read_events()
+
+
 def _iter_blast_xml_hits(
     xml_path: Path, include_sequences: bool = False
 ) -> Iterator[HitRecord]:
@@ -157,8 +347,7 @@ def _iter_blast_xml_hits(
     current_query_def = ""
     current_query_len = 0
 
-    context = ET.iterparse(xml_path, events=("end",))
-    for _event, elem in context:
+    for _event, elem in _iter_blast_xml_events(xml_path):
         tag = elem.tag
         if tag == "Iteration_query-def":
             current_query_def = elem.text or ""
@@ -174,8 +363,12 @@ def _iter_blast_xml_hits(
         if tag != "Hit":
             continue
 
-        hit_id = _text(elem, "Hit_id")
-        hit_def = _text(elem, "Hit_def")
+        raw_hit_id = _text(elem, "Hit_id")
+        raw_hit_accession = _text(elem, "Hit_accession")
+        raw_hit_def = _text(elem, "Hit_def")
+        hit_id, hit_def = _normalize_blast_xml_hit(
+            raw_hit_id, raw_hit_accession, raw_hit_def
+        )
         hit_len_str = _text(elem, "Hit_len", "0")
         hit_len = int(hit_len_str) if hit_len_str else 0
 
@@ -191,6 +384,13 @@ def _iter_blast_xml_hits(
             bit_score_str = _text(hsp_elem, "Hsp_bit-score", "0")
             bit_score = float(bit_score_str) if bit_score_str else 0.0
             hseq = _text(hsp_elem, "Hsp_hseq") if include_sequences else ""
+            qseq = _text(hsp_elem, "Hsp_qseq") if include_sequences else ""
+            qframe_str = _text(hsp_elem, "Hsp_query-frame", "").strip()
+            query_frame: int | None = None
+            if qframe_str:
+                parsed_frame = int(qframe_str)
+                if parsed_frame != 0:
+                    query_frame = parsed_frame
 
             hsps.append(
                 HspRecord(
@@ -203,6 +403,8 @@ def _iter_blast_xml_hits(
                     hit_to=hit_to,
                     hseq=hseq,
                     bit_score=bit_score,
+                    qseq=qseq,
+                    query_frame=query_frame,
                 )
             )
 
@@ -220,24 +422,32 @@ def _iter_blast_xml_hits(
 
 
 def iter_mmseqs_hits(
-    tsv_path: str | Path, include_sequences: bool = False
+    tsv_path: str | Path,
+    include_sequences: bool = False,
+    allow_non_contiguous: bool = False,
 ) -> Iterator[HitRecord]:
     """Stream ``HitRecord`` entries from an MMseqs2 ``convertalis`` TSV file.
 
     Supports both headered (``--format-mode 4``, with arbitrary column ordering)
-    and headerless (``--format-mode 0``, using :data:`MMSEQS_DEFAULT_COLUMNS`
-    positional fallback) outputs. Groups all HSPs belonging to the same
-    ``(query, hit_id)`` pair within each contiguous query block in constant
-    per-query memory, preserving first-seen hit order and HSP order.
+    and headerless (``--format-mode 0``, auto-detecting 16-column default or
+    legacy 15-column positional layouts) outputs. Groups all HSPs belonging to
+    the same ``(query, hit_id)`` pair within each contiguous query block in
+    constant per-query memory, preserving first-seen hit order and HSP order.
 
     Parameters
     ----------
     tsv_path:
         Path to the MMseqs2 tabular output file.
     include_sequences:
-        When ``True``, extract ``taln`` into :attr:`HspRecord.hseq` (matching
-        BLAST XML's ``Hsp_hseq``). Disabled by default to reduce memory usage
-        and allow files omitting ``taln`` to be parsed cleanly.
+        When ``True``, extract ``qaln`` into :attr:`HspRecord.qseq` and ``taln``
+        into :attr:`HspRecord.hseq`. Disabled by default to reduce memory usage
+        and allow files omitting alignment sequences to be parsed cleanly.
+    allow_non_contiguous:
+        When ``False`` (default, constant-memory streaming), raises ``ValueError``
+        if rows for an already-flushed query reappear later in the TSV so
+        non-contiguous rows can never cause silent double-counting. When ``True``,
+        accumulates across the full file in memory to merge non-contiguous query
+        blocks cleanly.
     """
     path = Path(tsv_path)
     col_idx: dict[str, int] | None = None
@@ -249,6 +459,12 @@ def iter_mmseqs_hits(
     # Preserves first-seen hit order within the active contiguous query block:
     # hit_id -> (hit_def, hit_len, hsps)
     pending_hits: dict[str, tuple[str, int, list[HspRecord]]] = {}
+    flushed_query_keys: set[tuple[str, str]] = set()
+    # Used only when allow_non_contiguous=True:
+    # query_key -> (qheader, query_len, {hit_id: (hit_def, hit_len, hsps)})
+    grouped_queries: dict[
+        tuple[str, str], tuple[str, int, dict[str, tuple[str, int, list[HspRecord]]]]
+    ] = {}
 
     def _flush_query_block() -> Iterator[HitRecord]:
         for hit_id, (hit_def, hit_len, hsps) in pending_hits.items():
@@ -281,7 +497,12 @@ def iter_mmseqs_hits(
                         )
                     min_required_cols = max(col_idx[col] for col in _MMSEQS_REQUIRED_COLUMNS) + 1
                     continue
-                col_idx = {name: idx for idx, name in enumerate(MMSEQS_DEFAULT_COLUMNS)}
+                schema = (
+                    MMSEQS_LEGACY_15_COLUMNS
+                    if len(fields) == len(MMSEQS_LEGACY_15_COLUMNS)
+                    else MMSEQS_DEFAULT_COLUMNS
+                )
+                col_idx = {name: idx for idx, name in enumerate(schema)}
                 min_required_cols = max(col_idx[col] for col in _MMSEQS_REQUIRED_COLUMNS) + 1
 
             if len(fields) < min_required_cols:
@@ -313,11 +534,33 @@ def iter_mmseqs_hits(
                 hit_to=int(_get_field(fields, col_idx, "tend", "0")),
                 hseq=_get_field(fields, col_idx, "taln") if include_sequences else "",
                 bit_score=float(bits_str) if bits_str else 0.0,
+                qseq=_get_field(fields, col_idx, "qaln") if include_sequences else "",
             )
 
             query_key = (query_id, qheader)
+            if allow_non_contiguous:
+                q_entry = grouped_queries.get(query_key)
+                if q_entry is None:
+                    hits_map: dict[str, tuple[str, int, list[HspRecord]]] = {}
+                    grouped_queries[query_key] = (qheader, query_len, hits_map)
+                else:
+                    hits_map = q_entry[2]
+                h_entry = hits_map.get(hit_id)
+                if h_entry is None:
+                    hits_map[hit_id] = (hit_def, hit_len, [hsp])
+                else:
+                    h_entry[2].append(hsp)
+                continue
+
             if current_query_key is not None and query_key != current_query_key:
+                flushed_query_keys.add(current_query_key)
                 yield from _flush_query_block()
+                if query_key in flushed_query_keys:
+                    raise ValueError(
+                        f"Non-contiguous MMseqs2 query rows detected for query '{query_id}' "
+                        f"at {path}:{line_num}. Sort the TSV by the query column or pass "
+                        "allow_non_contiguous=True."
+                    )
 
             if current_query_key != query_key:
                 current_query_key = query_key
@@ -330,28 +573,38 @@ def iter_mmseqs_hits(
             else:
                 entry[2].append(hsp)
 
-    if pending_hits:
+    if allow_non_contiguous:
+        for qheader, query_len, hits_map in grouped_queries.values():
+            for hit_id, (hit_def, hit_len, hsps) in hits_map.items():
+                yield HitRecord(
+                    hit_id=hit_id,
+                    hit_def=hit_def,
+                    hit_len=hit_len,
+                    hsps=tuple(hsps),
+                    query_def=qheader,
+                    query_len=query_len,
+                )
+    elif pending_hits:
         yield from _flush_query_block()
 
 
-def iter_blast_hits(xml_path: str | Path, include_sequences: bool = False) -> Iterator[HitRecord]:
+def iter_blast_hits(
+    xml_path: str | Path,
+    include_sequences: bool = False,
+    allow_non_contiguous: bool = False,
+) -> Iterator[HitRecord]:
     """Stream ``HitRecord`` entries from a BLAST XML or MMseqs2 TSV file.
 
     Automatically detects whether ``xml_path`` is NCBI BLAST XML (``-outfmt 5``)
     or MMseqs2 ``convertalis`` tabular output (``--format-mode 4`` / ``0``) and
     dispatches to the corresponding streaming parser.
-
-    Parameters
-    ----------
-    xml_path:
-        Path to the BLAST XML (``-outfmt 5``) or MMseqs2 TSV output file.
-    include_sequences:
-        When ``True``, also extract the subject aligned sequence (``Hsp_hseq``
-        in BLAST XML or ``taln`` in MMseqs2 TSV). Disabled by default to reduce
-        memory overhead for counting/filtering analyses.
     """
     path = Path(xml_path)
     if _is_xml_input(path):
         yield from _iter_blast_xml_hits(path, include_sequences=include_sequences)
     else:
-        yield from iter_mmseqs_hits(path, include_sequences=include_sequences)
+        yield from iter_mmseqs_hits(
+            path,
+            include_sequences=include_sequences,
+            allow_non_contiguous=allow_non_contiguous,
+        )

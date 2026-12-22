@@ -1,0 +1,86 @@
+Section,Input_Path,SHA256,Protein_Family,nonself_DB_Unique_Proteins,inclusive_DB_Unique_Proteins,Item,Value
+S1a_Inputs,data/raw/genomes/huancayo_GCA_002082475.1.fna,8cf3ce30f5855eaad0dc756b16b6e38b63166a178a15a1a654266d28104dc723,,,,,
+S1a_Inputs,data/raw/genomes/mexico_GCA_001870725.1.fna,b972b2bb922b6c4a98a9ca3224060c03c41ce64832f82e91eb069e534ef7addb,,,,,
+S1a_Inputs,data/raw/genomes/puno_huancayo_GCA_002221735.1.fna,9d3832c6379e0c1ff2712008cf7fd3858cf52ad83f864a12bce40f81fa747242,,,,,
+S1a_Inputs,data/raw/transcriptome/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa,d4af22b3c7012f07f151576781cc45db56151f17e4b47f311bbff321d093c866,,,,,
+S1a_Inputs,data/raw/transcriptome/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa,e9cb00bb1ec6c506f6aefb154553d4faeeb2c19e6b69b2925771db95bea836c6,,,,,
+S1a_Inputs,data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.annotations.gff3,d40eb95576c5aa5749dc7e8d2b98b7933abda289843f8298ad7906f115664564,,,,,
+S1a_Inputs,data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa,d4af22b3c7012f07f151576781cc45db56151f17e4b47f311bbff321d093c866,,,,,
+S1a_Inputs,data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.genomic.fa,7c29804cf50e2cbe20c7242659aed96c2ac873e1c61e3ee037236d6c8f4d820c,,,,,
+S1a_Inputs,data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa,e9cb00bb1ec6c506f6aefb154553d4faeeb2c19e6b69b2925771db95bea836c6,,,,,
+S1a_Inputs,data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.orthologs.tsv,c85af42d050a85530b43d63e7379dbf34279b10d3e4cf383057ce0cff28cd30f,,,,,
+S1a_Inputs,data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.protein.fa,87b6e4984af787ec23e2ad2211f32e065bdcd098a2dc1f430aeb7fdc67fe948d,,,,,
+S1b_UniProt,,,Adhesin,27205.0,27205.0,,
+S1b_UniProt,,,Adhesion,35431.0,35440.0,,
+S1b_UniProt,,,Adhesion GPCr,10810.0,10814.0,,
+S1b_UniProt,,,Aggrecan,1214.0,1214.0,,
+S1b_UniProt,,,Alpha catulin,558.0,558.0,,
+S1b_UniProt,,,Bacteria adhesin,2.0,2.0,,
+S1b_UniProt,,,Cadherin,41555.0,41556.0,,
+S1b_UniProt,,,Catenin,5992.0,5994.0,,
+S1b_UniProt,,,Cell-cell adhesion,15.0,15.0,,
+S1b_UniProt,,,Claudin,8256.0,8256.0,,
+S1b_UniProt,,,Collagen,47461.0,47470.0,,
+S1b_UniProt,,,Dystrophin,1961.0,1963.0,,
+S1b_UniProt,,,Fibronectin,60466.0,60478.0,,
+S1b_UniProt,,,GAIN domain,28.0,28.0,,
+S1b_UniProt,,,Immunoglobulin,35058.0,35065.0,,
+S1b_UniProt,,,Integrin,18042.0,18048.0,,
+S1b_UniProt,,,Intercellular adhesion molecule,816.0,816.0,,
+S1b_UniProt,,,Invasin,966.0,966.0,,
+S1b_UniProt,,,Laminin,15370.0,15376.0,,
+S1b_UniProt,,,Lectin,122249.0,122251.0,,
+S1b_UniProt,,,Pleckstrin Homology Domain,20383.0,20390.0,,
+S1b_UniProt,,,Protocadherin,11580.0,11603.0,,
+S1b_UniProt,,,Selectin,1933.0,1933.0,,
+S1b_UniProt,,,Triple Helix Repeat,6043.0,6043.0,,
+S1b_UniProt,,,Vimentin,413.0,414.0,,
+S1c_Provenance,,,,,,study,Taenia solium multi-layer adhesome mapping and characterization
+S1c_Provenance,,,,,,created_utc,2026-12-22T10:09:47.057449+00:00
+S1c_Provenance,,,,,,G1_Frozen_WBPS18_And_UniProt,"PASS (WBPS18 PRJNA170813 bundle + 3 public NCBI assemblies; UniProt 2026_04 frozen 1,015,762 raw -> 535,431 non-self / 535,561 inclusive CD-HIT 90% reps; 195 OX=6204 excluded pre-clustering; China excluded)"
+S1c_Provenance,,,,,,G2_Coordinate_Integrity,PASS (0 Unknown_SeqID_Mismatch intervals on WBPS18 GFF3; 90.5% exonic)
+S1c_Provenance,,,,,,G3_Cross_Assembly_MtDNA_Exclusion,"PASS (Huancayo 4 mtDNA contigs, Puno/Huancayo 8 mtDNA contigs auto-detected & excluded; 0/87 Tier-1 and 0/411 Pfam-adhesome unmapped)"
+S1c_Provenance,,,,,,G4_Search_Engine_Concordance,"CONDITIONAL_PASS_HYBRID (Gold-standard NCBI blastp for proteome & blastx for CDS transcriptome; validated MMseqs2 --translation-mode 0 -s 5.7 --min-length 50 for full genomes with exact 210/210 parity vs GPU MMseqs2, 0 strand errors, 0 intron bridges, 95.8% WBPS18 gene recall)"
+S1c_Provenance,,,,,,G5_RNAseq_Within_Study_And_QC,PASS (32/32 runs decoy-aware Salmon quantified; strict >=30% QC passes 21/21 PRJNA1218421; calibrated >=10% QC recovers 9/9 PRJNA1108604 with 3.5-7.2M mapped pairs/run; PRJNA733169 strictly descriptive; zero cross-BioProject DE)
+S1c_Provenance,,,,,,G6_Confounding_And_Sensitivity,PASS (PRJNA1108604 host-confounding flagged on racemose wall & 6-permutation pairing sensitivity run; PRJNA1218421 single-pig pooled design noted)
+S1c_Provenance,,,,,,G7_Biological_Discipline,"PASS (Distinguished raw HSPs, filtered HSPs, intervals, unique genes, Pfam+topology tiers, FNIII/length/repeat HC3 OLS + 500-bootstrap leave-giant-out, expression, orthology scope, and Navarrete-Perea cyst proteomics)"
+S1c_Provenance,,,,,,UniProt_raw_SHA256,1009716fafbd693b65473fe7bfb417faa988cd11a2dada008448a9b00eadfcfc
+S1c_Provenance,,,,,,Referenced_manifests,59
+S1c_Provenance,,,,,,production_provenance_manifest.json,a164ff437878bb4e9f9d4e16df32796f0d45318127eaf128e5898e15454ff633
+S1c_Provenance,,,,,,figures_manifest.json,896d8520a47a56d5f6f0a1d691c25554cbc937b75c9761106f205e28d96883b9
+S1c_Provenance,,,,,,proteomics_support_manifest.json,fb1e09fb5795d7c74250311f61b255bcf4460ab747a5f5f7cc890b795eb25fff
+S1c_Provenance,,,,,,Cyst_proteomics_source,"Navarrete-Perea J, Isasa M, Paulo JA, Corral-Corral R, Flores-Bautista J, Hernandez-Tellez B, Bobes RJ, Fragoso G, Sciutto E, Soberon X, Gygi SP, Laclette JP (2017). Quantitative multiplexed proteomics of Taenia solium cysts obtained from the skeletal muscle and central nervous system of pigs. PLOS Neglected Tropical Diseases 11(9): e0005962. PMC5634658; PRIDE PXD005270; S2 Data: https://doi.org/10.1371/journal.pntd.0005962.s009"
+S1c_Provenance,,,,,,Fig1_genomic_reconciliation_and_cross_assembly.png,965f2847f11048ec101b6b24c7462201a51c13c92afa6d28fadb66acc35adc2f
+S1c_Provenance,,,,,,Fig1_genomic_reconciliation_and_cross_assembly.pdf,df5045c5dc1d9558be7db79df9ff695d9ea73a717443c9ee4007f9ccdcdd8b14
+S1c_Provenance,,,,,,Fig2_proteome_deconvolution_architecture.png,befcd907d7a9a85f04afbc2edadcf4726d75b02e999ac4da3fd51c9e5809dc02
+S1c_Provenance,,,,,,Fig2_proteome_deconvolution_architecture.pdf,82da74eeeb60b45515b2fa897266624fc9653a3e1175e229912b6b6da37c027f
+S1c_Provenance,,,,,,Fig3_fniii_length_repeat_inflation.png,1aca105b576d7998b3fb6b234d7d0f71a260582acfb8083d3f19cbcfc5ed5605
+S1c_Provenance,,,,,,Fig3_fniii_length_repeat_inflation.pdf,1f6903d00ae175c8a83c06eb8ad005f64dc9dd1edb1be44f02bf0d824152eb4d
+S1c_Provenance,,,,,,Fig4_cross_assembly_miniprot_completeness.png,80d73af5e3d60f4d8de10d0885bbbd224183f6aaa3602ed24fb59f0a6aafa8fe
+S1c_Provenance,,,,,,Fig4_cross_assembly_miniprot_completeness.pdf,c3123665108f67cf982ff0a9ce2e207fc490b0781e09812f07bb54bd07d163e8
+S1c_Provenance,,,,,,Fig5_within_study_rnaseq_expression.png,aff1d86728e2884103ed16e87af5976645e12c9a660432f9465a7632f1129f93
+S1c_Provenance,,,,,,Fig5_within_study_rnaseq_expression.pdf,b72621609a80ee2a03a6be68aee19256328a62f9146cd9341f3396dfecd8d723
+S1c_Provenance,,,,,,Fig6_orthology_and_cyst_proteomics.png,8bc1a2bd674e5a01ee0f90ec81ff4ae1f23fa993bffecf3ccbb72dd41c8e6cf5
+S1c_Provenance,,,,,,Fig6_orthology_and_cyst_proteomics.pdf,ece3230f6d3dfc08fe5f58ed069ff5ba0cf2a82f74f325cfb53f1ddc5bae1173
+S1c_Provenance,,,,,,FigS1_g4_engine_benchmark_and_pairing_sensitivity.png,027d71d0387b4fea10374e790a5ea34ad7bb179fede88d88eb42fc42e989d757
+S1c_Provenance,,,,,,FigS1_g4_engine_benchmark_and_pairing_sensitivity.pdf,a4304a75c4c06700e68563761a4182cb2b11ca92e37c62ca19a2f960cadd70f8
+S1c_Provenance,,,,,,nonself_sha256,ab50fc4e0ecc6946d9853eaa9c4907b1938955caae16c303633969547707f705
+S1c_Provenance,,,,,,nonself_total_records_read,535431
+S1c_Provenance,,,,,,nonself_unique_headers_written,535431
+S1c_Provenance,,,,,,nonself_duplicate_headers_skipped,0
+S1c_Provenance,,,,,,nonself_conflicting_sequences_identical_headers,0
+S1c_Provenance,,,,,,nonself_unique_sequences,535431
+S1c_Provenance,,,,,,nonself_identical_sequences_distinct_headers,0
+S1c_Provenance,,,,,,nonself_identical_sequence_groups,0
+S1c_Provenance,,,,,,nonself_unique_proteins_matching_any_family,453917
+S1c_Provenance,,,,,,nonself_category_assignment_sum,473807
+S1c_Provenance,,,,,,inclusive_sha256,6487ba0acdc4b32ef0b4e4ede3cc0d154b4641c79ac3d1bfa43003dd27ef3c3c
+S1c_Provenance,,,,,,inclusive_total_records_read,535561
+S1c_Provenance,,,,,,inclusive_unique_headers_written,535561
+S1c_Provenance,,,,,,inclusive_duplicate_headers_skipped,0
+S1c_Provenance,,,,,,inclusive_conflicting_sequences_identical_headers,0
+S1c_Provenance,,,,,,inclusive_unique_sequences,535561
+S1c_Provenance,,,,,,inclusive_identical_sequences_distinct_headers,0
+S1c_Provenance,,,,,,inclusive_identical_sequence_groups,0
+S1c_Provenance,,,,,,inclusive_unique_proteins_matching_any_family,454004
+S1c_Provenance,,,,,,inclusive_category_assignment_sum,473898

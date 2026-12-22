@@ -41,11 +41,21 @@ htmlcov/
 *.swo
 *~
 
-# Large generated pipeline outputs (data/demo/ remains tracked)
+# Large generated pipeline outputs (data/demo/ and small provenance manifests remain tracked)
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/inputs_sha256.txt
+!data/raw/reference_library_manifest_nonself.json
+!data/raw/reference_library_manifest_inclusive.json
+!data/raw/uniprot/
+data/raw/uniprot/*
+!data/raw/uniprot/excluded_taxid_6204_records.tsv
 data/analysis/*
 !data/analysis/.gitkeep
+!data/analysis/production_provenance_manifest.json
+!data/analysis/g4_engine_benchmark/
+data/analysis/g4_engine_benchmark/*
+!data/analysis/g4_engine_benchmark/g4_gate_decision.json
 
 # Temporary BLAST database files outside data/raw
 *.pin

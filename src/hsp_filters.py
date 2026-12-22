@@ -1,20 +1,23 @@
 """HSP quality filtering, nested/overlapping HSP removal, and best-HSP selection.
 
 Default predicates and ranking priorities implement the Methods section of
-Landa et al. (2025):
+Landa et al. (2025) with unified strand-aware overlap suppression:
 - ``is_hsp_valid``: ``align_len >= 50``, ``evalue <= 1e-10``,
-  ``identity_percent >= 30.0``, and optional ``qcovhsp >= 70.0`` / ``scovhsp >= 70.0``
-- ``filter_non_nested_by_length``: sorts valid HSPs by ``(bit_score, align_len)``
-  descending and removes any HSP nested within or overlapping a higher-ranking
-  kept HSP (strand-normalized query coordinates)
-- ``filter_non_nested_overlapping``: interval-overlap filter used in genomic
-  windowing and first/last coordinate extraction
+  ``identity_percent >= 30.0``, and optional ``qcovhsp`` / ``scovhsp`` cutoffs
+- ``filter_non_nested_by_length`` and ``filter_non_nested_overlapping``: sort
+  valid HSPs deterministically by ``(-bit_score, evalue, -align_len, query_start, query_end)``
+  and remove any HSP nested within or overlapping a higher-ranking kept HSP on
+  the **same strand** (opposite-strand HSPs do not suppress each other)
 - ``select_best_hsp``: selects the highest-bitscore valid HSP (breaking ties by
-  longest alignment), with optional ``selection_mode="original"`` for legacy parity
+  evalue, longest alignment, and coordinates), with optional
+  ``selection_mode="original"`` for legacy parity
+- ``compute_window_bounds`` / ``compute_window_coords``: unambiguous 1-based
+  inclusive genomic windows (``1-2000``, ``2001-4000``, ...)
 """
 
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import Literal, Sequence
 
 from src.blast_parser import HspRecord
@@ -44,12 +47,17 @@ def compute_scovhsp(hsp: HspRecord, hit_len: int) -> float:
 
 def _query_interval(hsp: HspRecord) -> tuple[int, int]:
     """Return strand-normalized inclusive query coordinates ``(start, end)``."""
-    return (min(hsp.query_from, hsp.query_to), max(hsp.query_from, hsp.query_to))
+    return (hsp.query_start, hsp.query_end)
 
 
 def _intervals_overlap(a_start: int, a_end: int, b_start: int, b_end: int) -> bool:
     """Return True if two inclusive coordinate intervals overlap or nest."""
     return a_start <= b_end and b_start <= a_end
+
+
+def _hsp_rank_key(hsp: HspRecord) -> tuple[float, float, int, int, int]:
+    """Unified deterministic HSP ranking key (highest bitscore first)."""
+    return (-hsp.bit_score, hsp.evalue, -hsp.align_len, hsp.query_start, hsp.query_end)
 
 
 def is_hsp_valid(
@@ -78,6 +86,19 @@ def is_hsp_valid(
     return True
 
 
+def _filter_non_overlapping_strand_aware(hsps: Sequence[HspRecord]) -> list[HspRecord]:
+    """Retain non-overlapping HSPs independently per strand in the provided order."""
+    non_nested: list[HspRecord] = []
+    kept_by_strand: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    for hsp in hsps:
+        q_start, q_end = _query_interval(hsp)
+        strand_intervals = kept_by_strand[hsp.strand]
+        if not any(_intervals_overlap(q_start, q_end, ks, ke) for ks, ke in strand_intervals):
+            non_nested.append(hsp)
+            strand_intervals.append((q_start, q_end))
+    return non_nested
+
+
 def filter_non_nested_by_length(
     hsps: Sequence[HspRecord],
     min_align_length: int = DEFAULT_MIN_ALIGN_LENGTH,
@@ -88,12 +109,12 @@ def filter_non_nested_by_length(
     min_qcovhsp: float | None = None,
     min_scovhsp: float | None = None,
 ) -> list[HspRecord]:
-    """Filter valid HSPs and remove nested or overlapping lower-priority HSPs.
+    """Filter valid HSPs and remove nested or overlapping lower-priority same-strand HSPs.
 
-    Valid HSPs are sorted by ``(bit_score, align_len)`` descending so the most
-    statistically significant and longest segments are evaluated first. An HSP
-    is retained only if its strand-normalized query interval does not nest
-    within or overlap any previously retained HSP.
+    Valid HSPs are sorted deterministically by
+    ``(-bit_score, evalue, -align_len, query_start, query_end)``. An HSP is
+    retained only if its strand-normalized query interval does not nest within
+    or overlap any previously retained HSP on the same strand.
     """
     filtered = [
         hsp
@@ -109,16 +130,8 @@ def filter_non_nested_by_length(
             min_scovhsp=min_scovhsp,
         )
     ]
-    filtered.sort(key=lambda h: (h.bit_score, h.align_len), reverse=True)
-
-    non_nested: list[HspRecord] = []
-    kept_intervals: list[tuple[int, int]] = []
-    for hsp in filtered:
-        q_start, q_end = _query_interval(hsp)
-        if not any(_intervals_overlap(q_start, q_end, ks, ke) for ks, ke in kept_intervals):
-            non_nested.append(hsp)
-            kept_intervals.append((q_start, q_end))
-    return non_nested
+    filtered.sort(key=_hsp_rank_key)
+    return _filter_non_overlapping_strand_aware(filtered)
 
 
 def filter_non_nested_overlapping(
@@ -130,12 +143,15 @@ def filter_non_nested_overlapping(
     hit_len: int = 0,
     min_qcovhsp: float | None = None,
     min_scovhsp: float | None = None,
+    preserve_input_order: bool = False,
 ) -> list[HspRecord]:
-    """Filter valid HSPs and remove nested/overlapping HSPs in BLAST rank order.
+    """Filter valid HSPs and remove nested/overlapping same-strand HSPs.
 
-    Used by windowed multifasta extraction and first/last coordinate tables.
-    Strand-normalizes query intervals so both forward and reverse-strand BLASTX
-    alignments are handled consistently.
+    Uses the unified deterministic ranking
+    ``(-bit_score, evalue, -align_len, query_start, query_end)`` by default so
+    filtered HSP counting, coordinate extraction, and windowed multifasta
+    extraction are mutually consistent. Pass ``preserve_input_order=True`` to
+    retain legacy input-order evaluation.
     """
     filtered = [
         hsp
@@ -151,15 +167,9 @@ def filter_non_nested_overlapping(
             min_scovhsp=min_scovhsp,
         )
     ]
-
-    non_nested: list[HspRecord] = []
-    kept_intervals: list[tuple[int, int]] = []
-    for hsp in filtered:
-        q_start, q_end = _query_interval(hsp)
-        if not any(_intervals_overlap(q_start, q_end, ks, ke) for ks, ke in kept_intervals):
-            non_nested.append(hsp)
-            kept_intervals.append((q_start, q_end))
-    return non_nested
+    if not preserve_input_order:
+        filtered.sort(key=_hsp_rank_key)
+    return _filter_non_overlapping_strand_aware(filtered)
 
 
 def select_best_hsp(
@@ -179,7 +189,8 @@ def select_best_hsp(
     ----------
     selection_mode:
         - ``"bitscore"`` (default, Landa et al. 2025 Methods): highest
-          ``bit_score``, breaking ties by longest ``align_len``.
+          ``bit_score``, breaking ties deterministically by lowest ``evalue``,
+          longest ``align_len``, and query coordinates.
         - ``"original"`` (legacy): ascending ``(align_len, -evalue)`` order
           from the original ``Count_Best_Hsp.py`` script.
     """
@@ -200,7 +211,7 @@ def select_best_hsp(
     if not valid:
         return None
     if selection_mode == "bitscore":
-        valid.sort(key=lambda h: (h.bit_score, h.align_len), reverse=True)
+        valid.sort(key=_hsp_rank_key)
     elif selection_mode == "original":
         valid.sort(key=lambda h: (h.align_len, -h.evalue))
     else:
@@ -210,7 +221,24 @@ def select_best_hsp(
     return valid[0]
 
 
+def compute_window_bounds(query_start: int, window_size: int = 2000) -> tuple[int, int]:
+    """Return 1-based inclusive window bounds ``(start, end)`` for ``query_start``.
+
+    For ``window_size=2000``:
+    - ``query_start`` in ``1..2000`` (and degenerate ``0``) -> ``(1, 2000)``
+    - ``query_start`` in ``2001..4000`` -> ``(2001, 4000)``
+    """
+    if window_size <= 0:
+        raise ValueError("window_size must be a positive integer.")
+    if query_start < 0:
+        raise ValueError(f"query_start must be >= 0, got {query_start}.")
+    win_idx = 0 if query_start <= 1 else (query_start - 1) // window_size
+    start = win_idx * window_size + 1
+    end = (win_idx + 1) * window_size
+    return start, end
+
+
 def compute_window_coords(query_start: int, window_size: int = 2000) -> str:
-    """Format genomic window string ``'<start>-<end>'`` for ``query_start``."""
-    win_start = (query_start // window_size) * window_size
-    return f"{win_start}-{win_start + window_size}"
+    """Format 1-based inclusive genomic window string ``'<start>-<end>'``."""
+    start, end = compute_window_bounds(query_start, window_size=window_size)
+    return f"{start}-{end}"

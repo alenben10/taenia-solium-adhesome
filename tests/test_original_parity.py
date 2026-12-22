@@ -80,10 +80,12 @@ def test_parity_count_hits_and_hsps(
     comprehensive_blast_xml: Path,
     boundary_blast_xml: Path,
 ) -> None:
-    """count_hits_and_hsps matches original total_Hit_IDs.py and total_Hsps.py exactly."""
+    """count_hits_and_hsps matches original total_Hit_IDs.py and total_Hsps.py in legacy word mode."""
     for xml_path in (comprehensive_blast_xml, boundary_blast_xml):
-        actual_hits, actual_hsps = count_hits_and_hsps(xml_path)
-        pd.testing.assert_frame_equal(actual_hits, _orig_total_hit_ids(xml_path))
+        actual_hits, actual_hsps = count_hits_and_hsps(xml_path, match_mode="word")
+        pd.testing.assert_frame_equal(
+            actual_hits[["Protein_Family", "Hit_IDs"]], _orig_total_hit_ids(xml_path)
+        )
         pd.testing.assert_frame_equal(actual_hsps, _orig_total_hsps(xml_path))
 
 
@@ -92,19 +94,28 @@ def test_parity_extract_raw_metrics(
     mini_reference_fasta: Path,
     tmp_path: Path,
 ) -> None:
-    """extract_raw_metrics writes exact Hit IDs, HSP counts, and deduplicated DB counts."""
+    """extract_raw_metrics writes exact Hit IDs, HSP counts, and deduplicated DB counts in word mode."""
     written = extract_raw_metrics(
         xml_path=comprehensive_blast_xml,
         output_dir=tmp_path / "raw_metrics",
         db_fasta=mini_reference_fasta,
+        match_mode="word",
     )
-    assert set(written.keys()) == {"raw_hit_ids", "raw_hsps", "db_protein_counts"}
+    assert set(written.keys()) == {
+        "raw_hit_ids",
+        "raw_hsps",
+        "raw_unique_totals",
+        "db_protein_counts",
+    }
 
     expected_db = pd.DataFrame(
         list(count_database_proteins_by_family(mini_reference_fasta, match_mode="word").items()),
         columns=["Protein_Family", "DB_Unique_Proteins"],
     )
-    pd.testing.assert_frame_equal(pd.read_csv(written["raw_hit_ids"]), _orig_total_hit_ids(comprehensive_blast_xml))
+    pd.testing.assert_frame_equal(
+        pd.read_csv(written["raw_hit_ids"])[["Protein_Family", "Hit_IDs"]],
+        _orig_total_hit_ids(comprehensive_blast_xml),
+    )
     pd.testing.assert_frame_equal(pd.read_csv(written["raw_hsps"]), _orig_total_hsps(comprehensive_blast_xml))
     pd.testing.assert_frame_equal(pd.read_csv(written["db_protein_counts"]), expected_db)
 
@@ -133,30 +144,35 @@ def test_parity_cross_genomic_transcriptomic(
 
 
 def test_filter_hsps_and_best_hsp_paper_methods(tmp_path: Path) -> None:
-    """Verify paper Methods defaults: qcov/scov >= 70%, bitscore best-HSP per query-family."""
+    """Verify query-type profiles: genome retains multi-kb scaffolds; transcriptome enforces qcov/scov >= 70%."""
     genome_xml = DEMO_DIR / "blastx_genome_demo.xml"
     if not genome_xml.exists():
         pytest.skip("data/demo dataset not present")
 
-    filtered_df = filter_hsps_by_family(genome_xml)
-    counts = dict(zip(filtered_df["Protein_Family"], filtered_df["Total_Filtered_HSPs"]))
+    # Under transcriptome-style coverage cutoffs (qcov/scov >= 70%), low-coverage Ig & low-identity Claudin fail
+    filtered_strict = filter_hsps_by_family(genome_xml, min_qcovhsp=70.0, min_scovhsp=70.0)
+    counts = dict(zip(filtered_strict["Protein_Family"], filtered_strict["Total_Filtered_HSPs"]))
 
-    # Low-coverage Immunoglobulin and low-identity Claudin negative controls must be filtered out
     assert counts["Immunoglobulin"] == 0
     assert counts["Claudin"] == 0
-    # Valid locus hits passing >= 70% qcov & scov must survive
     assert counts["Fibronectin"] >= 4
     assert counts["Lectin"] == 2
     assert counts["Cadherin"] == 1
     assert counts["Dystrophin"] == 1
 
-    # Disabling coverage cutoffs recovers the multi-kb scaffold & low-cov Ig hits
-    filtered_no_cov = filter_hsps_by_family(genome_xml, min_qcovhsp=0.0, min_scovhsp=0.0)
-    assert int(filtered_no_cov["Total_Filtered_HSPs"].sum()) > int(filtered_df["Total_Filtered_HSPs"].sum())
+    # Default genome profile disables qcov/scov cutoffs so multi-kb scaffolds are retained!
+    filtered_genome = filter_hsps_by_family(genome_xml)
+    assert int(filtered_genome["Total_Filtered_HSPs"].sum()) > int(
+        filtered_strict["Total_Filtered_HSPs"].sum()
+    )
+    genome_counts = dict(zip(filtered_genome["Protein_Family"], filtered_genome["Total_Filtered_HSPs"]))
+    assert genome_counts["Claudin"] == 0  # still fails identity < 30%
 
-    # Best HSP per query-family retains both Avg_QCovHSP and Avg_SCovHSP >= 70%
+    # Best HSP per query-family with transcriptome coverage cutoffs retains Avg_QCovHSP/SCovHSP >= 70%
     records_csv = tmp_path / "best_records.csv"
-    best_df = count_best_hsps(genome_xml, records_output=records_csv)
+    best_df = count_best_hsps(
+        genome_xml, min_qcovhsp=70.0, min_scovhsp=70.0, records_output=records_csv
+    )
     assert list(best_df.columns) == BEST_HSP_SUMMARY_COLUMNS
     assert (best_df["Avg_QCovHSP"] >= 70.0).all()
     assert (best_df["Avg_SCovHSP"] >= 70.0).all()
@@ -187,20 +203,22 @@ def test_demo_dataset_end_to_end_pipeline(tmp_path: Path) -> None:
     )
     assert all(path.exists() for path in raw_written.values())
 
-    # 2. Raw hits & HSPs
+    # 2. Raw hits & HSPs (unified word_plural default; also verify >= legacy word counts)
     hit_ids_df, total_hsps_df = count_hits_and_hsps(genome_xml)
-    pd.testing.assert_frame_equal(hit_ids_df, _orig_total_hit_ids(genome_xml))
-    pd.testing.assert_frame_equal(total_hsps_df, _orig_total_hsps(genome_xml))
+    assert int(hit_ids_df["Hit_IDs"].sum()) >= int(_orig_total_hit_ids(genome_xml)["Hit_IDs"].sum())
+    assert int(total_hsps_df["Hit_HSPs"].sum()) >= int(_orig_total_hsps(genome_xml)["Hit_HSPs"].sum())
 
-    # 3. Filtered HSPs (paper Methods defaults: qcov & scov >= 70%)
+    # 3. Filtered HSPs (genome profile retains multi-kb scaffolds; transcriptome profile enforces 70% coverage)
     filtered_df = filter_hsps_by_family(genome_xml)
     assert int(filtered_df["Total_Filtered_HSPs"].sum()) > 0
 
     # 4. Best HSP per query-family (bitscore default)
     best_df = count_best_hsps(genome_xml)
     assert int(best_df["Best_HSPs_Count"].sum()) > 0
-    assert (best_df["Avg_QCovHSP"] >= 70.0).all()
-    assert (best_df["Avg_SCovHSP"] >= 70.0).all()
+    tx_best_df = count_best_hsps(transcriptome_xml, min_qcovhsp=70.0, min_scovhsp=70.0)
+    assert int(tx_best_df["Best_HSPs_Count"].sum()) > 0
+    assert (tx_best_df["Avg_QCovHSP"] >= 70.0).all()
+    assert (tx_best_df["Avg_SCovHSP"] >= 70.0).all()
 
     # 5. Summary tables (genome & transcriptome) + cross-dataset comparison
     db_counts_df = pd.read_csv(raw_written["db_protein_counts"])
@@ -211,11 +229,12 @@ def test_demo_dataset_end_to_end_pipeline(tmp_path: Path) -> None:
         db_counts_df=db_counts_df,
     )
     assert len(genome_summary) == 26
-    assert genome_summary["Protein_Family"].iloc[-1] == "Total"
-    assert np.isfinite(genome_summary["Normalized_BLAST_Hits"]).all()
+    assert genome_summary["Protein_Family"].iloc[-1] == "Category_Assignment_Sum"
+    non_zero_db = genome_summary["DB_Unique_Proteins"] > 0
+    assert np.isfinite(genome_summary.loc[non_zero_db, "Normalized_BLAST_Hits"]).all()
 
     tx_hits, tx_hsps = count_hits_and_hsps(transcriptome_xml)
-    tx_filt = filter_hsps_by_family(transcriptome_xml)
+    tx_filt = filter_hsps_by_family(transcriptome_xml, min_qcovhsp=70.0, min_scovhsp=70.0)
     tx_summary = build_adhesome_summary_table(tx_hits, tx_hsps, tx_filt, db_counts_df)
 
     hsp_cmp, norm_cmp = compare_adhesome_summaries(
@@ -225,27 +244,33 @@ def test_demo_dataset_end_to_end_pipeline(tmp_path: Path) -> None:
     assert int(hsp_cmp.iloc[-1]["Combined_Filtered_HSPs"]) > 0
     assert len(norm_cmp) == 25
 
-    # 6. Multifasta windows (4 distinct 2kb Fibronectin windows from Tsol_scaffold_FN_cluster + loci)
+    # 6. Multifasta windows grouped by scaffold/query (1-based inclusive windows, no cross-scaffold pooling!)
     mf_files = extract_multifasta_windows(genome_xml, tmp_path / "multifasta")
-    assert [p.name for p in mf_files] == [
-        "fibronectin_0_2000.fasta",
-        "fibronectin_2000_4000.fasta",
-        "fibronectin_4000_6000.fasta",
-        "fibronectin_6000_8000.fasta",
+    scaffold_windows = [p.name for p in mf_files if "Tsol_scaffold_FN_cluster" in p.name]
+    assert scaffold_windows == [
+        "fibronectin_Tsol_scaffold_FN_cluster_1_2000.fasta",
+        "fibronectin_Tsol_scaffold_FN_cluster_2001_4000.fasta",
+        "fibronectin_Tsol_scaffold_FN_cluster_4001_6000.fasta",
+        "fibronectin_Tsol_scaffold_FN_cluster_6001_8000.fasta",
     ]
     for path in mf_files:
-        assert len(list(SeqIO.parse(path, "fasta"))) >= 1
+        records = list(SeqIO.parse(path, "fasta"))
+        assert len(records) >= 1
+        assert all("-" not in str(r.seq) for r in records)
 
-    # 7. Genomic & transcriptomic coordinates + crossover
+    # 7. Genomic & transcriptomic coordinates + Hit_ID-based crossover
     gen_coords = extract_genomic_coordinates(genome_xml, tmp_path / "gen_coords")
-    tx_coords = extract_genomic_coordinates(transcriptome_xml, tmp_path / "tx_coords")
+    tx_coords = extract_genomic_coordinates(
+        transcriptome_xml, tmp_path / "tx_coords", min_qcovhsp=70.0, min_scovhsp=70.0
+    )
     assert len(gen_coords) == 25
     assert len(tx_coords) == 25
 
-    # Multi-HSP scaffold hit (A0A0R3V102_TAESO) should yield 2 rows (first & last window)
+    # Multi-HSP scaffold hit (A0A0R3V102_TAESO) should yield 2 rows (first & last 1-based window)
     fn_coords_df = pd.read_csv(gen_coords["Fibronectin"])
+    assert {"Query_Def", "Hit_ID", "Hit_Name", "Strand"}.issubset(fn_coords_df.columns)
     multi_rows = fn_coords_df[fn_coords_df["Hit_Name"].str.contains("adhesion-like factor B")]
-    assert list(multi_rows["Window_Coords"]) == ["0-2000", "4000-6000"]
+    assert list(multi_rows["Window_Coords"]) == ["1-2000", "4001-6000"]
 
     combined_cross = cross_coordinate_directories(
         genomic_dir=tmp_path / "gen_coords",

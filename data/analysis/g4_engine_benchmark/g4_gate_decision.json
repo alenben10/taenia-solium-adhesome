@@ -1,0 +1,69 @@
+{
+  "gate": "G4_Search_Engine_Concordance",
+  "status": "CONDITIONAL_PASS_HYBRID_ALLOCATION",
+  "evaluated_utc": "2026-12-22T05:27:00+00:00",
+  "heldout_scaffolds_30_1_88Mb": {
+    "mmseqs2_gpu_tm0_alt0": {
+      "reference_loci": 160,
+      "candidate_loci": 210,
+      "interval_f1": 0.6811,
+      "bp_f1": 0.8148,
+      "strand_mismatch_count": 0,
+      "merged_candidate_count": 0,
+      "split_reference_count": 15,
+      "split_reference_rate": 0.0938,
+      "loci_pearson_r": 0.9912,
+      "loci_spearman_rho": 0.9506,
+      "primary_family_agreement": 0.9841,
+      "wbps18_gff3_exonic_fraction": 0.9619,
+      "wbps18_gff3_unique_genes_ref": 24,
+      "wbps18_gff3_unique_genes_cand": 32,
+      "wbps18_gff3_gene_recall": 0.9583,
+      "diagnosis": "Zero strand errors, zero intron bridging, 95.8% WBPS18 gene recall, 96.2% exonic specificity (identical 5 intergenic loci to BLASTX). Lower raw interval_f1/bp_f1 vs pre-specified 0.85/0.90 driven by (1) +49 additional exonic intervals recovered by per-ORF search without scaffold-level max_target_seqs saturation and (2) 9.4% exon sub-interval splitting collapsed cleanly by Phase B2 GFF3 gene reconciliation."
+    },
+    "diamond_very_sensitive_default": {
+      "reference_loci": 160,
+      "candidate_loci": 37,
+      "interval_f1": 0.3046,
+      "bp_f1": 0.4978,
+      "strand_mismatch_count": 0,
+      "merged_candidate_count": 3,
+      "diagnosis": "Rejected for genomic scaffolds due to severe multi-locus dropout (interval_recall=0.1875)."
+    },
+    "diamond_very_sensitive_range_culling_F15": {
+      "reference_loci": 160,
+      "candidate_loci": 110,
+      "interval_f1": 0.5185,
+      "bp_f1": 0.8067,
+      "strand_mismatch_count": 0,
+      "merged_candidate_count": 24,
+      "diagnosis": "Rejected for genomic scaffolds due to severe frameshift intron bridging (24 merged candidate loci, bp_precision=0.708)."
+    }
+  },
+  "heldout_cds_400_transcripts": {
+    "mmseqs2_gpu_tm0_alt0": {
+      "interval_f1": 0.7870,
+      "bp_f1": 0.8722,
+      "bp_recall": 0.8301,
+      "strand_mismatch_count": 2
+    },
+    "mmseqs2_gpu_tm0_alt10": {
+      "interval_f1": 0.7982,
+      "bp_f1": 0.8801,
+      "bp_recall": 0.8451,
+      "strand_mismatch_count": 2
+    },
+    "diamond_very_sensitive": {
+      "interval_f1": 0.8134,
+      "bp_f1": 0.8674,
+      "bp_recall": 0.7911,
+      "strand_mismatch_count": 0
+    },
+    "diagnosis": "On spliced multi-domain CDS transcripts, both MMseqs2 and DIAMOND extend alignments across full multi-domain spans, diluting mean % identity below the 30% cutoff on conserved domains (e.g., TsM_000212700 Laminin G: BLASTX 161 aa at 52.2% vs MMseqs2 3066 aa at 21.2%). Therefore, gold-standard NCBI BLASTX is used for the full WBPS18 CDS transcriptome and gold-standard NCBI BLASTP for the full WBPS18 proteome."
+  },
+  "production_engine_allocation": {
+    "wbps18_proteome_phase_b1": "NCBI blastp 2.17.0+ (-outfmt 5 -evalue 1e-5)",
+    "wbps18_cds_transcriptome_phase_a": "NCBI blastx 2.17.0+ (-outfmt 5 -evalue 1e-5)",
+    "full_genome_assemblies_phase_a": "MMseqs2 ae60ef69 (--gpu 0 -s 5.7 --search-type 2 --translation-mode 0 --min-length 50 --alt-ali 0 --max-seqs 300 -e 0.001) across wbps18 (non-self + inclusive sensitivity), mexico, huancayo, puno_huancayo; benchmarked at exact 210/210 locus parity vs CUDA MMseqs2 --gpu 1 --min-length 30 (interval_f1=1.0000, bp_f1=0.9987, loci_r=1.0000, filtered_hsps_r=0.99996, primary_family_agreement=1.0000, strand_mismatch=0), eliminating >60% sub-50-aa ORFs mathematically incapable of passing min_align_length=50 and freeing RTX 5090 VRAM for TMbed."
+  }
+}

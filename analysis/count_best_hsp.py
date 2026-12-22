@@ -1,15 +1,20 @@
 """Select the single best valid HSP per query-family (or hit-family) combination.
 
-Implements the Best HSP Selection method described in Landa et al. (2025):
-- Applies standardized HSP thresholds (E-value <= 1e-10, identity >= 30%,
-  alignment length >= 50 aa, qcovhsp >= 70%, scovhsp >= 70%)
-- Extracts one best HSP per ``(query, protein_family)`` combination ranked by
-  highest ``bit_score`` with ties resolved by longest ``align_len``
-- Retains both ``qcovhsp`` and ``scovhsp`` alongside identity, alignment length,
-  bitscore, and E-value for downstream domain-completeness assessment
+Supports query-type-aware threshold profiles:
+- ``--profile genome`` (default): E-value <= 1e-10, identity >= 30%,
+  alignment length >= 50 aa (coverage cutoffs disabled for multi-kb scaffolds)
+- ``--profile transcriptome``: core thresholds with ``qcovhsp``/``scovhsp``
+  reported diagnostically (no hard 70% cutoff that drops multi-domain adhesins)
+- ``--profile transcriptome_strict_70``: sensitivity-analysis profile enforcing
+  ``qcovhsp >= 70%`` and ``scovhsp >= 70%`` for spliced CDS/mRNA transcripts
 
-Legacy behavior (per-hit grouping and ascending ``(align_len, -evalue)`` order)
-remains available via ``--group-by hit_family --selection-mode original``.
+Extracts one best HSP per ``(query, protein_family)`` combination ranked by
+highest ``bit_score`` with ties resolved by lowest ``evalue``, longest
+``align_len``, and coordinates, retaining
+strand-normalized coordinates, ``qcovhsp``, ``scovhsp``, identity, bitscore,
+and E-value. Note that on long multi-gene genomic scaffolds, use
+``analysis/cluster_loci.py`` to preserve distinct non-overlapping loci per
+scaffold rather than collapsing an entire scaffold to a single HSP per family.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ import pandas as pd
 from src.blast_parser import HspRecord, iter_blast_hits
 from src.config import (
     DEFAULT_BEST_HSP_GROUP_BY,
+    DEFAULT_MATCH_MODE,
     DEFAULT_MAX_EVALUE,
     DEFAULT_MIN_ALIGN_LENGTH,
     DEFAULT_MIN_IDENTITY_PERCENT,
@@ -62,6 +68,9 @@ BEST_HSP_RECORD_COLUMNS: list[str] = [
     "Protein_Family",
     "Hit_ID",
     "Hit_Def",
+    "Strand",
+    "Query_Start",
+    "Query_End",
     "BitScore",
     "Align_Length",
     "Identity (%)",
@@ -75,9 +84,18 @@ def _is_better_hsp(
     candidate: HspRecord, incumbent: HspRecord, selection_mode: SelectionMode
 ) -> bool:
     if selection_mode == "bitscore":
-        return (candidate.bit_score, candidate.align_len) > (
-            incumbent.bit_score,
-            incumbent.align_len,
+        return (
+            -candidate.bit_score,
+            candidate.evalue,
+            -candidate.align_len,
+            candidate.query_start,
+            candidate.query_end,
+        ) < (
+            -incumbent.bit_score,
+            incumbent.evalue,
+            -incumbent.align_len,
+            incumbent.query_start,
+            incumbent.query_end,
         )
     if selection_mode == "original":
         return (candidate.align_len, -candidate.evalue) < (
@@ -95,7 +113,7 @@ def count_best_hsps(
     min_align_length: int = DEFAULT_MIN_ALIGN_LENGTH,
     max_evalue: float = DEFAULT_MAX_EVALUE,
     min_identity_percent: float = DEFAULT_MIN_IDENTITY_PERCENT,
-    match_mode: MatchMode = "word",
+    match_mode: MatchMode = DEFAULT_MATCH_MODE,  # type: ignore[assignment]
     min_qcovhsp: float | None = DEFAULT_MIN_QCOVHSP,
     min_scovhsp: float | None = DEFAULT_MIN_SCOVHSP,
     selection_mode: SelectionMode = DEFAULT_SELECTION_MODE,  # type: ignore[assignment]
@@ -160,6 +178,9 @@ def count_best_hsps(
                 family,
                 hit_id,
                 hit_def,
+                hsp.strand,
+                hsp.query_start,
+                hsp.query_end,
                 hsp.bit_score,
                 hsp.align_len,
                 hsp.identity_percent,
@@ -226,7 +247,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-i",
         "--input",
         required=True,
-        help="Input BLAST XML (-outfmt 5) file.",
+        help="Input BLAST XML (-outfmt 5) or MMseqs2 TSV file.",
     )
     parser.add_argument(
         "-o",
@@ -237,7 +258,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--records-output",
         default=None,
-        help="Optional CSV path to save individual retained best-HSP records (with qcovhsp & scovhsp).",
+        help="Optional CSV path to save individual retained best-HSP records.",
+    )
+    parser.add_argument(
+        "--profile",
+        choices=("genome", "transcriptome", "transcriptome_strict_70"),
+        default=None,
+        help=(
+            "Query-type threshold profile: 'genome' (no qcov/scov cutoff for multi-kb scaffolds), "
+            "'transcriptome' (diagnostic coverage, no hard cutoff), or "
+            "'transcriptome_strict_70' (sensitivity analysis: qcov >= 70%%, scov >= 70%%)."
+        ),
     )
     parser.add_argument(
         "--min-align-len",
@@ -261,19 +292,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-qcov",
         type=float,
         default=None,
-        help=(
-            f"Minimum query HSP coverage %% (qcovhsp >= value; default: {DEFAULT_MIN_QCOVHSP}, "
-            "pass 0 to disable)."
-        ),
+        help="Minimum query HSP coverage %% (overrides profile; pass 0 to disable).",
     )
     parser.add_argument(
         "--min-scov",
         type=float,
         default=None,
-        help=(
-            f"Minimum subject HSP coverage %% (scovhsp >= value; default: {DEFAULT_MIN_SCOVHSP}, "
-            "pass 0 to disable)."
-        ),
+        help="Minimum subject HSP coverage %% (overrides profile; pass 0 to disable).",
     )
     parser.add_argument(
         "--selection-mode",
@@ -296,8 +321,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--match-mode",
         choices=("word", "word_plural", "substring"),
-        default="word",
-        help="Protein family matching mode (default: word).",
+        default=None,
+        help=f"Protein family matching mode (default: {DEFAULT_MATCH_MODE}).",
     )
     parser.add_argument(
         "--config",
@@ -311,9 +336,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     """CLI entry point."""
     args = build_parser().parse_args(argv)
     cfg = load_config(args.config)
+    thr = cfg.thresholds_for_profile(args.profile)
 
-    min_qcov = args.min_qcov if args.min_qcov is not None else cfg.min_qcovhsp
-    min_scov = args.min_scov if args.min_scov is not None else cfg.min_scovhsp
+    min_qcov = args.min_qcov if args.min_qcov is not None else thr.min_qcovhsp
+    min_scov = args.min_scov if args.min_scov is not None else thr.min_scovhsp
     selection_mode = args.selection_mode if args.selection_mode is not None else cfg.selection_mode
     group_by = args.group_by if args.group_by is not None else cfg.best_hsp_group_by
 
@@ -321,13 +347,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         xml_path=args.input,
         families=cfg.protein_families,
         min_align_length=(
-            args.min_align_len if args.min_align_len is not None else cfg.min_align_length
+            args.min_align_len if args.min_align_len is not None else thr.min_align_length
         ),
-        max_evalue=args.max_evalue if args.max_evalue is not None else cfg.max_evalue,
+        max_evalue=args.max_evalue if args.max_evalue is not None else thr.max_evalue,
         min_identity_percent=(
-            args.min_identity if args.min_identity is not None else cfg.min_identity_percent
+            args.min_identity if args.min_identity is not None else thr.min_identity_percent
         ),
-        match_mode=args.match_mode,
+        match_mode=(args.match_mode or cfg.default_match_mode),  # type: ignore[arg-type]
         min_qcovhsp=min_qcov,
         min_scovhsp=min_scov,
         selection_mode=selection_mode,  # type: ignore[arg-type]
