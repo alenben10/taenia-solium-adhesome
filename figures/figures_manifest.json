@@ -1,12 +1,12 @@
 {
   "Fig1_genomic_reconciliation_and_cross_assembly": {
     "inches": [
-      7.2,
-      8.75
+      7.204724409448819,
+      8.805555555555555
     ],
     "pixels": [
-      2160,
-      2625
+      2161,
+      2641
     ],
     "dpi": 300,
     "sources": {
@@ -17,27 +17,28 @@
       "data/analysis/wbps18_inclusive/genome/loci/loci_summary.csv": "2d63b16eba1e255c0b43c39bb44b5e01ec872b9370229b6934831ab17afb5659",
       "data/analysis/wbps18_nonself/genome/adhesome_summary.csv": "f0fff5c0e6f04c95ddcb7a1922a02c1cdec8cc6c40fe612d08f0ff3f035fb769",
       "data/analysis/wbps18_nonself/genome/gff3_reconciliation/gene_level_adhesome_summary.csv": "c3f5687d6572c4a42a8e4f8026d04d90ebba9045e701feca2cab6c4fa744b257",
+      "data/analysis/wbps18_nonself/genome/gff3_reconciliation/interval_gene_reconciliation.csv": "269f672f94198e70f9508e5aff88f861a35784646e6eaaf4072fb4c517c0f958",
       "data/analysis/wbps18_nonself/genome/loci/loci_summary.csv": "847f9b97d6f2f055c75510d6958cd88eb95856334d83db253b1800fad2684615"
     },
     "files": {
       "Fig1_genomic_reconciliation_and_cross_assembly.png": {
-        "bytes": 557503,
-        "sha256": "965f2847f11048ec101b6b24c7462201a51c13c92afa6d28fadb66acc35adc2f"
+        "bytes": 606420,
+        "sha256": "b67e1f229332258721a2669328d4f8a6ac31fdbb3e84bf0bd3c12d00c2713d51"
       },
       "Fig1_genomic_reconciliation_and_cross_assembly.pdf": {
-        "bytes": 49484,
-        "sha256": "df5045c5dc1d9558be7db79df9ff695d9ea73a717443c9ee4007f9ccdcdd8b14"
+        "bytes": 42051,
+        "sha256": "862243de62caa408ecaad05bae6e8fa838d964fe57be14de942b50fa3083e66e"
       }
     }
   },
   "Fig2_proteome_deconvolution_architecture": {
     "inches": [
-      7.2,
-      8.75
+      7.204724409448819,
+      8.777777777777779
     ],
     "pixels": [
-      2160,
-      2625
+      2161,
+      2633
     ],
     "dpi": 300,
     "sources": {
@@ -47,22 +48,22 @@
     },
     "files": {
       "Fig2_proteome_deconvolution_architecture.png": {
-        "bytes": 489744,
-        "sha256": "befcd907d7a9a85f04afbc2edadcf4726d75b02e999ac4da3fd51c9e5809dc02"
+        "bytes": 586892,
+        "sha256": "15f9f6eeaba23e7ff14f80c0a92653fa5df40f89cbd3f220a3a6ee1a016b0a86"
       },
       "Fig2_proteome_deconvolution_architecture.pdf": {
-        "bytes": 43695,
-        "sha256": "82da74eeeb60b45515b2fa897266624fc9653a3e1175e229912b6b6da37c027f"
+        "bytes": 38927,
+        "sha256": "2c2b517727855b179159650f0eb9b271799ade4f794ab49e19ec0d3511b19944"
       }
     }
   },
   "Fig3_fniii_length_repeat_inflation": {
     "inches": [
-      7.2,
+      7.204724409448819,
       8.75
     ],
     "pixels": [
-      2160,
+      2161,
       2625
     ],
     "dpi": 300,
@@ -75,23 +76,23 @@
     },
     "files": {
       "Fig3_fniii_length_repeat_inflation.png": {
-        "bytes": 595622,
-        "sha256": "1aca105b576d7998b3fb6b234d7d0f71a260582acfb8083d3f19cbcfc5ed5605"
+        "bytes": 638176,
+        "sha256": "3a8ae68015fb83824d1d03538701fdedd8ef61b64fbc244f552130f841c2d89c"
       },
       "Fig3_fniii_length_repeat_inflation.pdf": {
-        "bytes": 158913,
-        "sha256": "1f6903d00ae175c8a83c06eb8ad005f64dc9dd1edb1be44f02bf0d824152eb4d"
+        "bytes": 111769,
+        "sha256": "0bce538c2edd0fbec4256e2c6bd19b6f27fd38cdaadadd8fc56d8fc69cca2ed2"
       }
     }
   },
   "Fig4_cross_assembly_miniprot_completeness": {
     "inches": [
-      7.2,
-      8.0
+      7.204724409448819,
+      7.916666666666667
     ],
     "pixels": [
-      2160,
-      2400
+      2161,
+      2375
     ],
     "dpi": 300,
     "sources": {
@@ -102,30 +103,32 @@
     },
     "files": {
       "Fig4_cross_assembly_miniprot_completeness.png": {
-        "bytes": 365628,
-        "sha256": "80d73af5e3d60f4d8de10d0885bbbd224183f6aaa3602ed24fb59f0a6aafa8fe"
+        "bytes": 394059,
+        "sha256": "b2237bf6715f55abaec0098eae3af92924c619c8b53d51a7348ea657bb4dd852"
       },
       "Fig4_cross_assembly_miniprot_completeness.pdf": {
-        "bytes": 33721,
-        "sha256": "c3123665108f67cf982ff0a9ce2e207fc490b0781e09812f07bb54bd07d163e8"
+        "bytes": 31933,
+        "sha256": "d77bf452003229eb50462534032637ce4ef72052a7f80d35689b9a9506bf429e"
       }
     }
   },
   "Fig5_within_study_rnaseq_expression": {
     "inches": [
-      7.2,
-      8.75
+      7.204724409448819,
+      8.708333333333334
     ],
     "pixels": [
-      2160,
-      2625
+      2161,
+      2612
     ],
     "dpi": 300,
     "sources": {
       "data/analysis/master_integrated_adhesome_catalog.csv": "3563b6c122a60f44544ad3576d40e86e6dac8f0966477a532da1830279a9a500",
       "data/analysis/rnaseq_deseq2_cal10/adhesome_expression_enrichment.csv": "b3c25a1aad7b19f6f4d44857f53fa15277c3051cba11b448f88670896c00ec35",
       "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv": "fbff3b076276b658ac52c40913456e70b341e9e6fe496aa99f6c14a3638a19b8",
+      "data/analysis/rnaseq_deseq2_cal10/expression_counts_matrix.csv": "3701912fdf849178d7cca4ca3a420e5e65c16e20fd03d01fad9a2328040e2638",
       "data/analysis/rnaseq_deseq2_cal10/expression_tpm_matrix.csv": "c61cbbad4ba00a0f3a15425a4424966a4b88490cc79aa94ed63a743b00dae6b8",
+      "data/analysis/rnaseq_deseq2_cal10/pairing_sensitivity_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv": "6a787413aad577d9a7d7450ea12b2c8ceac18fba279445da10b3f86076e8c786",
       "data/analysis/rnaseq_deseq2_cal10/rnaseq_analysis_manifest.json": "020dd552362b73eef018a3124040aa622814f38a8c788890e779a5b990c38972",
       "data/analysis/rnaseq_deseq2_strict30/adhesome_expression_enrichment.csv": "76c6cb674f194684089caf8a3e4dc6a9374899ba0615fc67a94ad7a4a114c91f",
       "data/analysis/rnaseq_deseq2_strict30/expression_tpm_matrix.csv": "8bb7f16e768974e9aff269b7419bd8aa2366e6540c148f17697199cff130b4d6",
@@ -135,23 +138,23 @@
     },
     "files": {
       "Fig5_within_study_rnaseq_expression.png": {
-        "bytes": 778585,
-        "sha256": "aff1d86728e2884103ed16e87af5976645e12c9a660432f9465a7632f1129f93"
+        "bytes": 811372,
+        "sha256": "3cc1a20c11d063ba9955be6ac3d4ea9f5a470b1924e1857fa3ca803ec4796ce4"
       },
       "Fig5_within_study_rnaseq_expression.pdf": {
-        "bytes": 159570,
-        "sha256": "b72621609a80ee2a03a6be68aee19256328a62f9146cd9341f3396dfecd8d723"
+        "bytes": 72057,
+        "sha256": "c5c13dc8c512066dc356bd69cbbf51b1d0b6f8fec68ff3ee9fa203bb5fd3baad"
       }
     }
   },
   "Fig6_orthology_and_cyst_proteomics": {
     "inches": [
-      7.2,
-      8.75
+      7.204724409448819,
+      8.777777777777779
     ],
     "pixels": [
-      2160,
-      2625
+      2161,
+      2633
     ],
     "dpi": 300,
     "sources": {
@@ -162,23 +165,23 @@
     },
     "files": {
       "Fig6_orthology_and_cyst_proteomics.png": {
-        "bytes": 520480,
-        "sha256": "8bc1a2bd674e5a01ee0f90ec81ff4ae1f23fa993bffecf3ccbb72dd41c8e6cf5"
+        "bytes": 556452,
+        "sha256": "cc14b51e4660f88290725963e7ea7700129985e6def784d0550879c9f177fbf9"
       },
       "Fig6_orthology_and_cyst_proteomics.pdf": {
-        "bytes": 51516,
-        "sha256": "ece3230f6d3dfc08fe5f58ed069ff5ba0cf2a82f74f325cfb53f1ddc5bae1173"
+        "bytes": 48975,
+        "sha256": "a28d00a28835a6737b1280f05a5bf86e663518bd71dc69d1bfb2cb76b262f8ca"
       }
     }
   },
   "FigS1_g4_engine_benchmark_and_pairing_sensitivity": {
     "inches": [
-      7.2,
-      6.416666666666667
+      7.204724409448819,
+      6.861111111111111
     ],
     "pixels": [
-      2160,
-      1925
+      2161,
+      2058
     ],
     "dpi": 300,
     "sources": {
@@ -188,16 +191,17 @@
       "data/analysis/g4_engine_benchmark/scaffolds_diamond_vs_blastx/benchmark_metrics.json": "d3c6e6394d6a1a27215770d8c6f852120a8e94ccc83b27bbcf38f98df795905f",
       "data/analysis/g4_engine_benchmark/scaffolds_tm0_vs_blastx/benchmark_metrics.json": "48305c01786da5650b19444eaa6a76fe4ed511941a862eb95c95a24876b9122d",
       "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv": "fbff3b076276b658ac52c40913456e70b341e9e6fe496aa99f6c14a3638a19b8",
-      "data/analysis/rnaseq_deseq2_cal10/pairing_sensitivity_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv": "6a787413aad577d9a7d7450ea12b2c8ceac18fba279445da10b3f86076e8c786"
+      "data/analysis/rnaseq_deseq2_cal10/pairing_sensitivity_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv": "6a787413aad577d9a7d7450ea12b2c8ceac18fba279445da10b3f86076e8c786",
+      "data/analysis/rnaseq_deseq2_cal10/rnaseq_analysis_manifest.json": "020dd552362b73eef018a3124040aa622814f38a8c788890e779a5b990c38972"
     },
     "files": {
       "FigS1_g4_engine_benchmark_and_pairing_sensitivity.png": {
-        "bytes": 362258,
-        "sha256": "027d71d0387b4fea10374e790a5ea34ad7bb179fede88d88eb42fc42e989d757"
+        "bytes": 379140,
+        "sha256": "22e87417e53c589975b7e68807dc534f2ed61bb373effc1957956c06325ea3cc"
       },
       "FigS1_g4_engine_benchmark_and_pairing_sensitivity.pdf": {
-        "bytes": 52697,
-        "sha256": "a4304a75c4c06700e68563761a4182cb2b11ca92e37c62ca19a2f960cadd70f8"
+        "bytes": 39137,
+        "sha256": "a38008451dc4c54b706e0e51c11bb265975c033ecad334aa83d9dffd8fb5b0a4"
       }
     }
   }
