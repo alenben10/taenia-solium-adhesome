@@ -46,10 +46,10 @@ S1c_Provenance,,,,,,Archived_G6_Confounding_And_Sensitivity,PASS (PRJNA1108604 h
 S1c_Provenance,,,,,,Archived_G7_Biological_Discipline,"PASS (Distinguished raw HSPs, filtered HSPs, intervals, unique genes, Pfam+topology tiers, FNIII/length/repeat HC3 OLS + 500-bootstrap leave-giant-out, expression, orthology scope, and Navarrete-Perea cyst proteomics)"
 S1c_Provenance,,,,,,UniProt_raw_SHA256,1009716fafbd693b65473fe7bfb417faa988cd11a2dada008448a9b00eadfcfc
 S1c_Provenance,,,,,,Referenced_manifests,59
-S1c_Provenance,,,,,,production_provenance_manifest.json,128fbfc48e84a2a71dbef42c60bd5b0d679558b4893e7902355e295fe6de5f0d
+S1c_Provenance,,,,,,production_provenance_manifest.json,de7c9412c266659d6b8c36dde2d48fd4a445a58de20330a50a032b1cce6fc279
 S1c_Provenance,,,,,,Original_production_SHA256,785b3eb6d811f7aec3f9b31d848991913b6f9036923eb50efd92ddfc30998f7b
 S1c_Provenance,,,,,,Original_figures_SHA256,639ba53b3fa1b49c16235878ed97837c7f754de6a05baacda633e961067c461a
-S1c_Provenance,,,,,,Revision_statistics_SHA256,2bbffa3bebcdfc1459290bb489ebc8f2382b43d0762ff1ce68a726f7961f1857
+S1c_Provenance,,,,,,Revision_statistics_SHA256,4c6ec917b430126c4b4d47a5347f7db5633aa09e327603e747d7ddc356b15264
 S1c_Provenance,,,,,,data/raw/GSE266860_RAW.tar_source,https://ftp.ncbi.nlm.nih.gov/geo/series/GSE266nnn/GSE266860/suppl/GSE266860_RAW.tar
 S1c_Provenance,,,,,,data/raw/GSE266860_RAW.tar_SHA256,961602b2c8186aa0e7c4bd93efccf56de107f5b9d97b3fea68749db938d341ff
 S1c_Provenance,,,,,,data/raw/GSE288552_table_reads_summary.xlsx_source,https://raw.githubusercontent.com/dcastanedac/ts-seq/taenia/Data/table_reads_summary.xlsx
@@ -59,6 +59,12 @@ S1c_Provenance,,,,,,Revision_numpy,2.3.5
 S1c_Provenance,,,,,,Revision_pandas,2.3.3
 S1c_Provenance,,,,,,Revision_scipy,1.16.3
 S1c_Provenance,,,,,,Revision_statsmodels,0.14.5
+S1c_Provenance,,,,,,Anatomical_refit_Salmon_Paired,"Size factors default, dispersion standard"
+S1c_Provenance,,,,,,Anatomical_refit_Salmon_Unpaired,"Size factors default, dispersion standard"
+S1c_Provenance,,,,,,Anatomical_refit_RSEM_Paired,"Size factors default, dispersion standard"
+S1c_Provenance,,,,,,Anatomical_refit_RSEM_Unpaired,"Size factors default, dispersion standard"
+S1c_Provenance,,,,,,Alternative_Salmon_pairings,5 fits with default size factors and standard dispersion
+S1c_Provenance,,,,,,RNA_run_metadata_SHA256,43ef6fd25f4c3b78ed7e388a9ec90ebad92748f417a4b076e991211563510e64
 S1c_Provenance,,,,,,WBPS18_Nonself_BLASTP_XML_SHA256,4fd7c07c44403a88d0a54494b74d1acb86f82ce7646557f8c1eb2b2737e75f20
 S1c_Provenance,,,,,,WBPS18_CDS_records,12356
 S1c_Provenance,,,,,,WBPS18_mRNA_records,12467
@@ -69,23 +75,23 @@ S1c_Provenance,,,,,,Salmon_duplicate_clusters_SHA256,46ff3cfd3abe85a1991f277dfad
 S1c_Provenance,,,,,,Salmon_duplicate_pairs,13
 S1c_Provenance,,,,,,Salmon_collapsed_CDS_pairs,8
 S1c_Provenance,,,,,,Salmon_collapsed_genomic_decoy_pairs,5
-S1c_Provenance,,,,,,figures_manifest.json,527ed5b39622d6ef3c987ea04a6088b05011be789a715535f909126d098b0b40
+S1c_Provenance,,,,,,figures_manifest.json,265d4487efd53aa58aac9642d963bb6e0d5498c42a07e05ad5955e1870e949cb
 S1c_Provenance,,,,,,proteomics_support_manifest.json,fb1e09fb5795d7c74250311f61b255bcf4460ab747a5f5f7cc890b795eb25fff
 S1c_Provenance,,,,,,Cyst_proteomics_source,"Navarrete-Perea J, Isasa M, Paulo JA, Corral-Corral R, Flores-Bautista J, Hernandez-Tellez B, Bobes RJ, Fragoso G, Sciutto E, Soberon X, Gygi SP, Laclette JP (2017). Quantitative multiplexed proteomics of Taenia solium cysts obtained from the skeletal muscle and central nervous system of pigs. PLOS Neglected Tropical Diseases 11(9): e0005962. PMC5634658; PRIDE PXD005270; S2 Data: https://doi.org/10.1371/journal.pntd.0005962.s009"
-S1c_Provenance,,,,,,Fig1_genomic_reconciliation_and_cross_assembly.png,9e0bac55f73f332ed419ccae98045af9173c5d22adf2d1219e59e3d346642c98
-S1c_Provenance,,,,,,Fig1_genomic_reconciliation_and_cross_assembly.pdf,ea605dd7966d4b8b3e362bc173d9ccf3f018737865bc1a60523b957fa9a291b0
+S1c_Provenance,,,,,,Fig1_genomic_reconciliation_and_cross_assembly.png,c17f05c5e6d657e676dd6149f2405e90b33dbd2f4abe84c2032638384452eec2
+S1c_Provenance,,,,,,Fig1_genomic_reconciliation_and_cross_assembly.pdf,3e35ca67fc3071ba39a4443af4215ec1147277accfe7ea79a19ab395ccbc2c24
 S1c_Provenance,,,,,,Fig2_proteome_deconvolution_architecture.png,e9cfd6f4b1435af1d496926858c7723821f5567921a193b199638d2776855d07
 S1c_Provenance,,,,,,Fig2_proteome_deconvolution_architecture.pdf,964d565624c61d79f29e8e6c47574810a73898258c1cc0613bb31c4bf7ec89b5
-S1c_Provenance,,,,,,Fig3_fniii_length_repeat_inflation.png,2a6a94d1150f1c8d8d54fa6cbdced4735020cb751a665c61674ba4792c828614
-S1c_Provenance,,,,,,Fig3_fniii_length_repeat_inflation.pdf,af0fd13ee0927d6156ab0c24b6f11f8d67bb1eb6fcfffb28b42225d16a8fad41
-S1c_Provenance,,,,,,Fig4_cross_assembly_miniprot_completeness.png,2e8d6c3080a135f72387c58567012b574a4271f7badebb355aa7d880055d76ca
-S1c_Provenance,,,,,,Fig4_cross_assembly_miniprot_completeness.pdf,138727bd71d714f518e05598e9a3e8ece9a94aaf4de2a06773cc8b3c170699a7
-S1c_Provenance,,,,,,Fig5_within_study_rnaseq_expression.png,151ea4505fb780260de6b499555842210600ac9d9e0af24aea6fdf27372289fe
-S1c_Provenance,,,,,,Fig5_within_study_rnaseq_expression.pdf,433bb8e955be12fd2602058399c2b33627b994e0c4729c0a1ccbfa2eae25e2be
-S1c_Provenance,,,,,,Fig6_orthology_and_cyst_proteomics.png,b3414cbb10da39e53c7d4375955d46d522c7c09bad80306f7498fd1e6132f0b9
-S1c_Provenance,,,,,,Fig6_orthology_and_cyst_proteomics.pdf,0a7b5a923ee0736bba9d19441041d62e07e002d8af2a27412c5f1559a10d90d2
-S1c_Provenance,,,,,,FigS1_g4_engine_benchmark_and_pairing_sensitivity.png,292ebd4735a01b595c84972def06bd22a4f34a16966dc08d91dc77722075a596
-S1c_Provenance,,,,,,FigS1_g4_engine_benchmark_and_pairing_sensitivity.pdf,6a7603ade952a714ad18b39653f7ce62972b57337cd576dcd0931290a6a0e58a
+S1c_Provenance,,,,,,Fig3_fniii_length_repeat_inflation.png,0fc587bc05f4f12ad16d0d303ffc3e60bcf110209c4243339d4af1c50c6d1c23
+S1c_Provenance,,,,,,Fig3_fniii_length_repeat_inflation.pdf,9a48768651382e20dd7a2920f6f32b30ac4556e8fdfcc1a6288524f05683329e
+S1c_Provenance,,,,,,Fig4_cross_assembly_miniprot_completeness.png,4f607f60e8717d1e59490d5560d017030687143d0bf8709752f32200e7eb7667
+S1c_Provenance,,,,,,Fig4_cross_assembly_miniprot_completeness.pdf,64d63d0452c13a4a464a89ee29190a29e14302cc6e43eff4e642ebd31a1cc5ac
+S1c_Provenance,,,,,,Fig5_within_study_rnaseq_expression.png,9d83341f8ecace73e6d7eebfd4c78a59b62b860383152ffb1553eb11b1399b2c
+S1c_Provenance,,,,,,Fig5_within_study_rnaseq_expression.pdf,3c7f52a7c9ca249d1df2fa07dd4d9a47466f139f941a49b1369f0cce97c1a6ff
+S1c_Provenance,,,,,,Fig6_orthology_and_cyst_proteomics.png,9b0ae49032947b912600f12f112066f5be9493f554715a3958e307a05cddbe91
+S1c_Provenance,,,,,,Fig6_orthology_and_cyst_proteomics.pdf,8d47a1625bb883e6b16235b9522b6eb5011a187d73b5e148d69d2d944856289d
+S1c_Provenance,,,,,,FigS1_g4_engine_benchmark_and_pairing_sensitivity.png,cecd0f46543ce9bdac2b9966fde30e68d38831dbe34be5c12f9d95f16f279dba
+S1c_Provenance,,,,,,FigS1_g4_engine_benchmark_and_pairing_sensitivity.pdf,d9888f6995d6924026704770787da20e6fca618dd0dd28be0d210471620f870b
 S1c_Provenance,,,,,,FigS2_anatomical_libraries.png,6bd864e56745a00e056056fe05bd199a129afbe511c40e14c1f52685330538fd
 S1c_Provenance,,,,,,FigS2_anatomical_libraries.pdf,2e437754a1479f928f6eb4e5599e8e9d7a4d067d3cd58ae6071ef1d3591ed79f
 S1c_Provenance,,,,,,nonself_sha256,ab50fc4e0ecc6946d9853eaa9c4907b1938955caae16c303633969547707f705

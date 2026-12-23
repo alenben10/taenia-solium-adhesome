@@ -1,5 +1,5 @@
 {
-  "description": "Summary data for reproducing the manuscript tables, analyses of existing expression estimates, and figures. Salmon duplicate_clusters.tsv lists the retained and duplicate identifiers for 8 CDS pairs (TsM_) and 5 genomic decoy pairs (pathogen_TSM_contig_). See data/README.md for sources, attribution and scope.",
+  "description": "Summary data for reproducing the manuscript tables, analyses of existing expression estimates, and figures. Salmon meta_info.json records preserve the 32 run-level processed, assigned and decoy fragment counts. Salmon duplicate_clusters.tsv lists the retained and duplicate identifiers for 8 CDS pairs (TsM_) and 5 genomic decoy pairs (pathogen_TSM_contig_). See data/README.md for sources, attribution and scope.",
   "attribution": {
     "data/raw/proteomics/navarrete_perea_2017_S2_Data.xlsx": "© 2017 Navarrete-Perea et al., S2 Data (unaltered), https://doi.org/10.1371/journal.pntd.0005962.s009, CC BY. See data/README.md for citation."
   },
@@ -12,7 +12,7 @@
     "data/raw/GSE266860_RAW.tar": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE266nnn/GSE266860/suppl/GSE266860_RAW.tar",
     "data/raw/GSE288552_table_reads_summary.xlsx": "https://raw.githubusercontent.com/dcastanedac/ts-seq/taenia/Data/table_reads_summary.xlsx"
   },
-  "archive_sha256": "d44a9501daa7ec815b15d80cb944d3d503bbe57d0c3f5f9fd9d4d2a84fd96ef4",
+  "archive_sha256": "76bf4aa4620f728dc9469cfc31a9cb67c81f109be5afafb9e4aa2a0b74f4f736",
   "files": [
     {
       "path": "data/analysis/ankyrin_overlap.csv",
@@ -333,10 +333,16 @@
       "sha256": "0c39bdd23208ca1153cbfd8f53e96813bc51b2bf0f18a7a5b643ff55ce20f0aa"
     },
     {
+      "path": "data/analysis/revision_statistics/S9l_Pairing_Range.csv",
+      "member": "data/analysis/revision_statistics/S9l_Pairing_Range.csv",
+      "bytes": 295,
+      "sha256": "1f2529e409dd42ebcbd80742cac5256b1527f52dad7bfacd6afd084d9b713013"
+    },
+    {
       "path": "data/analysis/revision_statistics/analysis_manifest.json",
       "member": "data/analysis/revision_statistics/analysis_manifest.json",
-      "bytes": 3698,
-      "sha256": "2bbffa3bebcdfc1459290bb489ebc8f2382b43d0762ff1ce68a726f7961f1857"
+      "bytes": 4744,
+      "sha256": "4c6ec917b430126c4b4d47a5347f7db5633aa09e327603e747d7ddc356b15264"
     },
     {
       "path": "data/analysis/rnaseq_deseq2_cal10/adhesome_expression_enrichment.csv",
@@ -531,10 +537,34 @@
       "sha256": "d3676182b528a88bbd621425e0bf63812ac1ae75d6b62ece1f9205874cda853b"
     },
     {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR14668032/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR14668032/aux_info/meta_info.json",
+      "bytes": 1856,
+      "sha256": "8b200c6cba5fbad8990daad6c01602b2f656886f2ac2daf753a30dcf20a81def"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR14668033/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR14668033/aux_info/meta_info.json",
+      "bytes": 1856,
+      "sha256": "f6088dac2ed4cbc5e9e54c323e74b3d9073416b8a26a789344d30728f44c5fea"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28956998/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28956998/aux_info/meta_info.json",
+      "bytes": 1857,
+      "sha256": "38aeb9c146cb8210b2eaeb6869604c5a75aeec5e32a9ae71babb1130a7d3f1ef"
+    },
+    {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28956998/quant.sf",
       "member": "data/analysis/rnaseq_salmon/quant/SRR28956998/quant.sf",
       "bytes": 535312,
       "sha256": "fb9bfc679622c5e427b7080de29da2e7e818df2383fdf8f410d5f550134f5308"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28956999/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28956999/aux_info/meta_info.json",
+      "bytes": 1857,
+      "sha256": "a6b680045dc9acd521dc915707e0e425f61fd332465235368472e2cc32a72b00"
     },
     {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28956999/quant.sf",
@@ -543,10 +573,22 @@
       "sha256": "dc2035da5d7ba36af8138b86a20777cbe127834c906d2d031d5eaf047220d310"
     },
     {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957000/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957000/aux_info/meta_info.json",
+      "bytes": 1858,
+      "sha256": "9e3d31f52bde3549ea8415dc2850b550f5e8c477d7bf6392b54541b5364e38a0"
+    },
+    {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28957000/quant.sf",
       "member": "data/analysis/rnaseq_salmon/quant/SRR28957000/quant.sf",
       "bytes": 531434,
       "sha256": "8d7acc1ebe25f7fec5d956d6ac8ffef78f1d69eaa064c16fdd6a0bd507e9a55b"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957001/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957001/aux_info/meta_info.json",
+      "bytes": 1856,
+      "sha256": "d6c9c3dac773f70fd20d055972e2c031de49f5f44c59be5f5f20ce01a903560e"
     },
     {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28957001/quant.sf",
@@ -555,10 +597,22 @@
       "sha256": "63fd33ddf2f81044bcb3fa2fbb6cd52b646e7187e928ced541b3066f1ea367da"
     },
     {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957002/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957002/aux_info/meta_info.json",
+      "bytes": 1857,
+      "sha256": "a04b192a10435146bfbea96f4af1dd06611e7b975da66a0ef65bca81e1b8756e"
+    },
+    {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28957002/quant.sf",
       "member": "data/analysis/rnaseq_salmon/quant/SRR28957002/quant.sf",
       "bytes": 534781,
       "sha256": "461441a6879688a706b5533ad949e98675095a5f156defe9c07a8d7790bcf6d6"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957003/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957003/aux_info/meta_info.json",
+      "bytes": 1858,
+      "sha256": "afe5fbb9d4402ae479f7e42aca1a4e1e014fbcf1dcb5e8de31c72ac7347ae449"
     },
     {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28957003/quant.sf",
@@ -567,10 +621,22 @@
       "sha256": "569969f8915000b210d1ff9d3a504aeb8d0911a84f0f1ff899c751df80228e63"
     },
     {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957004/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957004/aux_info/meta_info.json",
+      "bytes": 1858,
+      "sha256": "17b9a4fbfe893706931ee362756867ba83734fd960953503d1ef19095a51b90e"
+    },
+    {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28957004/quant.sf",
       "member": "data/analysis/rnaseq_salmon/quant/SRR28957004/quant.sf",
       "bytes": 531592,
       "sha256": "bbe00bf32724bb7d776b9118fd0550b187c600c8e7cf90f84ef6c721b2e751b6"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957005/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957005/aux_info/meta_info.json",
+      "bytes": 1857,
+      "sha256": "c9f87848af627cb07a067bd3deb21f72726131d6ae4e6069e27da92aa97713fa"
     },
     {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28957005/quant.sf",
@@ -579,10 +645,142 @@
       "sha256": "898502c852af1b585a0670337deaf9d53764f974283f5b25c9d6e5545bb3751f"
     },
     {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957006/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957006/aux_info/meta_info.json",
+      "bytes": 1858,
+      "sha256": "521aaabb0ee7c5d69762bc3039a781a9919144a1403cdde98ba89823f6011a2b"
+    },
+    {
       "path": "data/analysis/rnaseq_salmon/quant/SRR28957006/quant.sf",
       "member": "data/analysis/rnaseq_salmon/quant/SRR28957006/quant.sf",
       "bytes": 535468,
       "sha256": "86d1ba607f10f57bb1a98e2475967d1f7070c13812976a3983f7fb5bf4ac4a16"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203139/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203139/aux_info/meta_info.json",
+      "bytes": 1853,
+      "sha256": "55e9ae866f3ee8b83edbf04e72d8a031a5cf517c5bf4c040a2e63dfb801066f6"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203140/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203140/aux_info/meta_info.json",
+      "bytes": 1853,
+      "sha256": "cef62beabe300d0b0a024c49d94a5f58c75cbd762955bc9d597285fdbd28a7d9"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203141/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203141/aux_info/meta_info.json",
+      "bytes": 1856,
+      "sha256": "6ff0d170d68531540f2052dfbe28a6f9a2ee2b094e3bbdd3c11eeb195a14c0c8"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203142/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203142/aux_info/meta_info.json",
+      "bytes": 1857,
+      "sha256": "10ebfe38eaebdf9f7d53c36da46e4dada8b936fc5dc2b3b322712f43ce52c328"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203143/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203143/aux_info/meta_info.json",
+      "bytes": 1857,
+      "sha256": "260e045b5a0d3b3337dad89ebf49ed21bf61ba00c8bced426e1cdeb233b2bd66"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203144/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203144/aux_info/meta_info.json",
+      "bytes": 1853,
+      "sha256": "93a0863488934d4e9628fc5b94c7bd4f5e0be87c3e96b9ba50731fb86c0f15aa"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203145/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203145/aux_info/meta_info.json",
+      "bytes": 1854,
+      "sha256": "a96c9ef48c51459856622314e37216087718047aa5709763bf0022efe800b581"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203146/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203146/aux_info/meta_info.json",
+      "bytes": 1856,
+      "sha256": "8238264aff2290a5d7bbfc2485709639415e82317dd7b7c9617063f0a5f62bcf"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203147/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203147/aux_info/meta_info.json",
+      "bytes": 1855,
+      "sha256": "2c1208814d8943f411dd16c03aa521dbcc2528328e73caa3f8339b7a2c5154c4"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203148/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203148/aux_info/meta_info.json",
+      "bytes": 1853,
+      "sha256": "7949482e9df78e9d86434b17b442f5f085f6a7b83afcc6bab2bfe7328c56936e"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203149/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203149/aux_info/meta_info.json",
+      "bytes": 1854,
+      "sha256": "47121aa2086a2f70d21d4ca529c510712b4bef2de5bb53f9d1f9db0141995bb3"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203150/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203150/aux_info/meta_info.json",
+      "bytes": 1853,
+      "sha256": "d075119ac0513ae1e9547d80d2d70bd4281d7b39d197d2709e24cfc4124a5c9c"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203151/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203151/aux_info/meta_info.json",
+      "bytes": 1856,
+      "sha256": "a1b34f10013d0963e4557576f1cdf6edc5299d4283a3eff763c1de07f75a8a30"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203152/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203152/aux_info/meta_info.json",
+      "bytes": 1855,
+      "sha256": "bc0fd910f599abbd6f975d4c7c93113f6c5d4075b9ebe8fabaadbf6d91ff96bc"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203153/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203153/aux_info/meta_info.json",
+      "bytes": 1854,
+      "sha256": "3e931d55ea1a695c8a7871b9aa588062d3f670ad75d8ed29906c19bec801664d"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203154/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203154/aux_info/meta_info.json",
+      "bytes": 1854,
+      "sha256": "d90cb5106461c0267507fb2902ce4daa099c524bc048f59e25f59353520d65e4"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203155/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203155/aux_info/meta_info.json",
+      "bytes": 1856,
+      "sha256": "f9fda6d794524617c56f1e1c71c75ba78e68c4049532c67f0582b010bd95f421"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203156/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203156/aux_info/meta_info.json",
+      "bytes": 1855,
+      "sha256": "1431c95b277b41a47e068af88f9bcb1228058f843646308582dc630c91dc9903"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203157/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203157/aux_info/meta_info.json",
+      "bytes": 1854,
+      "sha256": "7a41cca04a5a0fb9bcf9953c40f9c991d7eb00754597d71979562ba15a142327"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203158/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203158/aux_info/meta_info.json",
+      "bytes": 1854,
+      "sha256": "793f2e39b16dbc340668b6a8fc6683182211fae1aff29865f2ea386a73c45425"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR32203159/aux_info/meta_info.json",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR32203159/aux_info/meta_info.json",
+      "bytes": 1856,
+      "sha256": "09b6c0e3ebe200405bfd6345df0544032fe23bd06e4a52daef33ef03e572af7c"
     },
     {
       "path": "data/analysis/rnaseq_salmon/salmon_index_decoy/duplicate_clusters.tsv",

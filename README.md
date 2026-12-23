@@ -1,29 +1,31 @@
 # Protein architecture, reference annotations and counting units shape the predicted adhesome of *Taenia solium*
 
-[Manuscript](manuscript/Taenia_solium_Adhesome_Manuscript.pdf) · [Supplement](manuscript/Taenia_solium_Adhesome_Supplementary_Materials.pdf) · [Excel workbook](manuscript/supplementary_tables/Supplementary_Tables_S1_to_S10.xlsx) · [CSV tables](manuscript/supplementary_tables/) · [Figures](figures/) · [Data sources](data/README.md)
+Manuscript [PDF](manuscript/Taenia_solium_Adhesome_Manuscript.pdf) · [Word](manuscript/Taenia_solium_Adhesome_Manuscript.docx) | Supplement [PDF](manuscript/Taenia_solium_Adhesome_Supplementary_Materials.pdf) · [Word](manuscript/Taenia_solium_Adhesome_Supplementary_Materials.docx) · [Excel workbook](manuscript/supplementary_tables/Supplementary_Tables_S1_to_S10.xlsx) · [CSV tables](manuscript/supplementary_tables/) · [Figures](figures/) · [Data sources](data/README.md)
 
 This repository accompanies a manuscript in preparation. It asks how counting local alignments, genomic intervals and annotated genes changes the apparent composition of an adhesion-associated repertoire. A second analysis examines where transcripts from that repertoire are expressed.
 
 ## Reading the results
 
-**The counting unit changes the ranking.** Fibronectin-labeled matches outnumber Lectin-labeled matches at the interval level (735 versus 692). Excluding intergenic intervals reverses the order (598 versus 642). Consolidating assigned intervals into genes widens the gap (261 versus 394). A reference protein's name, a detected fibronectin type III domain and experimentally demonstrated fibronectin binding are distinct observations.
+**Counting and label assignment change the ranking.** Collagen leads among overlap-pruned genomic alignments (17,553), where labels can overlap. With one primary label per genomic interval, Fibronectin-labeled matches outnumber Lectin-labeled matches at the interval level (735 versus 692). Excluding intergenic intervals reverses the order (598 versus 642). Consolidating assigned intervals into genes widens the gap (261 versus 394). Among 589 models with Fibronectin-labeled matches, 60 have a detectable fibronectin type III domain. Of 64 models with this domain, 60 receive the label. Neither observation establishes fibronectin binding.
 
-**The predicted adhesome is a candidate catalog.** Tier 1 includes 87 protein models with adhesion-related domains and predicted signal peptides or transmembrane segments. All 87 have some alignment support in each of four related assemblies. [Figure 4C](figures/Fig4_cross_assembly_miniprot_completeness.pdf) groups all 87 by alignment completeness and shows the 12 exceptions by name. Of the 75 that meet the criteria in all four assemblies, one has multiple qualifying placements in Mexico. Whole-cyst proteomics supports 21 entries. These data leave surface exposure, tissue-specific protein abundance and host binding unresolved.
+**The predicted adhesome is a candidate catalog.** Tier 1 includes 87 protein models with adhesion-related domains and predicted signal peptides or transmembrane segments. All 87 have some alignment support in each of four related assemblies. [Figure 4C](figures/Fig4_cross_assembly_miniprot_completeness.pdf) groups all 87 by the number of assemblies meeting the alignment criteria and lists the 12 exceptions. Complete coverage of a model can still leave its gene boundaries uncertain. Of the 75 that meet the criteria in all four assemblies, one has multiple qualifying placements in Mexico. Whole-cyst proteomics supports 21 entries. These data leave surface exposure, tissue-specific protein abundance and host binding unresolved.
 
 **The anatomical association depends on the analysis.** With nominal pairing, 17 of 76 tested Tier 1 genes met the criteria for higher scolex expression compared with 649 of 9,057 other genes. The odds ratio for meeting those criteria was 3.73 (exact 95% interval 2.03–6.54). Unpaired DESeq2 retained 15 of the 17 calls among 77 evaluable candidates. Among proteins with signal peptides or transmembrane segments, adjustment for topology, coding-sequence length and abundance gave odds ratios of 1.91 (95% CI 1.02–3.59) with nominal pairing and 1.59 (0.83–3.06) without pairing. Salmon and the deposited RSEM quantification use the same six libraries. Pair identities, host independence and the low, tissue-dependent assignment rates limit interpretation.
 
 | Where to look | Evidence |
 | --- | --- |
-| [S1](manuscript/supplementary_tables/Table_S1.csv) and [S2](manuscript/supplementary_tables/Table_S2.csv) | Source fingerprints and the held-out search benchmark |
+| [S1](manuscript/supplementary_tables/Table_S1.csv) and [S2](manuscript/supplementary_tables/Table_S2.csv) | Source fingerprints and the search benchmark |
 | [S3](manuscript/supplementary_tables/Table_S3.csv) and [S4](manuscript/supplementary_tables/Table_S4.csv) | Parallel genome and predicted coding-sequence summaries, interval assignment and gene counts |
 | [S5](manuscript/supplementary_tables/Table_S5.csv) and [S6](manuscript/supplementary_tables/Table_S6.csv) | Individual Tier 1 models, additional domain classes and incomplete models |
 | [S7](manuscript/supplementary_tables/Table_S7.csv) and [S8](manuscript/supplementary_tables/Table_S8.csv) | Architecture, label transfer and cross-assembly recovery |
 | [S9](manuscript/supplementary_tables/Table_S9.csv) | Within-study expression tests, library-level quality checks and sensitivity to design, quantification and gene properties |
 | [S10](manuscript/supplementary_tables/Table_S10.csv) | Orthology, whole-cyst protein detections and the tissue-comparison audit |
 
+[Table S9a](manuscript/supplementary_tables/Table_S9a_Salmon_QC.csv) gives separate CDS and decoy fractions for all 32 libraries. [Table S9l](manuscript/supplementary_tables/Table_S9l_Pairing_Range.csv) summarizes the five alternative pair assignments under DESeq2. The 15–18 scolex calls per assignment do not identify the true pairs. Figure S1B uses a separate moderated test. The workbook Glossary explains the archived field names and denominators.
+
 ## Local reporting release
 
-Reporting package `1.0.0-rc.2` includes the article, supplement, figures, CSVs, workbook, reporting code, tests, archived inputs and a file manifest. The byline and declarations await author approval. A permanent deposit and DOI are pending. Its version identifies the reporting bundle separately from the software version in the citation file.
+Reporting package `1.0.0-rc.3` includes the article, supplement, figures, CSVs, workbook, reporting code, tests, archived inputs and a file manifest. The byline and declarations await author approval. A permanent deposit and DOI are pending. Its version identifies the reporting bundle separately from the software version in the citation file.
 
 After rebuilding all outputs, run these commands from the project root to create and verify the package.
 
@@ -32,7 +34,7 @@ python scripts/package_reporting_release.py build
 python scripts/package_reporting_release.py verify
 ```
 
-Keep the ZIP and its SHA-256 file together in `releases/`. To check the pair independently, run `sha256sum -c taenia-solium-adhesome-1.0.0-rc.2.zip.sha256` in their directory. Extract the ZIP and follow the instructions below from its top-level folder. The embedded `release_manifest.json` lists file sizes and SHA-256 checksums. The smaller input archive inside the package has its own manifest.
+Keep the ZIP and its SHA-256 file together in `releases/`. To check the pair independently, run `sha256sum -c taenia-solium-adhesome-1.0.0-rc.3.zip.sha256` in their directory. Extract the ZIP and follow the instructions below from its top-level folder. The embedded `release_manifest.json` lists file sizes and SHA-256 checksums. The smaller input archive inside the package has its own manifest.
 
 ## Reproduce the reports
 
@@ -50,7 +52,7 @@ The workbook and CSVs can be rebuilt offline from the restored tables and checke
 
 ### Optional statistical refit
 
-The archive contains the fitted results and their input checksums. The archived logs do not identify which DESeq2 dispersion or size-factor paths ran. RC2 adds logging for future runs and preserves the [original record and script checksums](data/README.md#refit-inputs-and-release-preparation). The statistical refit used NumPy 2.3.5, pandas 2.3.3, SciPy 1.16.3 and statsmodels 0.14.5. To recalculate the revision analyses from gene-level estimates, use R with DESeq2 1.50.2. Put `Rscript` on the search path or set `RSCRIPT_BIN` to its full path. The following command fetches two missing source tables, verifies their checksums and updates the cached analyses. Omit the flag if both downloads are already present.
+The archive contains the fitted results and their input checksums. The four anatomical DESeq2 checks reproduced the ten previous statistical tables exactly. All four fits and the five alternative Salmon pairings used default size factors and standard dispersion estimation. The [fit records](data/README.md#refit-inputs-and-release-preparation) cover these checks only. Historical choices for the culture and human–porcine wall models remain unknown. The statistical refit used NumPy 2.3.5, pandas 2.3.3, SciPy 1.16.3 and statsmodels 0.14.5. To recalculate the revision analyses from gene-level estimates, use R with DESeq2 1.50.2. Put `Rscript` on the search path or set `RSCRIPT_BIN` to its full path. The following command fetches two missing source tables, verifies their checksums and updates the cached analyses. Omit the flag if both downloads are already present.
 
 ```bash
 python scripts/revision_statistics.py --fetch-inputs

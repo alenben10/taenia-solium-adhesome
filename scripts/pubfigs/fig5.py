@@ -70,22 +70,26 @@ def expression():
     p.key(302, 23, PLUM, "Nominal pairs", "o")
     p.key(396, 23, WHITE, "Unpaired", "s", INK)
     data = csv("revision_statistics/S9f_Adjustments.csv").set_index(["Model", "Design"])
+    controls = csv("revision_statistics/S9i_Controls.csv").set_index(
+        ["Comparison", "Design"]
+    )
     f = scale(315, 136, -1, 3)
     p.line(f(0), 33, f(0), 142, MID, 0.5, "--")
-    for i, (model, title) in enumerate(
+    for i, (source, model, title) in enumerate(
         [
-            ("Overall", "All tested genes"),
-            ("Topology_CMH", "By topology"),
-            ("Topology_Length_Abundance", "Topology, length\nand abundance"),
+            (data, "Overall", "All tested genes"),
+            (controls, "Tier 1 vs other SP/TM", "SP or TM subset"),
+            (data, "Topology_CMH", "Topology strata"),
+            (data, "Topology_Length_Abundance", "Topology, length\nand abundance"),
         ]
     ):
-        y = 48 + i * 38
+        y = 44 + i * 28
         p.text(309, y, title, "right")
         for offset, design, c, marker in [
-            (-6, "Paired", PLUM, "o"),
-            (6, "Unpaired", INK, "s"),
+            (-5, "Paired", PLUM, "o"),
+            (5, "Unpaired", INK, "s"),
         ]:
-            r = data.loc[model, design]
+            r = source.loc[model, design]
             p.whisker(f, np.log2(r.CI_Lower), np.log2(r.CI_Upper), y + offset, c)
             p.dot(
                 f(np.log2(r.OR)),
@@ -135,8 +139,8 @@ def expression():
             )
     p.axis(f, [-10, -5, 0, 5], None, 479, lambda n: str(n).replace("-", "−"))
     p.text(f(-2.5), 499, "Paired log₂ fold change (95% CI)", "center")
-    p.key(216, 485, INK, "Retained", "o")
-    p.key(216, 499, WHITE, "Lost", "o", MID)
+    p.key(216, 485, INK, "Both criteria met", "o")
+    p.key(216, 499, WHITE, "One or both missed", "o", MID)
 
     p.panel(188, "D", "Salmon mapping by library", x=300)
     qc = csv("rnaseq_salmon/salmon_qc_summary.tsv", sep="\t")
@@ -167,7 +171,7 @@ def expression():
                 ("evag_TAneg_120h", "TA− POST"),
             ],
         ),
-        (448, "Eggs", [("single_egg", "Single egg")]),
+        (448, "Egg-derived", [("single_egg", "2 eggs/library")]),
     ]
     observed = 0
     for y0, header, conditions in blocks:

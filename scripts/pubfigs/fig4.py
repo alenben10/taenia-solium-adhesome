@@ -116,7 +116,9 @@ def _tier1_alignments(p):
     )
 
     p.panel(
-        182, "C", "Tier 1 alignment completeness and RNA differences between tissues"
+        182,
+        "C",
+        "Tier 1 alignment completeness relative to the annotated protein models",
     )
     columns = [122, 211, 295, 370, 446]
     _header(
@@ -124,7 +126,7 @@ def _tier1_alignments(p):
         199,
         "Complete in",
         columns,
-        ["Proteins", "Scolex higher", "Wall higher", "No call", "No result"],
+        ["Models", "Scolex higher", "Wall higher", "No call", "No result"],
     )
     for i, count in enumerate([*range(n, -1, -1), None]):
         y = 212.5 + i * 13
@@ -156,7 +158,7 @@ def _tier1_alignments(p):
     p.text(
         8,
         294,
-        f"Of the {len(full)} proteins with complete matches in all four assemblies, {singles} had one qualifying placement in each.",
+        f"Of the {len(full)} models with complete matches in all four assemblies, {singles} had one qualifying placement in each.",
     )
     p.text(
         8,

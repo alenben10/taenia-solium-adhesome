@@ -34,7 +34,8 @@ def project(tmp_path):
     data = json.dumps(figures).encode()
     (root / release.FIGURES).write_bytes(data)
     tracked = dict(path=release.FIGURES, sha256=hashlib.sha256(data).hexdigest())
-    (root / release.PROVENANCE).write_text(json.dumps({"manifests": [tracked]}))
+    runs = dict(path=release.RNA_RUNS, sha256=hashlib.sha256(b"sample").hexdigest())
+    (root / release.PROVENANCE).write_text(json.dumps({"manifests": [tracked, runs]}))
     return root
 
 
@@ -87,6 +88,12 @@ def test_invalid_rebuild_preserves_existing_candidate(project, tmp_path):
     with pytest.raises(ValueError, match="Stale figure"):
         release.build(project, tmp_path)
     release.verify(path)
+
+
+def test_release_rejects_stale_sample_metadata(project, tmp_path):
+    (project / release.RNA_RUNS).write_text("changed run metadata")
+    with pytest.raises(ValueError, match="Stale RNA run metadata"):
+        release.build(project, tmp_path)
 
 
 def test_release_rejects_missing_figure_dependency(project, tmp_path):

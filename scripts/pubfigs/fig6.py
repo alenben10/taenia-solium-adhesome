@@ -70,7 +70,7 @@ def validation():
     ]
     attributes = pd.DataFrame(
         {
-            "Tier 1 domain + topology": t.Evidence_Tier.eq(T1),
+            "Inclusion by domain + topology": t.Evidence_Tier.eq(T1),
             f"Mean TPM ≥{min_tpm:g} in any of five focal groups": tpm.ge(min_tpm).any(
                 axis=1
             ),
@@ -92,16 +92,21 @@ def validation():
     p.line(left, 277, 475, 277, INK, 0.5)
     for i, (name, count) in enumerate(attributes.sum().items()):
         y = 294 + i * 18
-        p.text(left - 5, y, f"{name} ({count})", "right")
+        p.text(left - 5, y, f"{name} ({count})", "right", color=GRAY if i == 0 else INK)
         p.line(left, y, 475, y, LIGHT, 0.45)
     ordered = sorted(combinations.items(), key=lambda item: all(item[0]))
     for x, (flags, n) in zip(np.linspace(left + 18, 456, len(ordered)), ordered):
         color = PLUM if all(flags) else INK
         p.rect(x - 8, (v(n) + 277) / 2, 16, 277 - v(n), color)
         p.text(x, v(n) - 6, n, "center")
-        selected = np.flatnonzero(flags)
-        p.line(x, 294 + 18 * selected.min(), x, 294 + 18 * selected.max(), color, 1)
+        # The constant first row records selection, not another observation.
+        selected = np.flatnonzero(flags[1:]) + 1
+        if len(selected) > 1:
+            p.line(x, 294 + 18 * selected.min(), x, 294 + 18 * selected.max(), color, 1)
         for i, yes in enumerate(flags):
+            if i == 0:
+                p.dot(x, 294, SOFT, size=4)
+                continue
             p.dot(
                 x,
                 294 + 18 * i,

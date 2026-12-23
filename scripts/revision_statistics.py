@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tarfile
 import urllib.request
+from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -67,6 +68,7 @@ SHEETS = {
     "S9i_Controls": "Exploratory comparisons within and outside Tier 1",
     "S9j_Label_Sensitivity": "Whole-library label reallocations of a continuous RNA score",
     "S9k_Culture_QC": "Source study mapping denominator and separate local CDS assignment",
+    "S9l_Pairing_Range": "Salmon DESeq2 ranges across five non-nominal pair assignments",
     "S10d_Audit": "Source t tests and multiplicity in the whole-cyst proteome",
 }
 
@@ -357,6 +359,58 @@ def continuous_scores(tpm, runs, tier):
         )
 
 
+def pairing_range(case, control, tier, **fit_inputs):
+    """Change wall pair labels only. Summarize the five alternatives without ranking them."""
+    nominal = tuple(r["sample_pair_id"] for r in control)
+    require(
+        len(case) == len(nominal) == len(set(nominal)) == 3
+        and set(nominal) == {r["sample_pair_id"] for r in case}
+        and all(pd.notna(key) and str(key).strip() for key in nominal),
+        "Expected three distinct nominal pairs shared by the two tissues",
+    )
+    summaries = []
+    branches = Counter()
+    for assignment in itertools.permutations(nominal):
+        if assignment == nominal:
+            continue
+        # Keep accession order fixed. The paired wrapper aligns all matrices by ID.
+        alternate = [
+            dict(run, sample_pair_id=key)
+            for run, key in zip(control, assignment, strict=True)
+        ]
+        result = rnaseq.run_within_study_de_deseq2(
+            case_runs=case, ctrl_runs=alternate, **fit_inputs
+        )
+        info = result.attrs["deseq2_fit"]
+        branches[info["size_factor_method"], info["dispersion_fit"]] += 1
+        fit = result.set_index("Gene_ID").loc[tier.index]
+        tested = fit.DE_Tested
+        up = fit.DE_Status.eq("Up")
+        down = fit.DE_Status.eq("Down")
+        inside, outside = tested & tier, tested & ~tier
+        a, b = (inside & up).sum(), (inside & ~up).sum()
+        c, d = (outside & up).sum(), (outside & ~up).sum()
+        require(b * c > 0, "Undefined or infinite Tier 1 scolex odds ratio")
+        summaries.append(
+            {
+                "Genes tested": tested.sum(),
+                "Differentially expressed genes": (tested & (up | down)).sum(),
+                "Tier 1 tested": inside.sum(),
+                "Tier 1 higher in scolex": a,
+                "Tier 1 higher in wall": (inside & down).sum(),
+                "Tier 1 scolex OR vs other tested genes": a * d / (b * c),
+            }
+        )
+    bounds = pd.DataFrame(summaries).agg(["min", "max"]).T
+    bounds.columns = ["Minimum", "Maximum"]
+    bounds.insert(0, "Non_Nominal_Assignments", len(summaries))
+    records = [
+        dict(size_factor_method=method, dispersion_fit=fit, count=count)
+        for (method, fit), count in sorted(branches.items())
+    ]
+    return bounds.rename_axis("Measure").reset_index(), records
+
+
 def checks(master, runs, quantifications, rscript):
     ref = pd.read_csv(REFERENCE, index_col="Gene_ID").sort_index()
     ids = ref.index
@@ -410,17 +464,18 @@ def checks(master, runs, quantifications, rscript):
                 control_condition="vesicular_wall",
                 paired=paired,
             )
-            fit = rnaseq.run_within_study_de_deseq2(
-                ct,
-                tpm,
-                case,
-                control,
-                STUDY,
-                study,
-                contrast,
+            fit_inputs = dict(
+                counts_df=ct,
+                tpm_df=tpm,
+                bioproject=STUDY,
+                study_meta=study,
+                contrast=contrast,
                 efflen_df=eff,
                 rscript_bin=rscript,
                 **settings,
+            )
+            fit = rnaseq.run_within_study_de_deseq2(
+                case_runs=case, ctrl_runs=control, **fit_inputs
             )
             fit_records.append(
                 {
@@ -445,6 +500,10 @@ def checks(master, runs, quantifications, rscript):
                     )
                     require(
                         length.nunique(axis=1).eq(1).all(), "Inconsistent CDS lengths"
+                    )
+                    print("Checking five alternative Salmon pairings", flush=True)
+                    out["S9l_Pairing_Range"], alternative_branches = pairing_range(
+                        case, control, tier, **fit_inputs
                     )
                 adjustments.extend(
                     adjustment_summary(fit, ref, tier, length.iloc[:, 0], design, row)
@@ -512,7 +571,7 @@ def checks(master, runs, quantifications, rscript):
         S9h_Tissue=tissue.sort_values("log2FC", ascending=False).reset_index(),
         S9i_Controls=pd.DataFrame(controls),
     )
-    return out, fit_records
+    return out, fit_records, alternative_branches
 
 
 def culture_qc(runs):
@@ -747,7 +806,7 @@ def main():
     runs, m = run_table()
     summary, quant = library_inputs(m)
     master = pd.read_csv(MASTER, index_col="Gene_ID")
-    frames, fit_records = checks(master, m, quant, rscript)
+    frames, fit_records, alternative_branches = checks(master, m, quant, rscript)
     frames["S9g_Libraries"] = summary
     frames["S9k_Culture_QC"] = culture_qc(runs)
     frames["S10d_Audit"], frames["S10c_Proteomics_Adjustments"] = proteomics_checks(
@@ -756,6 +815,7 @@ def main():
     manifest = {
         "scope": "Exploratory sensitivity analyses of published and archived summaries. The two quantifications share the same six libraries.",
         "deseq2_fits": fit_records,
+        "salmon_non_nominal_pairing_fit_counts": alternative_branches,
         "versions": {
             "DESeq2": version,
             "numpy": np.__version__,

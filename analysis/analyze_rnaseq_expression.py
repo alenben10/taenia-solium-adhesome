@@ -28,7 +28,7 @@ alongside ``data/rnaseq_manifest.json`` and performs:
      evaluates the unpaired contrast and all ``n_pairs!`` pairing permutations
      and writes ``pairing_sensitivity_<project>_<contrast>.csv``.
 4. Strictly **descriptive** presence/TPM/percentile-rank summaries for
-   ``descriptive_only`` studies (``PRJNA733169`` single-egg RNA-seq) — no
+   ``descriptive_only`` studies (``PRJNA733169`` egg-derived RNA-seq) — no
    differential expression p-values or fold changes are generated.
 5. Exact one-sided and two-sided Fisher's exact enrichment tests (pure Python
    log-hypergeometric math + BH-FDR) assessing non-degenerate curated adhesome
@@ -1127,8 +1127,6 @@ def run_pairing_sensitivity(
     perm_up_sets: list[set[str]] = []
     perm_down_sets: list[set[str]] = []
     nominal_de: set[str] = set()
-    nominal_up: set[str] = set()
-    nominal_down: set[str] = set()
 
     for perm_idx, perm in enumerate(itertools.permutations(range(n_pairs))):
         is_nominal = perm == tuple(range(n_pairs))
@@ -1167,8 +1165,6 @@ def run_pairing_sensitivity(
         perm_down_sets.append(down_set)
         if is_nominal:
             nominal_de = de_set
-            nominal_up = up_set
-            nominal_down = down_set
 
         perm_records.append(
             {

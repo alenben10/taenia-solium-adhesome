@@ -241,7 +241,7 @@ def parse_blocks(path, main_title):
                 else:
                     p.role = "subsection"
                     p.new_page = p.text.startswith(
-                        ("Table 2.", "Table 3.", "Culture and single-egg libraries")
+                        ("Table 2.", "Table 3.", "Culture and egg-derived libraries")
                     )
             elif not section and (not si or p.spans[0].url):
                 p.role = "front"

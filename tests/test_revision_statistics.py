@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import itertools
+import json
+from zipfile import ZipFile
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -136,6 +140,99 @@ def test_permutations_change_library_labels_as_units():
     )
     reported = published("S9j_Label_Sensitivity")
     np.testing.assert_allclose(reported.Upper_Tail_Fraction, [3 / 8, 4 / 20])
+
+
+def test_pairing_range_varies_only_the_covariate_and_summarizes_all_five(monkeypatch):
+    def samples(labels):
+        return [
+            dict(run_accession=label, sample_pair_id=number)
+            for number, label in enumerate(labels, 1)
+        ]
+
+    case, control = samples("abc"), samples("def")
+    tier = pd.Series([True] * 3 + [False] * 4, index=list("ABCDEFG"))
+    counts = pd.DataFrame(0, index=tier.index, columns=list("abcdef"))
+    observed = []
+
+    def simulated(case_runs, ctrl_runs, counts_df, contrast):
+        assert counts_df is counts and contrast == {"paired": True}
+        assert case_runs == samples("abc")
+        assert [r["run_accession"] for r in ctrl_runs] == list("def")
+        observed.append(tuple(r["sample_pair_id"] for r in ctrl_runs))
+        # Reverse the result order to exercise identifier alignment. The untested
+        # gene G must not contribute to the outside odds.
+        extra = len(observed) == 1
+        status = [
+            "Up",
+            "Up" if extra else "Down",
+            "Not_Sig",
+            "Up",
+            "Down",
+            "Not_Sig",
+            "Low_Count",
+        ]
+        frame = pd.DataFrame(
+            dict(Gene_ID=tier.index, DE_Tested=[True] * 6 + [False], DE_Status=status)
+        ).iloc[::-1]
+        frame.attrs["deseq2_fit"] = dict(
+            size_factor_method="default",
+            dispersion_fit="gene_wise_fallback" if extra else "standard",
+        )
+        return frame
+
+    monkeypatch.setattr(stats.rnaseq, "run_within_study_de_deseq2", simulated)
+    bounds, branches = stats.pairing_range(
+        case, control, tier, counts_df=counts, contrast={"paired": True}
+    )
+    assert control == samples("def")
+    assert len(observed) == 5
+    assert set(observed) == set(itertools.permutations([1, 2, 3])) - {(1, 2, 3)}
+    assert {b["dispersion_fit"]: b["count"] for b in branches} == {
+        "gene_wise_fallback": 1,
+        "standard": 4,
+    }
+    assert list(bounds) == ["Measure", "Non_Nominal_Assignments", "Minimum", "Maximum"]
+    assert bounds.Non_Nominal_Assignments.eq(5).all()
+    assert bounds.set_index("Measure")[["Minimum", "Maximum"]].T.to_dict("list") == {
+        "Genes tested": [6, 6],
+        "Differentially expressed genes": [4, 4],
+        "Tier 1 tested": [3, 3],
+        "Tier 1 higher in scolex": [1, 2],
+        "Tier 1 higher in wall": [0, 1],
+        "Tier 1 scolex OR vs other tested genes": [1, 4],
+    }
+    with pytest.raises(ValueError, match="three distinct nominal pairs"):
+        stats.pairing_range(case, [control[0]] * 3, tier)
+
+
+def test_archived_anatomical_fits_and_unranked_pairing_bounds():
+    folder = "data/analysis/revision_statistics/"
+    with ZipFile(stats.ROOT / "data/derived_tables.zip") as archive:
+        record = json.loads(archive.read(folder + "analysis_manifest.json"))
+        archived = pd.read_csv(archive.open(folder + "S9l_Pairing_Range.csv"))
+    assert all(
+        record["inputs"][stats.relative(path)] == stats.digest(path)
+        for path in stats.SCRIPT_INPUTS
+    )
+    fits = record["deseq2_fits"]
+    assert len(fits) == 4
+    assert {(r["quantification"], r["design"]) for r in fits} == set(
+        itertools.product(("Salmon", "RSEM"), ("Paired", "Unpaired"))
+    )
+    assert all(
+        r["size_factor_method"] == "default" and r["dispersion_fit"] == "standard"
+        for r in fits
+    )
+    alternatives = record["salmon_non_nominal_pairing_fit_counts"]
+    assert sum(r["count"] for r in alternatives) == 5
+    assert all(
+        set(r) == {"size_factor_method", "dispersion_fit", "count"}
+        for r in alternatives
+    )
+    pd.testing.assert_frame_equal(archived, published("S9l_Pairing_Range"))
+    assert archived.Measure.nunique() == len(archived) == 6
+    assert archived.Non_Nominal_Assignments.eq(5).all()
+    assert (archived.Minimum <= archived.Maximum).all()
 
 
 def test_original_denominators_and_proteomics():

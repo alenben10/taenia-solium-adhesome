@@ -25,7 +25,7 @@ from scripts.pubfigs.style import (
 
 
 def inflation():
-    p = Plate(160 * MM)
+    p = Plate(184 * MM)
     base = "fniii_inflation/"
     reg = csv(base + "fniii_inflation_regression.csv")
     predictors = {
@@ -191,4 +191,22 @@ def inflation():
         p.text(474, y - 10, f"{n:,} / {total:,}", "right")
         p.stack(260, y, 180, 6, [n, total - n], [PLUM, LIGHT])
         p.text(474, y, f"{n / total:.1%}", "right")
+    # The two percentages describe the same intersection, counted once per
+    # protein model. Neither the BLASTP label nor the domain is a gold standard.
+    fniii = d.FNIII_Count.gt(0)
+    shared = (positive & fniii).sum()
+    p.panel(
+        466,
+        "E",
+        "Overlap of Fibronectin labels and detected FNIII domains in protein models",
+    )
+    for y, label, population, color in [
+        (487, "FNIII among Fibronectin-labeled models", positive, PLUM),
+        (506, "Fibronectin label among models with FNIII", fniii, TEAL),
+    ]:
+        total = population.sum()
+        p.text(20, y, label)
+        p.text(225, y, f"{shared:,} / {total:,}", "right")
+        p.stack(235, y, 205, 8, [shared, total - shared], [color, LIGHT])
+        p.text(474, y, f"{shared / total:.1%}", "right", bold=True)
     p.save("Fig3_fniii_length_repeat_inflation")

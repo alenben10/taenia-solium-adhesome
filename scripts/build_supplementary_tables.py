@@ -200,7 +200,20 @@ def references():
         summary[f"{key}_source"] = url
         summary[f"{key}_SHA256"] = stats["inputs"][key]
     summary.update({f"Revision_{k}": v for k, v in stats["versions"].items()})
+    for row in stats["deseq2_fits"]:
+        key = f"Anatomical_refit_{row['quantification']}_{row['design']}"
+        summary[key] = (
+            f"Size factors {row['size_factor_method']}, dispersion {row['dispersion_fit']}"
+        )
+    summary["Alternative_Salmon_pairings"] = " | ".join(
+        f"{row['count']} fits with {row['size_factor_method']} size factors "
+        f"and {row['dispersion_fit']} dispersion"
+        for row in stats["salmon_non_nominal_pairing_fit_counts"]
+    )
     tracked = {r["path"]: r["sha256"] for r in prov["manifests"]}
+    rna = "data/rnaseq_manifest.json"
+    require(revision.digest(ROOT / rna) == tracked[rna], "Stale RNA run metadata")
+    summary["RNA_run_metadata_SHA256"] = tracked[rna]
     blastp = RAW / "blast_xml/wbps18_proteome_nonself_blastp.xml.manifest.json"
     require(
         revision.digest(blastp) == tracked[str(blastp.relative_to(ROOT))],
@@ -755,8 +768,46 @@ def catalogs(master):
     return candidate_sensitivity(surface), other, pd.concat(cohorts, ignore_index=True)
 
 
-def expression():
+def salmon_run_qc():
+    """Reconcile each published run with the archived Salmon counters and design."""
     qc = read(DATA / "rnaseq_salmon/salmon_qc_summary.tsv")
+    runs = pd.DataFrame(meta(ROOT / "data/rnaseq_manifest.json")["runs"])
+    keys = ["run_accession", "bioproject", "condition", "sample_pair_id"]
+    require(
+        len(qc) == qc.run_accession.nunique() == 32,
+        "Expected 32 distinct Salmon runs",
+    )
+    details = join(qc, runs[keys + ["sample_alias", "confounding_note"]], keys)
+    qc = details.set_index("run_accession").loc[qc.run_accession].reset_index()
+    qc = qc.rename(columns={"confounding_note": "sampling_note"})
+    qc["archived_condition"] = qc.condition
+    qc["condition"] = qc.condition.replace({"single_egg": "egg_derived"})
+    decoys = []
+    for row in qc.itertuples():
+        path = (
+            DATA / "rnaseq_salmon/quant" / row.run_accession / "aux_info/meta_info.json"
+        )
+        info = meta(path)
+        require(
+            info["num_processed"] == row.num_processed > 0
+            and info["num_mapped"] == row.num_mapped
+            and 0 <= info["num_decoy_fragments"] <= row.num_processed,
+            f"Inconsistent Salmon counts for {row.run_accession}",
+        )
+        decoys.append(info["num_decoy_fragments"])
+    # Report the original decoy counter separately. It overlaps other filters.
+    pos = qc.columns.get_loc("percent_mapped") + 1
+    qc.insert(pos, "num_decoy_fragments", decoys)
+    qc.insert(
+        pos + 1,
+        "percent_decoy_fragments",
+        100 * qc.num_decoy_fragments / qc.num_processed,
+    )
+    return qc
+
+
+def expression():
+    qc = salmon_run_qc()
     contrasts = {}
     for profile in ("strict30", "cal10"):
         folder = DATA / f"rnaseq_deseq2_{profile}"
@@ -903,7 +954,7 @@ def sections():
             "Archived decisions, source checksums and revision provenance",
             provenance,
         ),
-        "S2_G4": ("Held-out engine comparisons", benchmark()),
+        "S2_G4": ("Search engine benchmark", benchmark()),
         "S3_Phase_A": (
             "Overlap-pruned HSPs and interval support by family and in total",
             phase,
@@ -932,7 +983,10 @@ def sections():
             title_audit,
         ),
         "S8_Assembly_QC": ("Assembly QC and miniprot support by cohort", qc),
-        "S9a_Salmon_QC": ("Run-level mapping and inclusion", salmon),
+        "S9a_Salmon_QC": (
+            "Run-level CDS assignment, decoy counts, sampling and inclusion",
+            salmon,
+        ),
         "S9b_DESeq2": ("Within-study contrasts by QC threshold", contrasts),
         "S9c_Enrichment": (
             "All enrichment tests under the relaxed 10% threshold",
@@ -958,6 +1012,138 @@ def sections():
         "S10c_Detected": ("Tier 1 proteins detected in cysts", detected),
         "S10d_Audit": revision_tables["S10d_Audit"],
     }
+
+
+def glossary():
+    """Reader definitions for archived field names, category values and denominators."""
+    rows = [
+        (
+            "Total Transcriptomic Hits",
+            "Distinct reference hits from the predicted coding sequence (CDS) search. "
+            "These counts provide no measurement of RNA abundance.",
+            "S3_Phase_A",
+        ),
+        (
+            "Non_Redundant_Loci",
+            "Merged alignment intervals by primary family label. Several intervals can map to one gene.",
+            "S3_Phase_A",
+        ),
+        (
+            "Annotated_Intronic_Intervals",
+            "Gene overlaps below the 15 bp exon or CDS threshold. Of 38 in the non-self search, "
+            "35 had no exon or CDS overlap and three overlapped 7, 9 or 13 bp.",
+            "S4_GFF3",
+        ),
+        (
+            TIER1,
+            "A candidate protein model with qualifying domains and a predicted signal peptide (SP) "
+            "or transmembrane segment (TM). Localization and adhesive function remain untested.",
+            "S5_Tier1",
+        ),
+        (
+            "Secreted",
+            "Predicted SP without a predicted TM. Secretion remains unconfirmed.",
+            "S5_Tier1",
+        ),
+        (
+            "Secreted_TM",
+            "Predicted SP and at least one predicted TM.",
+            "S5_Tier1",
+        ),
+        (
+            "Transmembrane",
+            "At least one predicted TM without a predicted SP.",
+            "S5_Tier1",
+        ),
+        (
+            "Intracellular",
+            "Neither SP nor TM was predicted. The cellular compartment is unknown.",
+            "S6_Tier2_Ambiguous",
+        ),
+        (
+            "Tier2_Intracellular_Adhesome_Linker",
+            "Plaque or cytoskeletal candidates and models with qualifying adhesion domains "
+            "but no predicted SP or TM. Localization remains unresolved.",
+            "S6_Tier2_Ambiguous",
+        ),
+        (
+            "Tier2_Sarcomeric_Signaling_FNIII_Ig",
+            "FNIII or Ig models with signaling or sarcomeric features, or high-repeat "
+            "models without predicted SP or TM.",
+            "S6_Tier2_Ambiguous",
+        ),
+        (
+            "Non_Adhesin",
+            "Outside the sequence-based catalog. An adhesion role remains possible.",
+            "S9c_Enrichment",
+        ),
+        (
+            "Complete",
+            "One intact alignment covering ≥85% of the annotated model at ≥70% identity. "
+            "The underlying gene model could itself be incomplete.",
+            "S8_Assembly_QC",
+        ),
+        (
+            "Contig_N50",
+            "N50 of nuclear assembly sequences as deposited, including scaffolds. "
+            "Sequences at least this long account for at least half the nuclear assembly length.",
+            "S8_Assembly_QC",
+        ),
+        (
+            "vesicular_cyst_1 … vesicular_cyst_3",
+            "Nominal wall–scolex pairs inferred from replicate numbers. "
+            "The file-to-cyst key and host independence remain unconfirmed.",
+            "S9a_Salmon_QC",
+        ),
+        (
+            "single_egg",
+            "Archived code for egg_derived. Each library used two eggs. "
+            "Both aliquots came from one stool specimen.",
+            "S9a_Salmon_QC",
+        ),
+        (
+            "num_decoy_fragments",
+            "Salmon fragments discarded in favor of genomic decoys. "
+            "The count overlaps filtering counters and cannot quantify host RNA.",
+            "S9a_Salmon_QC",
+        ),
+        (
+            "percent_decoy_fragments",
+            "100 × num_decoy_fragments / num_processed. Adding this percentage to percent_mapped "
+            "does not yield a genome alignment rate.",
+            "S9a_Salmon_QC",
+        ),
+        (
+            "Not_Sig",
+            "Tested but missed one or both call criteria. A call required BH-adjusted P ≤0.05 "
+            "and absolute estimated log₂ fold change ≥1.",
+            "S9h_Tissue",
+        ),
+        (
+            "Scolex_Up_Unpaired_Robust",
+            "Met both scolex-up criteria in the nominally paired DESeq2 and unpaired moderated t analyses. "
+            "See Salmon_Unpaired_Status for unpaired DESeq2.",
+            "S5_Tier1",
+        ),
+        (
+            "Scolex_Up_Pairings_of_6",
+            "Number of the six possible pairings that met both scolex-up criteria "
+            "under the moderated t method. All six reuse the same libraries.",
+            "S5_Tier1",
+        ),
+        (
+            "DE_Rate_Background",
+            "Overall differential expression rate among all tested genes, including those in the category.",
+            "S9c_Enrichment",
+        ),
+        (
+            "Outside_DE_Rate",
+            "Differential expression rate among tested genes outside the category. "
+            "This is the comparison group for Fisher’s exact test.",
+            "S9c_Enrichment",
+        ),
+    ]
+    return pd.DataFrame(rows, columns=["Field or value", "Interpretation", "Worksheet"])
 
 
 def values(frame):
@@ -1034,8 +1220,8 @@ def sheet(book, name, frame):
                 c.number_format = "#,##0"
     for i, height in heights.items():
         ws.row_dimensions[i].height = min(405, max(height, 40 if i == 1 else 23))
-    if cover:
-        for cell in ws["A"][1:]:
+    if cover or name == "Glossary":
+        for cell in ws["A" if cover else "C"][1:]:
             cell.hyperlink = Hyperlink(
                 ref=cell.coordinate, location=f"'{cell.value}'!A1"
             )
@@ -1085,7 +1271,17 @@ def save_workbook(book, path):
 
 def export(folder):
     parts = sections()
-    index = []
+    definitions = glossary()
+    require(definitions.Worksheet.isin(parts).all(), "Invalid Glossary worksheet link")
+    index = [
+        (
+            "Glossary",
+            "How to read archived fields, categories and denominators",
+            len(definitions),
+            None,
+            None,
+        )
+    ]
     tables = {}
     for number, title in TITLES.items():
         group = {
@@ -1099,7 +1295,7 @@ def export(folder):
             combined = pd.concat(
                 [f.assign(Section=name) for name, f in group.items()], ignore_index=True
             )
-            combined.insert(0, "Section", combined.pop("Section"))
+            combined = combined[["Section", *combined.columns.drop("Section")]]
         tables[f"Table_{number}.csv"] = combined
         for name, frame in group.items():
             file = f"Table_{name}.csv" if len(group) > 1 else f"Table_{number}.csv"
@@ -1113,7 +1309,11 @@ def export(folder):
     book = Workbook()
     book.remove(book.active)
     book.properties.title = "Taenia solium adhesome | Supplementary Tables S1–S10"
-    sheets = {"README_Index": cover, **{k: v for k, (_, v) in parts.items()}}
+    sheets = {
+        "README_Index": cover,
+        "Glossary": definitions,
+        **{k: v for k, (_, v) in parts.items()},
+    }
     for name, frame in sheets.items():
         sheet(book, name, frame)
     path = folder / "Supplementary_Tables_S1_to_S10.xlsx"

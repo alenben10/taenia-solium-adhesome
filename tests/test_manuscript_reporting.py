@@ -165,3 +165,73 @@ def test_figure_links_and_word_media_match_the_figure_manifest():
                     assert digest in media
             seen.add(path.stem)
     assert seen == set(manifest)
+
+
+def test_fibronectin_intersection_uses_the_whole_proteome():
+    """The two percentages in Figure 3E use different sets of protein models."""
+    with ZipFile(ROOT / "data/derived_tables.zip") as archive:
+        with archive.open("data/analysis/master_integrated_adhesome_catalog.csv") as f:
+            models = pd.read_csv(f, usecols=["Family_HSP_Counts_JSON", "FNIII_Count"])
+    hits = models.Family_HSP_Counts_JSON.fillna("{}").map(
+        lambda row: json.loads(row).get("Fibronectin", 0)
+    )
+    domain = models.FNIII_Count.gt(0)
+    both = hits.gt(0) & domain
+    assert len(models) == 12356 and hits.sum() == 11006
+    assert hits[both].sum() == 1318
+    for group in (domain, hits.gt(0)):
+        ratio = f"{both.sum()}/{group.sum()}"
+        assert ratio in TEXT.split("## Author Summary")[0]
+        assert f"{100 * both.sum() / group.sum():.1f}%" in TEXT
+    audit = pd.read_csv(TABLES / "Table_S7e_Query_Audit.csv")
+    capped = audit.Query_Group.eq("Ankyrin repeats") & audit.At_500_Target_Limit
+    assert audit.loc[capped, "Fibronectin_Labeled_HSPs"].sum() == 5306
+
+
+def test_cadherin_pair_table_matches_both_screens():
+    catalog = pd.read_csv(TABLES / "Table_S5.csv", index_col="Gene_ID")
+    cad = catalog[catalog.Cadherin_Domain]
+    contigs = cad.filter(like="_Best_Contig").columns
+    assert len(contigs) == 4 and cad[contigs].notna().all().all()
+    sp = cad[cad.Topology_Class == "Secreted"]
+    tm = cad[cad.Topology_Class == "Transmembrane"]
+    assert len(sp) * len(tm) == 126
+    expected = []
+    for first, a in sp.iterrows():
+        for second, b in tm.iterrows():
+            shared = a[contigs].eq(b[contigs]).all()
+            hit = pd.notna(a.Best_Hit_ID) and a.Best_Hit_ID == b.Best_Hit_ID
+            if shared or hit:
+                both = a.Scolex_Up_DESeq2 and b.Scolex_Up_DESeq2
+                flags = ["Yes" if x else "No" for x in (shared, hit, both)]
+                expected.append([first, second, *flags])
+    table = SUPPLEMENT.split("| SP-only model |", 1)[1].split("\n\n", 1)[0]
+    rows = [line.strip("| ").split(" | ") for line in table.splitlines()[2:]]
+    assert len(rows) == 7 and sorted(rows) == sorted(expected)
+    assert len({gene for row in rows for gene in row[:2]}) == 14
+    assert sum(row[-1] == "Yes" for row in rows) == 2
+
+
+def test_four_designs_and_whole_cyst_detection_are_reported_separately():
+    tissue = pd.read_csv(TABLES / "Table_S9h_Tissue.csv", index_col="Gene_ID")
+    scolex = tissue[tissue.Salmon_Paired_Status == "Up"]
+    wall = tissue[tissue.Salmon_Paired_Status == "Down"]
+    fits = ["Salmon_Paired", "Salmon_Unpaired", "RSEM_Paired", "RSEM_Unpaired"]
+    minimum = scolex[[f"{fit}_log2FC" for fit in fits]].min(axis=1)
+    significant = scolex[[f"{fit}_BH_P" for fit in fits]].le(0.05).all(axis=1)
+    assert len(scolex) == 17 and minimum.gt(0).all()
+    assert significant.sum() == 15 and minimum.ge(1).sum() == 13
+    assert (minimum.ge(1) & significant).sum() == 11
+    misses = minimum[significant & minimum.lt(1)]
+    assert len(misses) == 4 and f"{misses.min():.3f}–{misses.max():.3f}" in TEXT
+    assert scolex.CI_Lower.gt(1).sum() == 2
+    assert (
+        len(wall) == 7
+        and wall[[f"{fit}_Status" for fit in fits]].eq("Down").all().all()
+    )
+    catalog = pd.read_csv(TABLES / "Table_S5.csv", index_col="Gene_ID")
+    detected = catalog.loc[tissue.index, "Detected_in_Cyst_Proteome"]
+    average = tissue[["Scolex_Mean_TPM", "VesicularWall_Mean_TPM"]].mean(axis=1)
+    assert detected.sum() == 5
+    for median in average.groupby(detected).median():
+        assert f"{median:.2f}" in TEXT

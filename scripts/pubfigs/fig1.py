@@ -5,6 +5,7 @@ import numpy as np
 from scripts.pubfigs.style import (
     AN,
     AUDIT,
+    BLUE,
     GRAY,
     INK,
     LIGHT,
@@ -27,23 +28,26 @@ def genomic():
     def summary(name):
         return csv(base + name + ".csv", index_col="Protein_Family")
 
-    raw = summary("genome/adhesome_summary").loc["Unique_Total"]
+    hsps = summary("genome/adhesome_summary")
+    raw = hsps.loc["Unique_Total"]
     genes = summary("genome/gff3_reconciliation/gene_level_adhesome_summary")
     total = genes.loc["Total"]
     support = csv(base + "genome/loci/loci.csv", usecols=["Supporting_HSPs_Count"])
     assert len(support) == total.Total_Intervals
-    p.panel(9, "A", "WBPS18 genomic search")
+    p.panel(9, "A", "Parallel summaries of the genomic search")
     f = scale(91, 104, 3, 5.5)
     # The interval support totals and the overlap-pruned counts come from
     # separate summaries. Separate the groups instead of drawing a funnel.
-    p.line(6, 51, 221, 51, LIGHT, 0.6)
+    p.text(6, 25, "Within-hit pruning", bold=True)
+    p.line(6, 58, 221, 58, LIGHT, 0.6)
+    p.text(6, 67, "Pooling before pruning", bold=True)
     for y, title, n in [
-        (27, "Raw HSPs", raw.Total_HSPs),
-        (41, "Overlap-pruned HSPs", raw.Total_Filtered_HSPs),
-        (61, "HSPs in intervals", support.Supporting_HSPs_Count.sum()),
-        (75, "Intervals", total.Total_Intervals),
-        (89, "Exonic intervals", total.Annotated_Exonic_Intervals),
-        (103, "Annotated genes", total.Annotated_Genes),
+        (38, "Raw HSPs", raw.Total_HSPs),
+        (51, "Overlap-pruned HSPs", raw.Total_Filtered_HSPs),
+        (80, "HSPs in intervals", support.Supporting_HSPs_Count.sum()),
+        (93, "Intervals", total.Total_Intervals),
+        (106, "Exonic intervals", total.Annotated_Exonic_Intervals),
+        (119, "Annotated genes", total.Annotated_Genes),
     ]:
         x = f(np.log10(n))
         p.text(85, y, title, "right")
@@ -51,8 +55,9 @@ def genomic():
         p.text(
             x + 5, y, f"{n:,.0f}", bbox=dict(facecolor=WHITE, edgecolor="none", pad=0.5)
         )
-    p.axis(f, [3, 4, 5], 20, 112, lambda n: f"{10**n:,}", (3, 5.5))
-    p.text(f(4.25), 133, "Count (log scale)", "center")
+    p.grid(f, [3, 4, 5], 30, 56)
+    p.axis(f, [3, 4, 5], 74, 127, lambda n: f"{10**n:,}", (3, 5.5))
+    p.text(f(4.25), 147, "Count (log scale)", "center")
     labels = (
         csv(
             base + "genome/gff3_reconciliation/interval_gene_reconciliation.csv",
@@ -62,32 +67,13 @@ def genomic():
         .drop_duplicates()
     )
     n_multi = labels.groupby("Assigned_Gene_ID").size().gt(1).sum()
-    p.text(20, 149, f"{n_multi} genes assigned to multiple family labels", color=GRAY)
+    p.text(20, 159, f"{n_multi} genes assigned to multiple family labels", color=GRAY)
 
-    p.panel(9, "B", "Genomic intervals and gene assignments", x=232)
-    p.key(319, 25, PLUM, "Fibronectin", "o")
-    p.key(402, 25, TEAL, "Lectin", "s")
-    pair = genes.loc[["Fibronectin", "Lectin"]]
-    f = scale(325, 127, 0, 800)
-    for i, (title, counts) in enumerate(
-        [
-            ("All intervals", pair.Total_Intervals),
-            (
-                "Excluding intergenic",
-                pair.Total_Intervals - pair.Unannotated_Intergenic_Intervals,
-            ),
-            ("Assigned to genes", pair.Overlapping_Intervals),
-            ("Exonic intervals", pair.Annotated_Exonic_Intervals),
-            ("Annotated genes", pair.Annotated_Genes),
-        ]
-    ):
-        y = 43 + 22 * i
-        p.text(319, y, title, "right", bold=i in (1, 4))
-        for v, dy, c, m in zip(counts, (-5, 5), (PLUM, TEAL), ("o", "s")):
-            p.line(f(0), y + dy, f(v), y + dy, c, 0.9)
-            p.dot(f(v), y + dy, c, m, 4)
-            p.text(f(v) + 5, y + dy, f"{v:,.0f}")
-    p.axis(f, range(0, 801, 200), None, 144)
+    # Compare each leader with all labels, including those with no intervals.
+    pruned = hsps.drop(["Unique_Total", "Category_Assignment_Sum"]).Total_Filtered_HSPs
+    per_label = genes.drop("Total")
+    assert per_label.index.isin(pruned.index).all()
+    _leaders(p, pruned, per_label.reindex(pruned.index, fill_value=0))
     p.panel(177, "C", "CDS intervals by reciprocal coverage")
     unfiltered = (
         summary("transcriptome/loci/loci_summary").drop("Total").Non_Redundant_Loci
@@ -150,5 +136,58 @@ def genomic():
             ha="right" if dx < 0 else "left",
             va="center",
         )
-    p.text(298, 205, f"Descriptive fit, R² = {np.corrcoef(a, b)[0, 1] ** 2:.3f}")
+    density = b / a
+    p.text(
+        298, 205, f"{density.min():.1f}–{density.max():.1f} intervals per Mb", bold=True
+    )
+    p.text(298, 217, f"Descriptive fit, R² = {np.corrcoef(a, b)[0, 1] ** 2:.3f}")
     p.save("Fig1_genomic_reconciliation_and_cross_assembly")
+
+
+def _leaders(p, pruned, genes):
+    p.panel(9, "B", "Leading labels by counting unit", x=230)
+    columns = [
+        (349, "Collagen", BLUE),
+        (401, "Fibronectin", PLUM),
+        (453, "Lectin", "#08797d"),  # Darker teal for white numerals in print.
+    ]
+    p.line(230, 19, 477, 19, INK, 0.6)
+    p.text(233, 26, "Count", bold=True)
+    for x, label, _ in columns:
+        p.text(x, 26, label, "center", bold=True)
+    p.line(230, 33, 477, 33, INK, 0.5)
+    for i, (title, counts) in enumerate(
+        [
+            ("Overlap-pruned HSPs", pruned),
+            ("All intervals", genes.Total_Intervals),
+            (
+                "Excluding intergenic",
+                genes.Total_Intervals - genes.Unannotated_Intergenic_Intervals,
+            ),
+            ("Assigned to genes", genes.Overlapping_Intervals),
+            ("Exonic intervals", genes.Annotated_Exonic_Intervals),
+            ("Genes with exon support", genes.Annotated_Exonic_Genes),
+            ("All assigned genes", genes.Annotated_Genes),
+        ]
+    ):
+        y = 41 + 16 * i
+        p.text(233, y, title)
+        for x, label, color in columns:
+            leader = counts[label] == counts.max()
+            if leader:
+                p.rect(x - 23, y, 46, 13, color)
+            p.text(
+                x,
+                y,
+                f"{counts[label]:,}",
+                "center",
+                bold=leader,
+                color=WHITE if leader else INK,
+            )
+        p.line(230, y + 8, 477, y + 8, INK if i in (0, 4, 6) else LIGHT, 0.5)
+    p.text(
+        233,
+        159,
+        f"Shading marks the highest count among {len(pruned)} labels.",
+        color=GRAY,
+    )

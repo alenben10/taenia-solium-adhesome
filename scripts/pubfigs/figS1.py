@@ -24,7 +24,7 @@ def sensitivity():
     criteria = metadata(base + "g4_prespecified_criteria.json")
     thresholds = criteria["prespecified_acceptance_criteria"]
     n = criteria["heldout_scaffolds"]["count"]
-    p.panel(9, "A", f"Search concordance on {n} held-out scaffolds")
+    p.panel(9, "A", f"Search concordance on {n} benchmark scaffolds")
     p.line(335, 8, 353, 8, GRAY, 0.6, "--")
     p.text(358, 8, "Prespecified minimum")
     series = [

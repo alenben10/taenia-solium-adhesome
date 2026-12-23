@@ -16,10 +16,11 @@ else:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.0-rc.2"
+VERSION = "1.0.0-rc.3"
 RELEASE = f"taenia-solium-adhesome-{VERSION}"
 INDEX = "release_manifest.json"
 FIGURES = "figures/figures_manifest.json"
+RNA_RUNS = "data/rnaseq_manifest.json"
 PROVENANCE = "data/analysis/production_provenance_manifest.json"
 PLATES = (
     "Fig1_genomic_reconciliation_and_cross_assembly",
@@ -47,7 +48,7 @@ SECTIONS = """
 S1a_Inputs S1b_UniProt S1c_Provenance
 S7a_HC3 S7b_Bootstrap S7c_Fibronectin_Hitchhiking S7d_Ankyrin S7e_Query_Audit
 S9a_Salmon_QC S9b_DESeq2 S9c_Enrichment S9d_Pairing S9e_Designs S9f_Adjustments
-S9g_Libraries S9h_Tissue S9i_Controls S9j_Label_Sensitivity S9k_Culture_QC
+S9g_Libraries S9h_Tissue S9i_Controls S9j_Label_Sensitivity S9k_Culture_QC S9l_Pairing_Range
 S10a_Orthology S10b_Proteomics S10c_Detected S10d_Audit
 """.split()
 TABLES = "manuscript/supplementary_tables"
@@ -63,7 +64,7 @@ FILES = sorted(
         "config/parameters.json",
         "data/README.md",
         "data/datasets.json",
-        "data/rnaseq_manifest.json",
+        RNA_RUNS,
         "data/raw/inputs_sha256.txt",
         "data/raw/reference_library_manifest_inclusive.json",
         "data/raw/reference_library_manifest_nonself.json",
@@ -110,6 +111,7 @@ FILES = sorted(
         "tests/test_derived_tables.py",
         "tests/test_deseq2_provenance.py",
         "tests/test_manuscript_reporting.py",
+        "tests/test_rc3_workbook.py",
         "tests/test_package_reporting_release.py",
         "tests/test_revision_statistics.py",
     }
@@ -153,6 +155,8 @@ def check_links(files, read):
         raise ValueError(
             "Stale figure provenance, rebuild tables with --refresh-provenance"
         )
+    if tracked.get(RNA_RUNS) != sources[RNA_RUNS]:
+        raise ValueError("Stale RNA run metadata in production provenance")
     for name in TABLE_ALIASES:
         table = name.split("_")[0]
         if files[f"{TABLES}/Table_{name}.csv"] != files[f"{TABLES}/Table_{table}.csv"]:

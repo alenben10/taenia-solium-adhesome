@@ -1,0 +1,7 @@
+Measure,Non_Nominal_Assignments,Minimum,Maximum
+Genes tested,5,9133.0,9133.0
+Differentially expressed genes,5,1304.0,1357.0
+Tier 1 tested,5,76.0,76.0
+Tier 1 higher in scolex,5,15.0,18.0
+Tier 1 higher in wall,5,7.0,7.0
+Tier 1 scolex OR vs other tested genes,5,3.2780400498028635,3.89742927937229
