@@ -1,0 +1,6 @@
+# Keep generated documents and plots out of text diffs.
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.png binary
+*.zip binary

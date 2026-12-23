@@ -3,9 +3,11 @@
 # requires-python = ">=3.10"
 # dependencies = ["pandas>=2", "openpyxl>=3.1"]
 # ///
-"""Rebuild the manuscript tables from frozen outputs. Requires pandas and openpyxl."""
+"""Rebuild and verify the manuscript tables from archived outputs and statistical checks."""
+
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -14,8 +16,11 @@ import re
 import shutil
 import sys
 import textwrap
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pandas as pd
 from openpyxl import Workbook, load_workbook
@@ -29,6 +34,7 @@ from analysis.analyze_rnaseq_expression import (
     benjamini_hochberg,
     run_within_study_de_python,
 )
+from scripts import revision_statistics as revision
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw"
@@ -37,6 +43,8 @@ CAL = DATA / "rnaseq_deseq2_cal10"
 DEST = ROOT / "manuscript/supplementary_tables"
 TIER1 = "Tier1_Surface_Secreted_Adhesin"
 FAMILY = "Protein_Family"
+METAZOA_SOURCE = "Broad_Metazoan_Or_Platyhelminth"
+METAZOA_LABEL = "Non_Flatworm_Metazoa"
 TITLES = {
     "S1": "reference_inputs_and_uniprot_library",
     "S2": "g4_engine_concordance_benchmark",
@@ -77,7 +85,83 @@ def join(left, right, keys):
     return result.drop(columns="_merge")
 
 
+def verified_figures():
+    """Check rendered files and all source tables referenced by the current plates."""
+    path = ROOT / "figures/figures_manifest.json"
+    figures = meta(path)
+    require(figures, "Empty figure manifest")
+    hashes = {}
+    for fig in figures.values():
+        require(fig["sources"] and fig["files"], "Missing figure sources or outputs")
+        for source, checksum in fig["sources"].items():
+            require(
+                revision.digest(ROOT / source) == checksum,
+                f"Stale figure source: {source}",
+            )
+        for file, stats in fig["files"].items():
+            require(
+                revision.digest(path.parent / file) == stats["sha256"],
+                f"Stale figure checksum: {file}",
+            )
+            hashes[file] = stats["sha256"]
+    return hashes
+
+
+def refresh_provenance():
+    """Keep the original record while linking the verified figure set to the new edition."""
+    revision.validated_outputs()
+    verified_figures()
+    path = DATA / "production_provenance_manifest.json"
+    prov = meta(path)
+    (tracked,) = [
+        r for r in prov["manifests"] if r["path"] == "figures/figures_manifest.json"
+    ]
+    figures = ROOT / tracked["path"]
+    current = revision.digest(figures)
+    if tracked["sha256"] == current:
+        return
+    prov.setdefault(
+        "original_publication",
+        {
+            "production_manifest_sha256": revision.digest(path),
+            "figure_manifest": tracked.copy(),
+        },
+    )
+    tracked.update(sha256=current, size_bytes=figures.stat().st_size)
+    with TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / path.name
+        staged.write_text(json.dumps(prov, indent=2) + "\n")
+        staged.replace(path)
+
+
+def salmon_duplicate_records():
+    """Count archived identifier pairs only when both ends have the same class."""
+    path = DATA / "rnaseq_salmon/salmon_index_decoy/duplicate_clusters.tsv"
+    pairs = read(path)
+    require(
+        list(pairs.columns) == ["RetainedRef", "DuplicateRef"]
+        and pairs.DuplicateRef.is_unique
+        and not pairs.DuplicateRef.isin(pairs.RetainedRef).any(),
+        "Invalid Salmon retained and duplicate identifier table",
+    )
+
+    def matching_pairs(pattern):
+        return pairs.apply(lambda ids: ids.str.fullmatch(pattern, na=False)).all(axis=1)
+
+    cds = matching_pairs(r"TsM_[0-9]+")
+    decoys = matching_pairs(r"pathogen_TSM_contig_[0-9]+")
+    require((cds | decoys).all(), "Unknown or mixed Salmon duplicate identifiers")
+    return {
+        "Salmon_duplicate_clusters_path": path.relative_to(ROOT).as_posix(),
+        "Salmon_duplicate_clusters_SHA256": revision.digest(path),
+        "Salmon_duplicate_pairs": len(pairs),
+        "Salmon_collapsed_CDS_pairs": int(cds.sum()),
+        "Salmon_collapsed_genomic_decoy_pairs": int(decoys.sum()),
+    }
+
+
 def references():
+    stats = revision.validated_outputs()
     checks = [
         line.split(maxsplit=1)
         for line in (RAW / "inputs_sha256.txt").read_text().splitlines()
@@ -88,7 +172,16 @@ def references():
     path = DATA / "production_provenance_manifest.json"
     prov = meta(path)
     summary = {k: prov[k] for k in ("study", "created_utc")}
-    summary.update(prov["gates"])
+    # Keep the historical decision record intact. Use the measured benchmark
+    # outcomes for reporting rather than its interpretation of intron bridging.
+    for key, value in prov["gates"].items():
+        if key.startswith("G4_"):
+            summary[key] = (
+                "Conditional allocation. The GPU MMseqs2 comparison against BLASTX "
+                "detected no merged scaffold intervals. See S2 for discrepancies."
+            )
+        else:
+            summary[f"Archived_{key}"] = value
     summary["UniProt_raw_SHA256"] = (
         next((RAW / "uniprot").glob("*inclusive_raw.fasta.sha256"))
         .read_text()
@@ -96,7 +189,31 @@ def references():
     )
     summary["Referenced_manifests"] = len(prov["manifests"])
     summary[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    if "original_publication" in prov:
+        previous = prov["original_publication"]
+        summary["Original_production_SHA256"] = previous["production_manifest_sha256"]
+        summary["Original_figures_SHA256"] = previous["figure_manifest"]["sha256"]
+    summary["Revision_statistics_SHA256"] = revision.digest(
+        revision.OUT / "analysis_manifest.json"
+    )
+    for key, url in stats["sources"].items():
+        summary[f"{key}_source"] = url
+        summary[f"{key}_SHA256"] = stats["inputs"][key]
+    summary.update({f"Revision_{k}": v for k, v in stats["versions"].items()})
     tracked = {r["path"]: r["sha256"] for r in prov["manifests"]}
+    blastp = RAW / "blast_xml/wbps18_proteome_nonself_blastp.xml.manifest.json"
+    require(
+        revision.digest(blastp) == tracked[str(blastp.relative_to(ROOT))],
+        "Unexpected BLASTP output manifest",
+    )
+    summary["WBPS18_Nonself_BLASTP_XML_SHA256"] = meta(blastp)["output_sha256"]
+    comparison = meta(DATA / "wbps18_transcript_record_check.json")
+    for source, digest in comparison["inputs"].items():
+        require(
+            dict(inputs.values)[source] == digest, f"Unexpected reference: {source}"
+        )
+    summary.update(comparison["counts"])
+    summary.update(salmon_duplicate_records())
     path = ROOT / "figures/figures_manifest.json"
     for source in (path, DATA / "cyst_proteomics/proteomics_support_manifest.json"):
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -108,15 +225,7 @@ def references():
     summary["Cyst_proteomics_source"] = meta(
         DATA / "cyst_proteomics/proteomics_support_manifest.json"
     )["source_citation"]
-    figures = meta(path)
-    for fig in figures.values():
-        for file, stats in fig["files"].items():
-            require(
-                hashlib.sha256((path.parent / file).read_bytes()).hexdigest()
-                == stats["sha256"],
-                f"Stale figure checksum: {file}",
-            )
-            summary[file] = stats["sha256"]
+    summary.update(verified_figures())
     libraries = []
     for label in ("nonself", "inclusive"):
         ref = meta(RAW / f"reference_library_manifest_{label}.json")
@@ -128,6 +237,26 @@ def references():
         )
     families = join(*libraries, FAMILY)
     return inputs, families, pd.DataFrame(summary.items(), columns=["Item", "Value"])
+
+
+def benchmark_annotation(folder):
+    """Compare exact intergenic coordinates independently of the IoU benchmark."""
+
+    def intergenic(method):
+        frame = read(folder / f"gff3_{method}/interval_gene_reconciliation.csv")
+        coords = frame.loc[
+            frame.Reconciliation_Class.eq("Unannotated_Intergenic"),
+            ["SeqID", "Strand", "Locus_Start", "Locus_End"],
+        ]
+        require(not coords.duplicated().any(), "Duplicate intergenic interval")
+        return set(coords.itertuples(index=False, name=None))
+
+    reference, candidate = intergenic("blastx"), intergenic("mmseqs")
+    return dict(
+        wbps18_gff3_intergenic_ref=len(reference),
+        wbps18_gff3_intergenic_cand=len(candidate),
+        wbps18_gff3_intergenic_exact_matches=len(reference & candidate),
+    )
 
 
 def benchmark():
@@ -153,6 +282,28 @@ def benchmark():
         details = decision.get(engine, {})
         metrics = meta(path)
         overlap = metrics.pop("locus_overlap")
+        annotation = {}
+        if name == "scaffolds_tm0_vs_blastx":
+            annotation = benchmark_annotation(folder)
+            diagnosis = (
+                f"{details['wbps18_gff3_exonic_fraction']:.1%} exonic fraction. "
+                f"BLASTX had {annotation['wbps18_gff3_intergenic_ref']} intergenic intervals "
+                f"and MMseqs2 had {annotation['wbps18_gff3_intergenic_cand']}. "
+                f"Of these, {annotation['wbps18_gff3_intergenic_exact_matches']} "
+                "matched exactly in sequence ID, coordinates and strand. "
+                "No mergers or strand mismatches were detected under the benchmark criteria."
+            )
+        elif name == "scaffolds_cpu_min50_vs_gpu":
+            diagnosis = "CPU versus GPU implementation comparison with different length settings."
+        elif sample == "cds":
+            diagnosis = (
+                "CDS comparison against BLASTX. See Note S1 for the coverage example."
+            )
+        else:
+            diagnosis = (
+                f"Detected {overlap['merged_candidate_count']} merged candidate intervals. "
+                f"Interval recall was {overlap['interval_recall']:.1%}."
+            )
         rows.append(
             dict(
                 Comparison=name,
@@ -162,14 +313,15 @@ def benchmark():
                 **overlap,
                 Gate_Status=gate["status"],
                 **{k: v for k, v in details.items() if k.startswith("wbps18_")},
-                Diagnosis=details.get("diagnosis", decision.get("diagnosis")),
+                **annotation,
+                Diagnosis=diagnosis,
                 Production_Allocation=gate["production_engine_allocation"][
                     (
                         "full_genome_assemblies_phase_a"
                         if sample == "scaffolds"
                         else "wbps18_cds_transcriptome_phase_a"
                     )
-                ],
+                ].partition("; benchmarked")[0],
             )
         )
     result = pd.DataFrame(rows)
@@ -179,7 +331,90 @@ def benchmark():
     result["merged_candidate_rate"] = (
         result.merged_candidate_count / result.candidate_loci
     )
+    ref = result.wbps18_gff3_unique_genes_ref
+    cand = result.wbps18_gff3_unique_genes_cand
+    shared = (result.wbps18_gff3_gene_recall * ref).round()
+    result["wbps18_gff3_shared_genes"] = shared
+    result["wbps18_gff3_ref_only_genes"] = ref - shared
+    result["wbps18_gff3_cand_only_genes"] = cand - shared
+    result["wbps18_gff3_gene_jaccard"] = shared / (ref + cand - shared)
+    criteria = design["prespecified_acceptance_criteria"]
+    passed = []
+    for field, rule in {
+        "strand_mismatch_count": "strand_mismatch_count_max",
+        "bp_f1": "bp_f1_min",
+        "interval_f1": "interval_f1_min_at_iou_0_5",
+        "loci_spearman_rho": "family_loci_spearman_min",
+        "filtered_hsps_spearman_rho": "family_hsp_spearman_min",
+        "split_reference_rate": "split_reference_rate_max",
+        "merged_candidate_rate": "merged_candidate_rate_max",
+    }.items():
+        passed.append(f"meets_{rule}")
+        bound = criteria[rule]
+        result[passed[-1]] = (
+            result[field].le(bound)
+            if rule.endswith("_max")
+            else result[field].ge(bound)
+        )
+    result["Meets_All_Numerical_Criteria"] = result[passed].all(axis=1)
     return result
+
+
+def overlap_sensitivity(summary, intervals):
+    """Distinguish zero overlap from the 1–14 bp tail in the intronic class."""
+    exonic = intervals[intervals.Reconciliation_Class.eq("Annotated_Exonic")].copy()
+    intronic = intervals[intervals.Reconciliation_Class.eq("Annotated_Intronic")].copy()
+    fields = ["Exon_Overlap_bp", "CDS_Overlap_bp"]
+    intronic["bp"] = intronic[fields].max(axis=1)
+    require(intronic.bp.between(0, 14).all(), "Invalid intronic assignment")
+    exonic["fraction"] = exonic[fields].max(axis=1) / exonic.Locus_Span_nt
+    require(exonic.fraction.between(0, 1).all(), "Invalid fractional overlap")
+    rows = []
+    for row in summary.itertuples():
+        group = (
+            exonic
+            if row.Protein_Family == "Total"
+            else exonic[exonic.Primary_Family.eq(row.Protein_Family)]
+        )
+        below = (
+            intronic
+            if row.Protein_Family == "Total"
+            else intronic[intronic.Primary_Family.eq(row.Protein_Family)]
+        )
+        zero = below[below.bp.eq(0)]
+        boundary = below[below.bp.gt(0)]
+        assigned = set(group.Assigned_Gene_ID) | set(zero.Assigned_Gene_ID)
+        require(
+            len(group) == row.Annotated_Exonic_Intervals
+            and group.Assigned_Gene_ID.nunique() == row.Annotated_Exonic_Genes
+            and len(below) == row.Annotated_Intronic_Intervals
+            and len(assigned | set(boundary.Assigned_Gene_ID)) == row.Annotated_Genes,
+            f"Inconsistent assignments for {row.Protein_Family}",
+        )
+        strict = group[group.fraction.ge(0.5)]
+        rows.append(
+            dict(
+                Nonintergenic_Intervals=row.Total_Intervals
+                - row.Unannotated_Intergenic_Intervals,
+                Intronic_No_Exon_Or_CDS_Overlap=len(zero),
+                Intronic_Overlap_1_to_14_bp=len(boundary),
+                Genes_Excluding_1_to_14_bp_Intervals=len(assigned),
+                Q1_Exonic_Overlap_Fraction=group.fraction.quantile(0.25),
+                Median_Exonic_Overlap_Fraction=group.fraction.median(),
+                Q3_Exonic_Overlap_Fraction=group.fraction.quantile(0.75),
+                Exonic_Intervals_GE50pct=len(strict),
+                Exonic_Genes_GE50pct=strict.Assigned_Gene_ID.nunique(),
+            )
+        )
+    return pd.concat(
+        [
+            summary.rename(
+                columns={"Exon_Splitting_Ratio": "Intervals_Per_Exonic_Gene"}
+            ),
+            pd.DataFrame(rows, index=summary.index),
+        ],
+        axis=1,
+    )
 
 
 def phase_a(families, assemblies):
@@ -189,6 +424,9 @@ def phase_a(families, assemblies):
         read(base / "crossover/crossover_summary_all_families.csv"),
         FAMILY,
     )
+    # The crossover summaries lack a deduplicated total across family labels.
+    combined = combined.convert_dtypes()
+    combined.loc[len(combined), FAMILY] = "Unique_Total"
     profiles = {a: DATA / f"{a}_nonself/genome" for a in assemblies}
     profiles.update(
         {
@@ -201,10 +439,28 @@ def phase_a(families, assemblies):
     for name, folder in profiles.items():
         hits = read(folder / "adhesome_summary.csv")
         loci = read(folder / "loci/loci_summary.csv")
-        hits = hits[~hits[FAMILY].isin(["Category_Assignment_Sum", "Unique_Total"])]
-        frame = join(
-            hits, loci[loci[FAMILY] != "Total"][[FAMILY, "Non_Redundant_Loci"]], FAMILY
+        intervals = read(folder / "loci/loci.csv")
+        # The summary filters overlapping HSPs within a hit. Interval support
+        # is aggregated independently and grouped by the interval's primary label.
+        hits = hits[hits[FAMILY] != "Category_Assignment_Sum"].rename(
+            columns={"Total_Filtered_HSPs": "Overlap_Pruned_HSPs"}
         )
+        loci = loci[[FAMILY, "Non_Redundant_Loci"]].set_index(FAMILY)
+        grouped = intervals.groupby("Primary_Family").Supporting_HSPs_Count
+        sizes, support = grouped.size(), grouped.sum()
+        sizes.loc["Total"] = len(intervals)
+        support.loc["Total"] = intervals.Supporting_HSPs_Count.sum()
+        require(
+            intervals.Locus_ID.is_unique
+            and sizes.reindex(loci.index, fill_value=0)
+            .eq(loci.Non_Redundant_Loci)
+            .all()
+            and sizes.index.isin(loci.index).all(),
+            f"Inconsistent interval totals for {name}",
+        )
+        loci["Interval_Supporting_HSPs"] = support.reindex(loci.index, fill_value=0)
+        loci = loci.rename(index={"Total": "Unique_Total"}).reset_index()
+        frame = join(hits, loci, FAMILY)
         combined = join(
             combined,
             frame.rename(columns={c: f"{name}_{c}" for c in frame if c != FAMILY}),
@@ -212,12 +468,15 @@ def phase_a(families, assemblies):
         )
     genes = []
     for label in ("nonself", "inclusive"):
-        frame = read(
-            DATA
-            / f"wbps18_{label}/genome/gff3_reconciliation/gene_level_adhesome_summary.csv"
+        folder = DATA / f"wbps18_{label}/genome/gff3_reconciliation"
+        frame = overlap_sensitivity(
+            read(folder / "gene_level_adhesome_summary.csv"),
+            read(folder / "interval_gene_reconciliation.csv"),
         )
         frame.insert(0, "Library", label)
         genes.append(frame)
+    total = combined[FAMILY].eq("Unique_Total")
+    combined = pd.concat([combined[~total], combined[total]], ignore_index=True)
     return combined, pd.concat(genes, ignore_index=True)
 
 
@@ -228,6 +487,7 @@ def candidate_sensitivity(surface):
     key = f"{study}_{name}.csv"
     primary = read(CAL / f"de_{key}").set_index("Gene_ID")
     runs = read(CAL / "rnaseq_qc_summary.csv").rename(columns=str.lower)
+    conditions = runs.set_index("run_accession").condition
     runs = runs[runs.bioproject == study].set_index("run_accession", drop=False)
     counts = read(CAL / "expression_counts_matrix.csv").set_index("Gene_ID")
     tpm = read(CAL / "expression_tpm_matrix.csv").set_index("Gene_ID")
@@ -309,7 +569,66 @@ def candidate_sensitivity(surface):
         }
     )
     pos = surface.columns.get_loc("Scolex_vs_Wall_DE") + 1
-    return pd.concat([surface.iloc[:, :pos], flags, surface.iloc[:, pos:]], axis=1)
+    tissue = ["Scolex_Mean_TPM", "VesicularWall_Mean_TPM"]
+    integrated = tissue + [
+        "NonCultured_0h_TPM",
+        "Evag_TApos_24_48h_TPM",
+        "Evag_TApos_120h_TPM",
+    ]
+    flags["Tissue_TPM_GE1"] = surface[tissue].ge(1).any(axis=1)
+    flags["Integrated_Without_Egg_TPM_GE1"] = surface[integrated].ge(1).any(axis=1)
+    flags["Integrated_With_Egg_TPM_GE1"] = (
+        surface[integrated + ["Egg_Mean_TPM"]].ge(1).any(axis=1)
+    )
+    all_means = tpm.loc[genes].T.groupby(conditions).mean().T
+    require(all_means.shape[1] == 10, "Unexpected number of non-egg conditions")
+    flags["All_Conditions_Without_Egg_TPM_GE1"] = genes.map(all_means.ge(1).any(axis=1))
+    flags["All_Conditions_With_Egg_TPM_GE1"] = (
+        flags.All_Conditions_Without_Egg_TPM_GE1 | surface.Egg_Mean_TPM.ge(1)
+    )
+    fits = read(revision.OUT / "S5_DESeq2.csv").set_index("Gene_ID")
+    require(
+        fits.index.is_unique
+        and len(fits) == len(genes)
+        and genes.map(fits.Salmon_Paired_Status).eq(status).all(),
+        "Inconsistent anatomical DESeq2 summaries",
+    )
+    for col in fits:
+        if not col.startswith("Salmon_Paired_"):
+            flags[col] = genes.map(fits[col])
+    return pd.concat(
+        [
+            surface.iloc[:, :pos],
+            revision.tier_flags(surface),
+            flags,
+            surface.iloc[:, pos:],
+        ],
+        axis=1,
+    )
+
+
+def ankyrin_overlap():
+    records = read(DATA / "ankyrin_overlap.csv")
+    fraction = records.Ankyrin_overlap / records.Query_span
+    require(
+        fraction.between(0, 1).all() and records.HSPs.gt(0).all(),
+        "Invalid archived overlap fractions",
+    )
+    fractions = fraction.repeat(records.HSPs)
+    positive = fractions[fractions.gt(0)]
+    return pd.DataFrame(
+        [
+            dict(
+                Fibronectin_Labeled_HSPs=len(fractions),
+                Any_Ankyrin_Overlap=len(positive),
+                Q1_Fraction_Among_Overlaps=positive.quantile(0.25),
+                Median_Fraction_Among_Overlaps=positive.median(),
+                Q3_Fraction_Among_Overlaps=positive.quantile(0.75),
+                HSPs_GE50pct=fractions.ge(0.5).sum(),
+                HSPs_GE90pct=fractions.ge(0.9).sum(),
+            )
+        ]
+    )
 
 
 def hitchhiking(master, sensitivity):
@@ -364,7 +683,30 @@ def hitchhiking(master, sensitivity):
                 Share_Pct=round(100 * count / denominator, 1),
             )
         )
-    return pd.DataFrame(rows)
+    # Keep reported target counts separate from the qualifying HSP counts.
+    # A title containing “ankyrin” can contribute multiple Fibronectin HSPs.
+    queries = master.loc[ank | sarc, ["Protein_ID", "Homology_HSP_Count"]].copy()
+    queries["Query_Group"] = sarc.loc[queries.index].map(
+        {True: "Tier 2 sarcomeric/signaling", False: "Ankyrin repeats"}
+    )
+    queries["Fibronectin_Labeled_HSPs"] = fib.loc[queries.index]
+    audit = join(
+        queries,
+        read(DATA / "ankyrin_title_audit.csv"),
+        ["Protein_ID", "Fibronectin_Labeled_HSPs"],
+    )
+    require(
+        not (ank & sarc).any()
+        and audit.Protein_ID.is_unique
+        and audit.Reported_Targets.between(1, 500).all()
+        and audit.Fibronectin_HSPs_With_Ankyrin_In_Title.between(
+            0, audit.Fibronectin_Labeled_HSPs
+        ).all(),
+        "Inconsistent title and target counts",
+    )
+    audit["At_500_Target_Limit"] = audit.Reported_Targets.eq(500)
+    audit = audit.sort_values(["Query_Group", "Protein_ID"])
+    return pd.DataFrame(rows), audit
 
 
 def catalogs(master):
@@ -416,7 +758,6 @@ def catalogs(master):
 def expression():
     qc = read(DATA / "rnaseq_salmon/salmon_qc_summary.tsv")
     contrasts = {}
-    calibrated = CAL
     for profile in ("strict30", "cal10"):
         folder = DATA / f"rnaseq_deseq2_{profile}"
         manifest = meta(folder / "rnaseq_analysis_manifest.json")
@@ -427,6 +768,14 @@ def expression():
                 if item["status"] != "completed":
                     continue
                 key = study, item["contrast"]
+                design = item["Study_Design_Note"]
+                if study == "PRJNA1218421":
+                    design = (
+                        design.split(" (n=")[0]
+                        + ". Pooled parenchymatous RNA after vesicle removal in all groups, four parasites per library from one pig."
+                    )
+                elif item["paired"]:
+                    design = "Porcine scolex vs vesicular wall. Pairing inferred from replicate numbers. File pairing and host independence remain unconfirmed."
                 row = contrasts.setdefault(
                     key,
                     dict(
@@ -436,7 +785,7 @@ def expression():
                         Paired=item["paired"],
                         Host_Confounding=item["host_confounding_flag"],
                         Test=item["statistical_test"],
-                        Design=item["Study_Design_Note"],
+                        Design=design,
                     ),
                 )
                 detail = pd.read_csv(
@@ -453,27 +802,54 @@ def expression():
                 }.items():
                     require(count == item[k], f"{profile} {key} {k}")
                     row[f"{profile}_{k}"] = count
-    params = meta(calibrated / "rnaseq_analysis_manifest.json")["parameters"]
-    enrichment = read(calibrated / "adhesome_expression_enrichment.csv")
+    params = meta(CAL / "rnaseq_analysis_manifest.json")["parameters"]
+    enrichment = read(CAL / "adhesome_expression_enrichment.csv")
+    keys = ["BioProject", "Contrast", "Category_Type", "Direction"]
+    require(
+        not enrichment.duplicated([*keys, "Category_Value"]).any(),
+        "Duplicate enrichment tests",
+    )
+    enrichment["BH_Family_Size"] = enrichment.groupby(keys).Category_Value.transform(
+        "size"
+    )
+    for _, family in enrichment.groupby(keys):
+        for tail in ("Greater", "TwoSided"):
+            adjusted = benjamini_hochberg(family[f"Fisher_P_{tail}"].to_numpy())
+            require(
+                (family[f"BH_FDR_{tail}"] - adjusted).abs().lt(1e-10).all(),
+                f"Cannot reconstruct BH family for {tail}",
+            )
     tests = (
         enrichment.BioProject.eq("PRJNA1218421")
         & enrichment.Category_Type.eq("Evidence_Tier")
         & enrichment.Direction.isin(["Up", "Down"])
     )
-    require(tests.sum() == 9 * 6 * 2, "Incomplete study-wide tier tests")
-    enrichment.loc[tests, "Study_Wide_Tier_BH_FDR_Greater"] = benjamini_hochberg(
+    require(tests.sum() == 9 * 6 * 2, "Incomplete directional culture tier tests")
+    enrichment.loc[tests, "Culture_108_Directional_Tier_BH_P"] = benjamini_hochberg(
         enrichment.loc[tests, "Fisher_P_Greater"].to_numpy()
     )
-    keep = (
+    enrichment["Included_In_Original_S9c"] = (
         enrichment.BH_FDR_Greater <= params["fdr_threshold"]
     ) | enrichment.Category_Value.str.contains("Tier1")
+    enrichment["Outside_Tested"] = (
+        enrichment.Not_Category_And_DE + enrichment.Not_Category_Not_DE
+    )
+    enrichment["Outside_DE_Rate"] = (
+        enrichment.Not_Category_And_DE / enrichment.Outside_Tested
+    )
+    require(
+        (enrichment.Category_Total_Tested + enrichment.Outside_Tested)
+        .eq(enrichment.Background_Total_Tested)
+        .all(),
+        "Enrichment denominators inconsistent",
+    )
     pairing = pd.concat(
-        [read(p) for p in sorted(calibrated.glob("pairing_sensitivity_*.csv"))]
+        [read(p) for p in sorted(CAL.glob("pairing_sensitivity_*.csv"))]
     )
     return (
         qc,
         pd.DataFrame(contrasts.values()).convert_dtypes(),
-        enrichment[keep],
+        enrichment,
         pairing,
     )
 
@@ -481,10 +857,14 @@ def expression():
 def sections():
     inputs, libraries, provenance = references()
     master = read(DATA / "master_integrated_adhesome_catalog.csv")
+    master["Observed_Ortholog_Scope"] = master.Observed_Ortholog_Scope.replace(
+        {METAZOA_SOURCE: METAZOA_LABEL}
+    )
     surface, other, qc = catalogs(master)
     phase, genes = phase_a(libraries, qc.Assembly.unique())
     fniii = DATA / "fniii_inflation"
     sensitivity = read(fniii / "fniii_leave_giant_out_sensitivity.csv")
+    title_groups, title_audit = hitchhiking(master, sensitivity)
     salmon, contrasts, enrichment, pairing = expression()
     cyst = DATA / "cyst_proteomics"
     support = read(cyst / "adhesome_proteomics_support.csv")
@@ -496,15 +876,38 @@ def sections():
         detected[["Protein_ID"]],
         "Protein_ID",
     )
+    detected = join(
+        detected, read(revision.OUT / "S10c_Proteomics_Adjustments.csv"), "Gene_ID"
+    )
+    require(
+        (detected.Proteomics_PValue - detected.Published_P).abs().lt(1e-10).all(),
+        "Mismatched protein P values",
+    )
+    detected = detected.drop(columns="Published_P")
+    scope = read(DATA / "orthology_context/orthology_summary_by_tier.csv")
+    scope["N_Broad_Combined"] = (
+        scope.N_Broad_Eukaryotic_Observed + scope.N_Broad_Metazoan_Or_Platyhelminth
+    )
+    scope["Pct_Broad_Combined"] = (
+        100 * scope.N_Broad_Combined / scope.Total_Genes
+    ).round(2)
+    scope = scope.rename(columns=lambda key: key.replace(METAZOA_SOURCE, METAZOA_LABEL))
+    revision_tables = {
+        name: (title, read(revision.OUT / f"{name}.csv"))
+        for name, title in revision.SHEETS.items()
+    }
     return {
         "S1a_Inputs": ("Frozen input files and SHA-256 checksums", inputs),
         "S1b_UniProt": ("UniProt family counts by library", libraries),
         "S1c_Provenance": (
-            "Production gates, figure checksums and library audits",
+            "Archived decisions, source checksums and revision provenance",
             provenance,
         ),
         "S2_G4": ("Held-out engine comparisons", benchmark()),
-        "S3_Phase_A": ("Genome and CDS searches with WBPS18 crossover", phase),
+        "S3_Phase_A": (
+            "Overlap-pruned HSPs and interval support by family and in total",
+            phase,
+        ),
         "S4_GFF3": ("Gene reconciliation by library, including totals", genes),
         "S5_Tier1": ("Tier 1 catalog with assembly and pairing sensitivity", surface),
         "S6_Tier2_Ambiguous": ("Tier 2 and ambiguous catalog", other),
@@ -518,22 +921,42 @@ def sections():
         ),
         "S7c_Fibronectin_Hitchhiking": (
             "Fibronectin title matches by query architecture",
-            hitchhiking(master, sensitivity),
+            title_groups,
+        ),
+        "S7d_Ankyrin": (
+            "Fraction of the query span overlapping ankyrin annotations",
+            ankyrin_overlap(),
+        ),
+        "S7e_Query_Audit": (
+            "Reported targets and qualifying HSPs with ankyrin in the reference title",
+            title_audit,
         ),
         "S8_Assembly_QC": ("Assembly QC and miniprot support by cohort", qc),
         "S9a_Salmon_QC": ("Run-level mapping and inclusion", salmon),
         "S9b_DESeq2": ("Within-study contrasts by QC threshold", contrasts),
-        "S9c_Enrichment": ("Selected calibrated enrichment tests", enrichment),
-        "S9d_Pairing": ("Paired permutations and unpaired analysis", pairing),
+        "S9c_Enrichment": (
+            "All enrichment tests under the relaxed 10% threshold",
+            enrichment,
+        ),
+        "S9d_Pairing": (
+            "Moderated t sensitivity across pair assignments and without pairing",
+            pairing,
+        ),
+        **{
+            name: value
+            for name, value in revision_tables.items()
+            if name.startswith("S9")
+        },
         "S10a_Orthology": (
-            "Observed Compara scope",
-            read(DATA / "orthology_context/orthology_summary_by_tier.csv"),
+            "Observed Compara scope and combined broad categories",
+            scope,
         ),
         "S10b_Proteomics": (
             "Larval cyst evidence by tier",
             read(cyst / "proteomics_support_by_tier.csv"),
         ),
         "S10c_Detected": ("Tier 1 proteins detected in cysts", detected),
+        "S10d_Audit": revision_tables["S10d_Audit"],
     }
 
 
@@ -643,6 +1066,23 @@ def verify(frame, rows, label):
             require(ok, f"{label} row {i}: {a!r} became {b!r}")
 
 
+def save_workbook(book, path):
+    """Exclude build timestamps from the document metadata and ZIP directory."""
+    buffer = BytesIO()
+    book.save(buffer)
+    with ZipFile(buffer) as original, ZipFile(path, "w") as target:
+        for name in original.namelist():
+            content = original.read(name)
+            if name == "docProps/core.xml":
+                properties = ElementTree.fromstring(content)
+                for key in ("created", "modified"):
+                    stamp = properties.find("{http://purl.org/dc/terms/}" + key)
+                    if stamp is not None:
+                        properties.remove(stamp)
+                content = ElementTree.tostring(properties, encoding="utf-8")
+            target.writestr(ZipInfo(name), content, compress_type=ZIP_DEFLATED)
+
+
 def export(folder):
     parts = sections()
     index = []
@@ -677,7 +1117,7 @@ def export(folder):
     for name, frame in sheets.items():
         sheet(book, name, frame)
     path = folder / "Supplementary_Tables_S1_to_S10.xlsx"
-    book.save(path)
+    save_workbook(book, path)
     check = load_workbook(path, data_only=False)
     require(check.sheetnames == list(sheets), "Sheet order changed")
     for name, frame in sheets.items():
@@ -704,6 +1144,14 @@ def export(folder):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--refresh-provenance",
+        action="store_true",
+        help="Update the production manifest after verifying all revised plates and sources.",
+    )
+    if parser.parse_args().refresh_provenance:
+        refresh_provenance()
     DEST.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=DEST) as tmp:
         export(Path(tmp))

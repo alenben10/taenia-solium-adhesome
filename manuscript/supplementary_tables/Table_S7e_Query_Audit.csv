@@ -1,0 +1,55 @@
+Protein_ID,Homology_HSP_Count,Query_Group,Fibronectin_Labeled_HSPs,Reported_Targets,Fibronectin_HSPs_With_Ankyrin_In_Title,At_500_Target_Limit
+TsM_000041800,32,Ankyrin repeats,25,382,10,False
+TsM_000045100,18,Ankyrin repeats,2,116,0,False
+TsM_000046100,547,Ankyrin repeats,515,500,383,True
+TsM_000065200,545,Ankyrin repeats,404,500,285,True
+TsM_000098600,928,Ankyrin repeats,852,500,609,True
+TsM_000230400,155,Ankyrin repeats,116,500,97,True
+TsM_000249300,66,Ankyrin repeats,13,500,3,True
+TsM_000281000,142,Ankyrin repeats,34,500,21,True
+TsM_000293400,1326,Ankyrin repeats,989,500,720,True
+TsM_000329700,147,Ankyrin repeats,112,500,72,True
+TsM_000376100,428,Ankyrin repeats,149,500,112,True
+TsM_000385600,73,Ankyrin repeats,72,364,59,False
+TsM_000391400,5,Ankyrin repeats,4,261,2,False
+TsM_000477000,24,Ankyrin repeats,22,186,17,False
+TsM_000512400,290,Ankyrin repeats,270,500,183,True
+TsM_000523300,53,Ankyrin repeats,47,445,38,False
+TsM_000564200,17,Ankyrin repeats,2,500,1,True
+TsM_000587700,9,Ankyrin repeats,8,217,6,False
+TsM_000596300,14,Ankyrin repeats,6,254,0,False
+TsM_000660500,290,Ankyrin repeats,81,500,62,True
+TsM_000661400,119,Ankyrin repeats,84,500,60,True
+TsM_000678400,49,Ankyrin repeats,25,480,12,False
+TsM_000693300,2,Ankyrin repeats,1,68,1,False
+TsM_000696100,27,Ankyrin repeats,12,398,5,False
+TsM_000728600,28,Ankyrin repeats,22,296,16,False
+TsM_000747600,63,Ankyrin repeats,60,327,52,False
+TsM_000881400,872,Ankyrin repeats,535,500,404,True
+TsM_000885200,479,Ankyrin repeats,223,500,165,True
+TsM_000952800,915,Ankyrin repeats,671,500,521,True
+TsM_001014800,181,Ankyrin repeats,141,500,99,True
+TsM_001039200,4,Ankyrin repeats,4,174,3,False
+TsM_001084400,54,Ankyrin repeats,45,313,31,False
+TsM_001129700,2,Ankyrin repeats,2,67,1,False
+TsM_001143800,148,Ankyrin repeats,115,500,94,True
+TsM_001222300,155,Ankyrin repeats,141,386,99,False
+TsM_000126800,765,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_000258700,124,Tier 2 sarcomeric/signaling,9,500,0,True
+TsM_000312700,537,Tier 2 sarcomeric/signaling,1,500,0,True
+TsM_000418900,498,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_000517600,2696,Tier 2 sarcomeric/signaling,28,500,0,True
+TsM_000521200,6507,Tier 2 sarcomeric/signaling,11,500,0,True
+TsM_000591200,493,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_000591300,1047,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_000641300,19,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_000756100,60,Tier 2 sarcomeric/signaling,1,500,0,True
+TsM_000756300,8749,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_000929600,309,Tier 2 sarcomeric/signaling,2,500,0,True
+TsM_000995000,633,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_001003300,60,Tier 2 sarcomeric/signaling,7,500,0,True
+TsM_001007400,321,Tier 2 sarcomeric/signaling,4,500,0,True
+TsM_001064100,24,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_001064300,68,Tier 2 sarcomeric/signaling,0,500,0,True
+TsM_001081500,139,Tier 2 sarcomeric/signaling,1,500,0,True
+TsM_001108400,178,Tier 2 sarcomeric/signaling,1,500,0,True

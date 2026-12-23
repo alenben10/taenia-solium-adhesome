@@ -1,8 +1,17 @@
 {
   "study": {
-    "title": "Genome/transcriptome-scale mapping of the Taenia solium adhesome reveals a redundant fibronectin-like arsenal potentially driving early host attachment",
+    "title": "Protein architecture, reference annotations and counting units shape the predicted adhesome of Taenia solium",
     "organism": "Taenia solium",
-    "ncbi_taxid": 6204
+    "ncbi_taxid": 6204,
+    "production_record": "data/analysis/production_provenance_manifest.json",
+    "reporting_inputs": "data/derived_tables_manifest.json",
+    "rnaseq": "data/rnaseq_manifest.json",
+    "assembly_ids": [
+      "wbps18",
+      "mexico",
+      "huancayo",
+      "puno_huancayo"
+    ]
   },
   "genomes": [
     {
@@ -33,14 +42,14 @@
     },
     {
       "id": "huancayo",
-      "name": "Taenia solium Peruvian-Huancayo Genome",
+      "name": "Taenia solium Peruvian assembly GCA_002082475.1",
       "accession": "GCA_002082475.1",
       "assembly_name": "Taenia_v01",
       "assembly_level": "Contig",
       "bioproject": "PRJNA183343",
       "biosample": "SAMN01840458",
-      "isolate": "Huancayo",
-      "geographic_origin": "Peru (Huancayo / central Peru)",
+      "isolate": null,
+      "geographic_origin": "Peru",
       "submitter": "NIAID",
       "release_date": "2017-04-10",
       "sequencing_tech": "Illumina HiSeq",
@@ -54,12 +63,13 @@
       "bioproject_url": "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343",
       "download_url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/082/475/GCA_002082475.1_Taenia_v01/GCA_002082475.1_Taenia_v01_genomic.fna.gz",
       "local_path": "data/raw/genomes/huancayo_GCA_002082475.1.fna",
-      "mitochondrial_contig_note": "Whole-genome shotgun contig assembly includes mitochondrial contigs alongside nuclear contigs; audit/filter mitochondrial sequences when quantifying nuclear adhesome loci.",
-      "citation": "Pajuelo (2015)"
+      "mitochondrial_contig_note": "Mitochondrial contigs excluded from the nuclear assembly comparison.",
+      "citation": "Pajuelo et al. (2015), https://doi.org/10.1371/journal.pntd.0004316",
+      "metadata_note": "The historical key huancayo follows WGS AOMU00000000.1 and the BioSample description. The SAMN01840458 isolate field and BioProject identify Puno. The locality remains unresolved."
     },
     {
       "id": "puno_huancayo",
-      "name": "Taenia solium Peruvian-Puno/Huancayo Hybrid Genome",
+      "name": "Taenia solium combined Peruvian assembly",
       "accession": "GCA_002221735.1",
       "assembly_name": "solium_assembly_v2.54",
       "assembly_level": "Contig",
@@ -80,56 +90,33 @@
       "bioproject_url": "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA183343",
       "download_url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/221/735/GCA_002221735.1_solium_assembly_v2.54/GCA_002221735.1_solium_assembly_v2.54_genomic.fna.gz",
       "local_path": "data/raw/genomes/puno_huancayo_GCA_002221735.1.fna",
-      "mitochondrial_contig_note": "Whole-genome shotgun contig assembly includes mitochondrial contigs alongside nuclear contigs; audit/filter mitochondrial sequences when quantifying nuclear adhesome loci.",
-      "citation": "Pajuelo (2015)"
-    },
-    {
-      "id": "china",
-      "name": "Taenia solium Chinese Genome",
-      "accession": null,
-      "assembly_name": "Chinese reference assembly (Hou et al., 2009)",
-      "assembly_level": "Scaffold",
-      "bioproject": null,
-      "biosample": null,
-      "isolate": "China",
-      "geographic_origin": "China",
-      "submitter": "Hou et al.",
-      "release_date": "2009",
-      "sequencing_tech": null,
-      "genome_size_bp": 128400000,
-      "num_scaffolds": 0,
-      "num_contigs": 5651,
-      "contig_n50_bp": 293000,
-      "contig_l50": 106,
-      "gc_percent": 43.02,
-      "portal_url": null,
-      "bioproject_url": null,
-      "download_url": null,
-      "local_path": "data/raw/genomes/china_genome.fna",
-      "availability_note": "Not deposited under a public NCBI GenBank or ENA assembly accession; obtain from the original authors (Hou et al., 2009) or study archive and place at data/raw/genomes/china_genome.fna.",
-      "citation": "Hou et al. (2009)"
+      "mitochondrial_contig_note": "Mitochondrial contigs excluded from the nuclear assembly comparison.",
+      "citation": "Pajuelo et al. (2015), https://doi.org/10.1371/journal.pntd.0004316",
+      "metadata_note": "Shares material with the individual Peruvian assembly. Assembly comparisons are descriptive."
     }
   ],
   "transcriptome": [
     {
       "id": "transcriptome_cds",
-      "name": "Taenia solium Larval Transcriptome (CDS transcripts)",
+      "name": "Taenia solium WBPS18 gene models (CDS transcripts)",
       "bioproject": "PRJNA170813",
       "release": "WormBase ParaSite WBPS18",
       "portal_url": "https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/",
       "download_url": "https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa.gz",
       "local_path": "data/raw/transcriptome/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa",
-      "citation": "Tsai et al. (2013), Nature 496:57-63"
+      "citation": "Tsai et al. (2013), Nature 496:57-63",
+      "evidence": "Genome-derived predictions. Expression evidence comes from the separate RNA-seq studies."
     },
     {
       "id": "transcriptome_mrna",
-      "name": "Taenia solium Larval Transcriptome (mRNA transcripts)",
+      "name": "Taenia solium WBPS18 gene models (mRNA transcripts)",
       "bioproject": "PRJNA170813",
       "release": "WormBase ParaSite WBPS18",
       "portal_url": "https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/",
       "download_url": "https://ftp.ebi.ac.uk/pub/databases/wormbase/parasite/releases/WBPS18/species/taenia_solium/PRJNA170813/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa.gz",
       "local_path": "data/raw/transcriptome/taenia_solium.PRJNA170813.WBPS18.mRNA_transcripts.fa",
-      "citation": "Tsai et al. (2013), Nature 496:57-63"
+      "citation": "Tsai et al. (2013), Nature 496:57-63",
+      "evidence": "Genome-derived predictions. Expression evidence comes from the separate RNA-seq studies."
     }
   ],
   "wbps18_matched_bundle": {
@@ -138,7 +125,7 @@
     "release": "WormBase ParaSite WBPS18",
     "num_scaffolds": 11237,
     "portal_url": "https://parasite.wormbase.org/Taenia_solium_prjna170813/Info/Index/",
-    "coordinate_compatibility_note": "Use this matched WBPS18 genomic.fa (11,237 scaffolds) together with WBPS18 annotations.gff3, protein.fa, CDS_transcripts.fa, mRNA_transcripts.fa, and orthologs.tsv for GFF3 gene-model reconciliation and proteome-level validation. Do NOT mix WBPS18 annotations.gff3 coordinates with NCBI GenBank GCA_001870725.1 (13,131 scaffolds).",
+    "coordinate_compatibility_note": "Matched genome and GFF3 used for gene reconciliation. The GenBank assembly GCA_001870725.1 has different sequence identifiers and coordinates.",
     "files": [
       {
         "id": "wbps18_genomic",
@@ -171,94 +158,137 @@
         "local_path": "data/raw/wbps18/taenia_solium.PRJNA170813.WBPS18.orthologs.tsv"
       }
     ],
-    "citation": "Tsai et al. (2013), Nature 496:57-63"
+    "citation": "Tsai et al. (2013), Nature 496:57-63",
+    "id": "wbps18"
   },
   "reference_protein_library": {
-    "name": "Curated Adhesin-Like Reference Protein Library",
-    "total_sequences": 1066030,
-    "num_protein_groups": 25,
-    "clustering": "CD-HIT v4.8.1 at 90% sequence identity (-c 0.90)",
-    "deduplication": "Identical FASTA title filtering (unique_term / src/prepare_reference_db.py)",
-    "sources": [
-      {
-        "database": "UniProtKB/Swiss-Prot",
-        "release": "2024_05",
-        "portal_url": "https://www.uniprot.org/uniprotkb",
-        "archive_url": "https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_05/knowledgebase/uniprot_sprot-only2024_05.tar.gz"
-      },
-      {
-        "database": "UniProtKB/TrEMBL",
-        "release": "2024_03",
-        "portal_url": "https://www.uniprot.org/uniprotkb",
-        "archive_url": "https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_03/knowledgebase/knowledgebase2024_03.tar.gz"
-      }
-    ],
-    "rest_api_url": "https://rest.uniprot.org/uniprotkb/stream",
-    "pfam_entries_cited": [
-      {
-        "accession": "PF00041",
-        "url": "https://www.ebi.ac.uk/interpro/entry/pfam/PF00041/"
-      },
-      {
-        "accession": "PF05720",
-        "url": "https://www.ebi.ac.uk/interpro/entry/pfam/PF05720/"
-      },
-      {
-        "accession": "PF07675",
-        "url": "https://www.ebi.ac.uk/interpro/entry/pfam/PF07675/"
-      }
-    ],
-    "protein_name_keywords": [
-      "Adhesins",
-      "Cadherins",
-      "Collagens",
-      "Catenins",
-      "Fibronectins",
-      "Adhesion Protein FadA",
-      "Catulin Alpha",
-      "Cell-cell Adhesion",
-      "Claudin",
-      "GAIN domain",
-      "Immunoglobulin",
-      "Integrin",
-      "Invasin",
-      "Laminin",
-      "Lectin",
-      "Intercellular adhesion molecules",
-      "Pleckstrin Homology Domain",
-      "Selectin Superfamily",
-      "Triple Helix Repeat"
-    ],
-    "manuscript_spelling_notes": {
-      "Pleckstrin Homology Domain": "Spelled 'Plekstrin Homology Domain' in the original 2025 manuscript (explaining n=1 in original Table 2); src/families.py matches both spellings.",
-      "Catulin Alpha": "Spelled 'Cantulin Alpha' in the original 2025 manuscript keyword list; src/families.py matches 'Alpha catulin', 'Catulin alpha', and 'Cantulin alpha'."
+    "name": "UniProtKB 2026_04 frozen collection",
+    "raw_records": 1015762,
+    "excluded_taxid_6204_before_clustering": 195,
+    "cluster_identity_pct": 90,
+    "nonself_representatives": 535431,
+    "inclusive_representatives": 535561,
+    "nonself_with_at_least_one_label": 453917,
+    "label_count": 25,
+    "nonself_manifest": "data/raw/reference_library_manifest_nonself.json",
+    "inclusive_manifest": "data/raw/reference_library_manifest_inclusive.json",
+    "availability": "Summary counts and hashes retained. Original retrieval and clustering logs were not retained. Sequence files are outside the reporting archive."
+  },
+  "historical_survey": {
+    "status": "Superseded. Excluded from all revised analyses. The entries below document an earlier draft only.",
+    "excluded_genome": {
+      "id": "china",
+      "name": "Taenia solium Chinese Genome",
+      "accession": null,
+      "assembly_name": "Chinese reference assembly (Hou et al., 2009)",
+      "assembly_level": "Scaffold",
+      "bioproject": null,
+      "biosample": null,
+      "isolate": "China",
+      "geographic_origin": "China",
+      "submitter": "Hou et al.",
+      "release_date": "2009",
+      "sequencing_tech": null,
+      "genome_size_bp": 128400000,
+      "num_scaffolds": 0,
+      "num_contigs": 5651,
+      "contig_n50_bp": 293000,
+      "contig_l50": 106,
+      "gc_percent": 43.02,
+      "portal_url": null,
+      "bioproject_url": null,
+      "download_url": null,
+      "local_path": "data/raw/genomes/china_genome.fna",
+      "availability_note": "No accession was recorded. Excluded from every revised assembly comparison.",
+      "citation": "Hou et al. (2009)"
     },
-    "table2_group_counts": {
-      "Lectin": 181402,
-      "Fibronectin": 165900,
-      "Adhesin": 105320,
-      "Cadherin": 99370,
-      "Collagen": 97047,
-      "Adhesion": 92919,
-      "Immunoglobulin": 65949,
-      "Cell-cell adhesion": 56181,
-      "Integrin": 46504,
-      "Laminin": 30582,
-      "Protocadherin": 28001,
-      "Adhesion GPCr": 23972,
-      "Claudin": 20730,
-      "Catenin": 19008,
-      "Triple Helix Repeat": 11192,
-      "Dystrophin": 7023,
-      "Invasin": 5374,
-      "Selectin": 3164,
-      "Vimentin": 1646,
-      "Alpha catulin": 1621,
-      "Intercellular adhesion molecule": 1596,
-      "Aggrecan": 1415,
-      "GAIN domain": 110,
-      "Bacteria adhesin": 3,
-      "Plekstrin Homology Domain": 1
+    "reference_protein_library": {
+      "name": "Curated Adhesin-Like Reference Protein Library",
+      "total_sequences": 1066030,
+      "num_protein_groups": 25,
+      "clustering": "CD-HIT v4.8.1 at 90% sequence identity (-c 0.90)",
+      "deduplication": "Identical FASTA title filtering (unique_term / src/prepare_reference_db.py)",
+      "sources": [
+        {
+          "database": "UniProtKB/Swiss-Prot",
+          "release": "2024_05",
+          "portal_url": "https://www.uniprot.org/uniprotkb",
+          "archive_url": "https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_05/knowledgebase/uniprot_sprot-only2024_05.tar.gz"
+        },
+        {
+          "database": "UniProtKB/TrEMBL",
+          "release": "2024_03",
+          "portal_url": "https://www.uniprot.org/uniprotkb",
+          "archive_url": "https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_03/knowledgebase/knowledgebase2024_03.tar.gz"
+        }
+      ],
+      "rest_api_url": "https://rest.uniprot.org/uniprotkb/stream",
+      "pfam_entries_cited": [
+        {
+          "accession": "PF00041",
+          "url": "https://www.ebi.ac.uk/interpro/entry/pfam/PF00041/"
+        },
+        {
+          "accession": "PF05720",
+          "url": "https://www.ebi.ac.uk/interpro/entry/pfam/PF05720/"
+        },
+        {
+          "accession": "PF07675",
+          "url": "https://www.ebi.ac.uk/interpro/entry/pfam/PF07675/"
+        }
+      ],
+      "protein_name_keywords": [
+        "Adhesins",
+        "Cadherins",
+        "Collagens",
+        "Catenins",
+        "Fibronectins",
+        "Adhesion Protein FadA",
+        "Catulin Alpha",
+        "Cell-cell Adhesion",
+        "Claudin",
+        "GAIN domain",
+        "Immunoglobulin",
+        "Integrin",
+        "Invasin",
+        "Laminin",
+        "Lectin",
+        "Intercellular adhesion molecules",
+        "Pleckstrin Homology Domain",
+        "Selectin Superfamily",
+        "Triple Helix Repeat"
+      ],
+      "manuscript_spelling_notes": {
+        "Pleckstrin Homology Domain": "Spelled 'Plekstrin Homology Domain' in the original 2025 manuscript (explaining n=1 in original Table 2); src/families.py matches both spellings.",
+        "Catulin Alpha": "Spelled 'Cantulin Alpha' in the original 2025 manuscript keyword list; src/families.py matches 'Alpha catulin', 'Catulin alpha', and 'Cantulin alpha'."
+      },
+      "table2_group_counts": {
+        "Lectin": 181402,
+        "Fibronectin": 165900,
+        "Adhesin": 105320,
+        "Cadherin": 99370,
+        "Collagen": 97047,
+        "Adhesion": 92919,
+        "Immunoglobulin": 65949,
+        "Cell-cell adhesion": 56181,
+        "Integrin": 46504,
+        "Laminin": 30582,
+        "Protocadherin": 28001,
+        "Adhesion GPCr": 23972,
+        "Claudin": 20730,
+        "Catenin": 19008,
+        "Triple Helix Repeat": 11192,
+        "Dystrophin": 7023,
+        "Invasin": 5374,
+        "Selectin": 3164,
+        "Vimentin": 1646,
+        "Alpha catulin": 1621,
+        "Intercellular adhesion molecule": 1596,
+        "Aggrecan": 1415,
+        "GAIN domain": 110,
+        "Bacteria adhesin": 3,
+        "Plekstrin Homology Domain": 1
+      }
     }
   }
 }

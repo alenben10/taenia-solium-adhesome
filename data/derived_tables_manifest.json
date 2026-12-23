@@ -1,0 +1,756 @@
+{
+  "description": "Summary data for reproducing the manuscript tables, analyses of existing expression estimates, and figures. Salmon duplicate_clusters.tsv lists the retained and duplicate identifiers for 8 CDS pairs (TsM_) and 5 genomic decoy pairs (pathogen_TSM_contig_). See data/README.md for sources, attribution and scope.",
+  "attribution": {
+    "data/raw/proteomics/navarrete_perea_2017_S2_Data.xlsx": "© 2017 Navarrete-Perea et al., S2 Data (unaltered), https://doi.org/10.1371/journal.pntd.0005962.s009, CC BY. See data/README.md for citation."
+  },
+  "excluded_external_inputs": [
+    "data/raw/GSE266860_RAW.tar",
+    "data/raw/GSE288552_table_reads_summary.xlsx"
+  ],
+  "external_sources": {
+    "data/raw/proteomics/navarrete_perea_2017_S2_Data.xlsx": "https://doi.org/10.1371/journal.pntd.0005962.s009",
+    "data/raw/GSE266860_RAW.tar": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE266nnn/GSE266860/suppl/GSE266860_RAW.tar",
+    "data/raw/GSE288552_table_reads_summary.xlsx": "https://raw.githubusercontent.com/dcastanedac/ts-seq/taenia/Data/table_reads_summary.xlsx"
+  },
+  "archive_sha256": "d44a9501daa7ec815b15d80cb944d3d503bbe57d0c3f5f9fd9d4d2a84fd96ef4",
+  "files": [
+    {
+      "path": "data/analysis/ankyrin_overlap.csv",
+      "member": "data/analysis/ankyrin_overlap.csv",
+      "bytes": 18548,
+      "sha256": "af18d15430996f6400d0cd403fb42fd53547603eb658fb38da1feceeb290cdaf"
+    },
+    {
+      "path": "data/analysis/ankyrin_title_audit.csv",
+      "member": "data/analysis/ankyrin_title_audit.csv",
+      "bytes": 1355,
+      "sha256": "5476fb1c72339228819d6ad15572c1118a055d1c6571e8e01dac76e60a5c7be6"
+    },
+    {
+      "path": "data/analysis/assembly_audit_all_proteome/assembly_qc_summary.csv",
+      "member": "data/analysis/assembly_audit_all_proteome/assembly_qc_summary.csv",
+      "bytes": 483,
+      "sha256": "1726a4371350cf4d4331cd0200d8288d4de24042ea879d015b901b52b641a84d"
+    },
+    {
+      "path": "data/analysis/assembly_audit_all_proteome/cross_assembly_gene_matrix.csv",
+      "member": "data/analysis/assembly_audit_all_proteome/cross_assembly_gene_matrix.csv",
+      "bytes": 2824518,
+      "sha256": "3d72637a45e12b5f99ddc3481a03f64268dcb66f73442a6eb34ff10f5430b3a8"
+    },
+    {
+      "path": "data/analysis/assembly_audit_all_proteome/cross_assembly_summary.csv",
+      "member": "data/analysis/assembly_audit_all_proteome/cross_assembly_summary.csv",
+      "bytes": 540,
+      "sha256": "d6d586f2ff054309c4ac82249f97a1213059be2e9cc3433894bf91410dde84dd"
+    },
+    {
+      "path": "data/analysis/assembly_audit_tier1/assembly_qc_summary.csv",
+      "member": "data/analysis/assembly_audit_all_proteome/assembly_qc_summary.csv",
+      "bytes": 483,
+      "sha256": "1726a4371350cf4d4331cd0200d8288d4de24042ea879d015b901b52b641a84d"
+    },
+    {
+      "path": "data/analysis/assembly_audit_tier1/cross_assembly_gene_matrix.csv",
+      "member": "data/analysis/assembly_audit_tier1/cross_assembly_gene_matrix.csv",
+      "bytes": 20326,
+      "sha256": "0f5d0544997389298e7c687e48e3ea00526d6609db297b660d9dce2f2e527034"
+    },
+    {
+      "path": "data/analysis/assembly_audit_tier1/cross_assembly_summary.csv",
+      "member": "data/analysis/assembly_audit_tier1/cross_assembly_summary.csv",
+      "bytes": 480,
+      "sha256": "5f71069c8799ddf9f220b8479e9474672207024a41ffee918fbb035683cfdfd9"
+    },
+    {
+      "path": "data/analysis/assembly_audit_tier1_2_ambig/assembly_qc_summary.csv",
+      "member": "data/analysis/assembly_audit_all_proteome/assembly_qc_summary.csv",
+      "bytes": 483,
+      "sha256": "1726a4371350cf4d4331cd0200d8288d4de24042ea879d015b901b52b641a84d"
+    },
+    {
+      "path": "data/analysis/assembly_audit_tier1_2_ambig/cross_assembly_gene_matrix.csv",
+      "member": "data/analysis/assembly_audit_tier1_2_ambig/cross_assembly_gene_matrix.csv",
+      "bytes": 94622,
+      "sha256": "5b4bb06617fe1a9761a2f2c605fc1fd9273322853e16b7ac9a60ff838d619143"
+    },
+    {
+      "path": "data/analysis/assembly_audit_tier1_2_ambig/cross_assembly_summary.csv",
+      "member": "data/analysis/assembly_audit_tier1_2_ambig/cross_assembly_summary.csv",
+      "bytes": 496,
+      "sha256": "38901c6b85d7216fb7f3be703872543ec74e387f03df078c2018270bacd8ab74"
+    },
+    {
+      "path": "data/analysis/cross_genome_comparison_loci/loci_comparison.csv",
+      "member": "data/analysis/cross_genome_comparison_loci/loci_comparison.csv",
+      "bytes": 833,
+      "sha256": "e5151eae19516c444a0c853342dfdc489c9ae01736643bb65658865d16709cdb"
+    },
+    {
+      "path": "data/analysis/cyst_proteomics/adhesome_proteomics_support.csv",
+      "member": "data/analysis/cyst_proteomics/adhesome_proteomics_support.csv",
+      "bytes": 5082083,
+      "sha256": "e1e839dc54af14e01cdaed7880dd8fd559dc6ef6b9da2381f4772bbe32443726"
+    },
+    {
+      "path": "data/analysis/cyst_proteomics/proteomics_support_by_tier.csv",
+      "member": "data/analysis/cyst_proteomics/proteomics_support_by_tier.csv",
+      "bytes": 3060,
+      "sha256": "13b3b442e3785f96defc58bd07f0b85777580d401cf37e25a70cc8b4ba744484"
+    },
+    {
+      "path": "data/analysis/cyst_proteomics/proteomics_support_manifest.json",
+      "member": "data/analysis/cyst_proteomics/proteomics_support_manifest.json",
+      "bytes": 3843,
+      "sha256": "fb1e09fb5795d7c74250311f61b255bcf4460ab747a5f5f7cc890b795eb25fff"
+    },
+    {
+      "path": "data/analysis/fniii_inflation/fniii_inflation_manifest.json",
+      "member": "data/analysis/fniii_inflation/fniii_inflation_manifest.json",
+      "bytes": 12062,
+      "sha256": "ba61c19456342cfd36a96bbf3f135123919c365c84773518bcf9178850be5f3b"
+    },
+    {
+      "path": "data/analysis/fniii_inflation/fniii_inflation_regression.csv",
+      "member": "data/analysis/fniii_inflation/fniii_inflation_regression.csv",
+      "bytes": 5699,
+      "sha256": "7eb8316df5a011644431c9ea990cc278cd459c716539f454e1190106ddafaf91"
+    },
+    {
+      "path": "data/analysis/fniii_inflation/fniii_leave_giant_out_sensitivity.csv",
+      "member": "data/analysis/fniii_inflation/fniii_leave_giant_out_sensitivity.csv",
+      "bytes": 1170,
+      "sha256": "37f1abcdf079925edf400e206b834b4801564f30c010c547d78c4dd7a1859a78"
+    },
+    {
+      "path": "data/analysis/fniii_inflation/gene_inflation_features.csv",
+      "member": "data/analysis/fniii_inflation/gene_inflation_features.csv",
+      "bytes": 1170810,
+      "sha256": "630dfa03493763b8bc3c159c53daeca9be454ed4823ff4e3249bec57ff724b86"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/cds_diamond_vs_blastx/benchmark_metrics.json",
+      "member": "data/analysis/g4_engine_benchmark/cds_diamond_vs_blastx/benchmark_metrics.json",
+      "bytes": 1208,
+      "sha256": "9d650d94f3ee6ebd8360202dd9b30877426728b68ffd66064848abde6363bc59"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/cds_tm0_alt10_vs_blastx/benchmark_metrics.json",
+      "member": "data/analysis/g4_engine_benchmark/cds_tm0_alt10_vs_blastx/benchmark_metrics.json",
+      "bytes": 1215,
+      "sha256": "9d35ed6661e66c4a6e4387000c98774df9341082884a692de15adc6bf468b947"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/cds_tm0_vs_blastx/benchmark_metrics.json",
+      "member": "data/analysis/g4_engine_benchmark/cds_tm0_vs_blastx/benchmark_metrics.json",
+      "bytes": 1204,
+      "sha256": "8d2f961ad46089b3a00533289340f7e511fa2abd45b524f0a0f474008375a04c"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/g4_prespecified_criteria.json",
+      "member": "data/analysis/g4_engine_benchmark/g4_prespecified_criteria.json",
+      "bytes": 1892,
+      "sha256": "41eb18080e298d045b7111cffd54c073a29ab70365e01f9956a13e3593142593"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/gff3_blastx/interval_gene_reconciliation.csv",
+      "member": "data/analysis/g4_engine_benchmark/gff3_blastx/interval_gene_reconciliation.csv",
+      "bytes": 30972,
+      "sha256": "f9dcea6cfc23f0a9821a4e0d0425c0d607a3334ca0740c73a654353977a54fd4"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/gff3_mmseqs/interval_gene_reconciliation.csv",
+      "member": "data/analysis/g4_engine_benchmark/gff3_mmseqs/interval_gene_reconciliation.csv",
+      "bytes": 39973,
+      "sha256": "3781277577d6d3134d0b23a33d8df23d1fd5fb2cdaaa7dd5a0ae2d20535637de"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/scaffolds_cpu_min50_vs_gpu/benchmark_metrics.json",
+      "member": "data/analysis/g4_engine_benchmark/scaffolds_cpu_min50_vs_gpu/benchmark_metrics.json",
+      "bytes": 1125,
+      "sha256": "8227a1fa32f6ff5d6c7dbc44bfc49659e5485016b0247a71398247aeeec9a83f"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/scaffolds_diamond_rc_f15_vs_blastx/benchmark_metrics.json",
+      "member": "data/analysis/g4_engine_benchmark/scaffolds_diamond_rc_f15_vs_blastx/benchmark_metrics.json",
+      "bytes": 1182,
+      "sha256": "a5aa795d2ddae55b4f043fcf5302c40d8e78b21c740c55242922c4ba5d72c0d4"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/scaffolds_diamond_vs_blastx/benchmark_metrics.json",
+      "member": "data/analysis/g4_engine_benchmark/scaffolds_diamond_vs_blastx/benchmark_metrics.json",
+      "bytes": 1180,
+      "sha256": "d3c6e6394d6a1a27215770d8c6f852120a8e94ccc83b27bbcf38f98df795905f"
+    },
+    {
+      "path": "data/analysis/g4_engine_benchmark/scaffolds_tm0_vs_blastx/benchmark_metrics.json",
+      "member": "data/analysis/g4_engine_benchmark/scaffolds_tm0_vs_blastx/benchmark_metrics.json",
+      "bytes": 1177,
+      "sha256": "48305c01786da5650b19444eaa6a76fe4ed511941a862eb95c95a24876b9122d"
+    },
+    {
+      "path": "data/analysis/huancayo_nonself/genome/adhesome_summary.csv",
+      "member": "data/analysis/huancayo_nonself/genome/adhesome_summary.csv",
+      "bytes": 2401,
+      "sha256": "dc4e27292b5cf770b4660319deb382c33e43e95ddc374277364e78dabac43d0a"
+    },
+    {
+      "path": "data/analysis/huancayo_nonself/genome/loci/loci.csv",
+      "member": "data/analysis/huancayo_nonself/genome/loci/loci.csv",
+      "bytes": 1741871,
+      "sha256": "fbb0f5bf0d0fcd9a9f8c6a5cd1f8138520b15cbdb4dcb3805b77dc7c5c74cf4d"
+    },
+    {
+      "path": "data/analysis/huancayo_nonself/genome/loci/loci_summary.csv",
+      "member": "data/analysis/huancayo_nonself/genome/loci/loci_summary.csv",
+      "bytes": 1747,
+      "sha256": "3ae2966cc44c5a4fe718fd1f21b38363b2b3dd1579712f970f57ef6fe21964c3"
+    },
+    {
+      "path": "data/analysis/master_integrated_adhesome_catalog.csv",
+      "member": "data/analysis/master_integrated_adhesome_catalog.csv",
+      "bytes": 8054693,
+      "sha256": "3563b6c122a60f44544ad3576d40e86e6dac8f0966477a532da1830279a9a500"
+    },
+    {
+      "path": "data/analysis/mexico_nonself/genome/adhesome_summary.csv",
+      "member": "data/analysis/mexico_nonself/genome/adhesome_summary.csv",
+      "bytes": 2410,
+      "sha256": "b4a567914e4df112c3340d41cb656316e30fc1a5d527652bad769297850b1cf9"
+    },
+    {
+      "path": "data/analysis/mexico_nonself/genome/loci/loci.csv",
+      "member": "data/analysis/mexico_nonself/genome/loci/loci.csv",
+      "bytes": 1751468,
+      "sha256": "7b7e7cf5e268b3363b6109b37740e30ca2b93c5d41dd60367e06aa1adbd9b81b"
+    },
+    {
+      "path": "data/analysis/mexico_nonself/genome/loci/loci_summary.csv",
+      "member": "data/analysis/mexico_nonself/genome/loci/loci_summary.csv",
+      "bytes": 1742,
+      "sha256": "4c3d4ac71722db294d9b9eaf87a3a82ffd5b6238a6771655c357c1414afe2878"
+    },
+    {
+      "path": "data/analysis/orthology_context/orthology_summary_by_tier.csv",
+      "member": "data/analysis/orthology_context/orthology_summary_by_tier.csv",
+      "bytes": 2912,
+      "sha256": "d0e73f0deb69599ab9d3b38ac4de4b9be4ca86b82bf0a9fc9331de3f4c227e1e"
+    },
+    {
+      "path": "data/analysis/proteome_deconvolution/adhesome_gene_catalog.csv",
+      "member": "data/analysis/proteome_deconvolution/adhesome_gene_catalog.csv",
+      "bytes": 2881376,
+      "sha256": "554490b30beb799f979d7219c7558bc54eaa0c559914942e6750f000238d6c0e"
+    },
+    {
+      "path": "data/analysis/proteome_deconvolution/deconvolution_summary.csv",
+      "member": "data/analysis/proteome_deconvolution/deconvolution_summary.csv",
+      "bytes": 2006,
+      "sha256": "de6a44867e2e63209a92d19e3067652fd9236c28204ab2609238996b8e12a0b9"
+    },
+    {
+      "path": "data/analysis/proteome_deconvolution/pfam_positive_blastp_negative_audit.csv",
+      "member": "data/analysis/proteome_deconvolution/pfam_positive_blastp_negative_audit.csv",
+      "bytes": 12355,
+      "sha256": "0fae922e21c579e0261c954d08bffea8e176726f0575d830765bba5b7debd161"
+    },
+    {
+      "path": "data/analysis/puno_huancayo_nonself/genome/adhesome_summary.csv",
+      "member": "data/analysis/puno_huancayo_nonself/genome/adhesome_summary.csv",
+      "bytes": 2400,
+      "sha256": "48e44de0ceeef430cb27843321dbff886b3b74bdb3cbeaaab49f7ec555351028"
+    },
+    {
+      "path": "data/analysis/puno_huancayo_nonself/genome/loci/loci.csv",
+      "member": "data/analysis/puno_huancayo_nonself/genome/loci/loci.csv",
+      "bytes": 1655335,
+      "sha256": "f790bb5a4678978ac5c32f497561e18606a76f9d759039e700c0a8d69d9f56d7"
+    },
+    {
+      "path": "data/analysis/puno_huancayo_nonself/genome/loci/loci_summary.csv",
+      "member": "data/analysis/puno_huancayo_nonself/genome/loci/loci_summary.csv",
+      "bytes": 1707,
+      "sha256": "c3e14e6f962f017a0180360de19dec05cefab0fa9437f085ccac5e478ab7f169"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S10c_Proteomics_Adjustments.csv",
+      "member": "data/analysis/revision_statistics/S10c_Proteomics_Adjustments.csv",
+      "bytes": 1743,
+      "sha256": "c67b1eaca98dd3f35f33548f361cd7dc8459ee61d296fa10f9e084780c4b62e2"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S10d_Audit.csv",
+      "member": "data/analysis/revision_statistics/S10d_Audit.csv",
+      "bytes": 433,
+      "sha256": "98bec11bfc916f69f6f0a6810b8f956563d79744177a839eb5ea1be5e1409e61"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S5_DESeq2.csv",
+      "member": "data/analysis/revision_statistics/S5_DESeq2.csv",
+      "bytes": 15249,
+      "sha256": "e2d4d6ca64d12bb78ca88ab04ffe54a59eee1eae94c6579c98e6d6fc2771020d"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S9e_Designs.csv",
+      "member": "data/analysis/revision_statistics/S9e_Designs.csv",
+      "bytes": 1491,
+      "sha256": "be95710034693ba8c9c27d2e287f12f8c95bba4bdc549393c37e5b859b216157"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S9f_Adjustments.csv",
+      "member": "data/analysis/revision_statistics/S9f_Adjustments.csv",
+      "bytes": 851,
+      "sha256": "ecc92453aaa172378f06e7129a3671faa635d2f4f316162ed6d2694d15174278"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S9g_Libraries.csv",
+      "member": "data/analysis/revision_statistics/S9g_Libraries.csv",
+      "bytes": 1288,
+      "sha256": "17625b35885959e24a912d12cf802ce50677f7ac08778d04244c6c826668ce67"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S9h_Tissue.csv",
+      "member": "data/analysis/revision_statistics/S9h_Tissue.csv",
+      "bytes": 10254,
+      "sha256": "873c0161e05052b56296475f49af4880038a6ae20a023ebf673cd6ee175088c5"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S9i_Controls.csv",
+      "member": "data/analysis/revision_statistics/S9i_Controls.csv",
+      "bytes": 881,
+      "sha256": "2a5cf1e346f0ed831866a208edb7df91549ab0225843a436bfe9820281b718e4"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S9j_Label_Sensitivity.csv",
+      "member": "data/analysis/revision_statistics/S9j_Label_Sensitivity.csv",
+      "bytes": 216,
+      "sha256": "b3f19571c1fcd44fa59c2286751a7f3d835349cd8a4219bd3074db83c009c014"
+    },
+    {
+      "path": "data/analysis/revision_statistics/S9k_Culture_QC.csv",
+      "member": "data/analysis/revision_statistics/S9k_Culture_QC.csv",
+      "bytes": 4398,
+      "sha256": "0c39bdd23208ca1153cbfd8f53e96813bc51b2bf0f18a7a5b643ff55ce20f0aa"
+    },
+    {
+      "path": "data/analysis/revision_statistics/analysis_manifest.json",
+      "member": "data/analysis/revision_statistics/analysis_manifest.json",
+      "bytes": 3698,
+      "sha256": "2bbffa3bebcdfc1459290bb489ebc8f2382b43d0762ff1ce68a726f7961f1857"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/adhesome_expression_enrichment.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/adhesome_expression_enrichment.csv",
+      "bytes": 287567,
+      "sha256": "b3c25a1aad7b19f6f4d44857f53fa15277c3051cba11b448f88670896c00ec35"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1108604_racemose_vs_vesicular_confounded_host.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1108604_racemose_vs_vesicular_confounded_host.csv",
+      "bytes": 4775693,
+      "sha256": "cc91221c9152427f00db6a8a30e5bb7d3a516a5843a25634b7d726e9b11eafd7"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv",
+      "bytes": 4405338,
+      "sha256": "fbff3b076276b658ac52c40913456e70b341e9e6fe496aa99f6c14a3638a19b8"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_120h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_120h.csv",
+      "bytes": 4761877,
+      "sha256": "7419cf02649f7cfcab692506fd55692b6a917e8f8a0ef3763a271d0dd93401e9"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_24_48h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_24_48h.csv",
+      "bytes": 4834532,
+      "sha256": "937ac41c5c4d586d0e415b1a2783581939909f042e5c9a96ea1de7594b431e2d"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_6h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_6h.csv",
+      "bytes": 4751233,
+      "sha256": "1ff129e1ce8ce215dc61560481e4719d60bb82158e65e60267e702e6ce370b1d"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_120h_vs_non_cultured.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_120h_vs_non_cultured.csv",
+      "bytes": 4937061,
+      "sha256": "d037acaf926219a2392a8f670bcaaca8434ca5a7c50c355d279804d6f7d0327e"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_24_48h_vs_non_cultured.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_24_48h_vs_non_cultured.csv",
+      "bytes": 4976363,
+      "sha256": "b93fb9e7faad412b8277190a10c59aa8402de6dc14e36bfacf078cb10f14fbd3"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_24_48h_vs_nonevag_TAneg_6h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_24_48h_vs_nonevag_TAneg_6h.csv",
+      "bytes": 5023993,
+      "sha256": "cf179d07f2fc33b093932b06df505855db484cf197e2e8de3ce5b8bc0511e57e"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_120h_vs_non_cultured.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_120h_vs_non_cultured.csv",
+      "bytes": 4925412,
+      "sha256": "976f4cbc36427cd7b210c1893962bbe35bf48bebfe2fb12430ad2a40a38c576f"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_24_48h_vs_non_cultured.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_24_48h_vs_non_cultured.csv",
+      "bytes": 4981132,
+      "sha256": "b080ba17a884b4d510e2f42aca9b01e53f247e85b48c1c5f68484d081e773c84"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_24_48h_vs_nonevag_TApos_6h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_24_48h_vs_nonevag_TApos_6h.csv",
+      "bytes": 5038543,
+      "sha256": "7dbc139cb93599dda59e3090a97419b7feaf57e7610eb7a383ddd44f50afdb1a"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/expression_counts_matrix.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/expression_counts_matrix.csv",
+      "bytes": 2544563,
+      "sha256": "3701912fdf849178d7cca4ca3a420e5e65c16e20fd03d01fad9a2328040e2638"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/expression_tpm_matrix.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/expression_tpm_matrix.csv",
+      "bytes": 3398265,
+      "sha256": "c61cbbad4ba00a0f3a15425a4424966a4b88490cc79aa94ed63a743b00dae6b8"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/pairing_sensitivity_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/pairing_sensitivity_PRJNA1108604_scolex_vs_vesicular_wall_paired.csv",
+      "bytes": 1463,
+      "sha256": "6a787413aad577d9a7d7450ea12b2c8ceac18fba279445da10b3f86076e8c786"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/rnaseq_analysis_manifest.json",
+      "member": "data/analysis/rnaseq_deseq2_cal10/rnaseq_analysis_manifest.json",
+      "bytes": 14278,
+      "sha256": "020dd552362b73eef018a3124040aa622814f38a8c788890e779a5b990c38972"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_cal10/rnaseq_qc_summary.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/rnaseq_qc_summary.csv",
+      "bytes": 6546,
+      "sha256": "e40d9b10cacb17d498fcceba4e2b1faae4fc1d208144c0eb2799383849781b98"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/adhesome_expression_enrichment.csv",
+      "member": "data/analysis/rnaseq_deseq2_strict30/adhesome_expression_enrichment.csv",
+      "bytes": 235426,
+      "sha256": "76c6cb674f194684089caf8a3e4dc6a9374899ba0615fc67a94ad7a4a114c91f"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_TApos_vs_TAneg_120h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_120h.csv",
+      "bytes": 4761877,
+      "sha256": "7419cf02649f7cfcab692506fd55692b6a917e8f8a0ef3763a271d0dd93401e9"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_TApos_vs_TAneg_24_48h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_24_48h.csv",
+      "bytes": 4834532,
+      "sha256": "937ac41c5c4d586d0e415b1a2783581939909f042e5c9a96ea1de7594b431e2d"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_TApos_vs_TAneg_6h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_TApos_vs_TAneg_6h.csv",
+      "bytes": 4751233,
+      "sha256": "1ff129e1ce8ce215dc61560481e4719d60bb82158e65e60267e702e6ce370b1d"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_evag_TAneg_120h_vs_non_cultured.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_120h_vs_non_cultured.csv",
+      "bytes": 4937061,
+      "sha256": "d037acaf926219a2392a8f670bcaaca8434ca5a7c50c355d279804d6f7d0327e"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_evag_TAneg_24_48h_vs_non_cultured.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_24_48h_vs_non_cultured.csv",
+      "bytes": 4976363,
+      "sha256": "b93fb9e7faad412b8277190a10c59aa8402de6dc14e36bfacf078cb10f14fbd3"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_evag_TAneg_24_48h_vs_nonevag_TAneg_6h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TAneg_24_48h_vs_nonevag_TAneg_6h.csv",
+      "bytes": 5023993,
+      "sha256": "cf179d07f2fc33b093932b06df505855db484cf197e2e8de3ce5b8bc0511e57e"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_evag_TApos_120h_vs_non_cultured.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_120h_vs_non_cultured.csv",
+      "bytes": 4925412,
+      "sha256": "976f4cbc36427cd7b210c1893962bbe35bf48bebfe2fb12430ad2a40a38c576f"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_evag_TApos_24_48h_vs_non_cultured.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_24_48h_vs_non_cultured.csv",
+      "bytes": 4981132,
+      "sha256": "b080ba17a884b4d510e2f42aca9b01e53f247e85b48c1c5f68484d081e773c84"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/de_PRJNA1218421_evag_TApos_24_48h_vs_nonevag_TApos_6h.csv",
+      "member": "data/analysis/rnaseq_deseq2_cal10/de_PRJNA1218421_evag_TApos_24_48h_vs_nonevag_TApos_6h.csv",
+      "bytes": 5038543,
+      "sha256": "7dbc139cb93599dda59e3090a97419b7feaf57e7610eb7a383ddd44f50afdb1a"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/expression_counts_matrix.csv",
+      "member": "data/analysis/rnaseq_deseq2_strict30/expression_counts_matrix.csv",
+      "bytes": 2654910,
+      "sha256": "24bcffe58e5011560955eeb14dc663f4dce89f8db7b67dc7de89cd5da2c8eac0"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/expression_tpm_matrix.csv",
+      "member": "data/analysis/rnaseq_deseq2_strict30/expression_tpm_matrix.csv",
+      "bytes": 3544281,
+      "sha256": "8bb7f16e768974e9aff269b7419bd8aa2366e6540c148f17697199cff130b4d6"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/rnaseq_analysis_manifest.json",
+      "member": "data/analysis/rnaseq_deseq2_strict30/rnaseq_analysis_manifest.json",
+      "bytes": 10762,
+      "sha256": "d3a5d3224c5ba88100f629fe9ba3093d3464d2e90539452702a93f701721e098"
+    },
+    {
+      "path": "data/analysis/rnaseq_deseq2_strict30/rnaseq_qc_summary.csv",
+      "member": "data/analysis/rnaseq_deseq2_strict30/rnaseq_qc_summary.csv",
+      "bytes": 7709,
+      "sha256": "7874d95262d1b690c5b47f2caf67f10636894f6fbbfebc2c87d967ed67dba50b"
+    },
+    {
+      "path": "data/analysis/rnaseq_egg_atlas/expression_tpm_matrix.csv",
+      "member": "data/analysis/rnaseq_egg_atlas/expression_tpm_matrix.csv",
+      "bytes": 318896,
+      "sha256": "d3676182b528a88bbd621425e0bf63812ac1ae75d6b62ece1f9205874cda853b"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28956998/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28956998/quant.sf",
+      "bytes": 535312,
+      "sha256": "fb9bfc679622c5e427b7080de29da2e7e818df2383fdf8f410d5f550134f5308"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28956999/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28956999/quant.sf",
+      "bytes": 534077,
+      "sha256": "dc2035da5d7ba36af8138b86a20777cbe127834c906d2d031d5eaf047220d310"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957000/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957000/quant.sf",
+      "bytes": 531434,
+      "sha256": "8d7acc1ebe25f7fec5d956d6ac8ffef78f1d69eaa064c16fdd6a0bd507e9a55b"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957001/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957001/quant.sf",
+      "bytes": 532885,
+      "sha256": "63fd33ddf2f81044bcb3fa2fbb6cd52b646e7187e928ced541b3066f1ea367da"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957002/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957002/quant.sf",
+      "bytes": 534781,
+      "sha256": "461441a6879688a706b5533ad949e98675095a5f156defe9c07a8d7790bcf6d6"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957003/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957003/quant.sf",
+      "bytes": 532322,
+      "sha256": "569969f8915000b210d1ff9d3a504aeb8d0911a84f0f1ff899c751df80228e63"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957004/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957004/quant.sf",
+      "bytes": 531592,
+      "sha256": "bbe00bf32724bb7d776b9118fd0550b187c600c8e7cf90f84ef6c721b2e751b6"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957005/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957005/quant.sf",
+      "bytes": 531523,
+      "sha256": "898502c852af1b585a0670337deaf9d53764f974283f5b25c9d6e5545bb3751f"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/quant/SRR28957006/quant.sf",
+      "member": "data/analysis/rnaseq_salmon/quant/SRR28957006/quant.sf",
+      "bytes": 535468,
+      "sha256": "86d1ba607f10f57bb1a98e2475967d1f7070c13812976a3983f7fb5bf4ac4a16"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/salmon_index_decoy/duplicate_clusters.tsv",
+      "member": "data/analysis/rnaseq_salmon/salmon_index_decoy/duplicate_clusters.tsv",
+      "bytes": 509,
+      "sha256": "46ff3cfd3abe85a1991f277dfadeadf1e3c82a313de3f11458975cb8bfbae527"
+    },
+    {
+      "path": "data/analysis/rnaseq_salmon/salmon_qc_summary.tsv",
+      "member": "data/analysis/rnaseq_salmon/salmon_qc_summary.tsv",
+      "bytes": 3958,
+      "sha256": "c9007447a8670596d94ea3bc1d36cab96dc3e21598ede6760027d2cd1c7ea1b6"
+    },
+    {
+      "path": "data/analysis/wbps18_inclusive/genome/adhesome_summary.csv",
+      "member": "data/analysis/wbps18_inclusive/genome/adhesome_summary.csv",
+      "bytes": 2393,
+      "sha256": "61808f8eb65498f5dd3364d4a596d50ad0afacd912376e2a86ad702dffd270e3"
+    },
+    {
+      "path": "data/analysis/wbps18_inclusive/genome/gff3_reconciliation/gene_level_adhesome_summary.csv",
+      "member": "data/analysis/wbps18_inclusive/genome/gff3_reconciliation/gene_level_adhesome_summary.csv",
+      "bytes": 1294,
+      "sha256": "3e58e79f039b6961678a6b6adbe66248253cb4e7036bd6e7c22ca38326ca9645"
+    },
+    {
+      "path": "data/analysis/wbps18_inclusive/genome/gff3_reconciliation/interval_gene_reconciliation.csv",
+      "member": "data/analysis/wbps18_inclusive/genome/gff3_reconciliation/interval_gene_reconciliation.csv",
+      "bytes": 922670,
+      "sha256": "146aa334cd1192770e240dd2f57972c5337e36f71c44395e4654c34f18af17c2"
+    },
+    {
+      "path": "data/analysis/wbps18_inclusive/genome/loci/loci.csv",
+      "member": "data/analysis/wbps18_inclusive/genome/loci/loci.csv",
+      "bytes": 1448639,
+      "sha256": "4cca71571d40b4f961cf9de763fb4e674722aa6cf17b36322b23c35967e34a90"
+    },
+    {
+      "path": "data/analysis/wbps18_inclusive/genome/loci/loci_summary.csv",
+      "member": "data/analysis/wbps18_inclusive/genome/loci/loci_summary.csv",
+      "bytes": 1763,
+      "sha256": "2d63b16eba1e255c0b43c39bb44b5e01ec872b9370229b6934831ab17afb5659"
+    },
+    {
+      "path": "data/analysis/wbps18_inclusive/transcriptome/adhesome_summary.csv",
+      "member": "data/analysis/wbps18_inclusive/transcriptome/adhesome_summary.csv",
+      "bytes": 2407,
+      "sha256": "b5a0e8cf73eb3ebe1ef2ab1cb2b9d7ba771a2499fbf3de9b054915c2a87ba6e5"
+    },
+    {
+      "path": "data/analysis/wbps18_inclusive/transcriptome/loci/loci.csv",
+      "member": "data/analysis/wbps18_inclusive/transcriptome/loci/loci.csv",
+      "bytes": 877930,
+      "sha256": "9ee36975672eed5e75fe66e06e169c17744ef28d2b949501a1e517e1e750f2a4"
+    },
+    {
+      "path": "data/analysis/wbps18_inclusive/transcriptome/loci/loci_summary.csv",
+      "member": "data/analysis/wbps18_inclusive/transcriptome/loci/loci_summary.csv",
+      "bytes": 1743,
+      "sha256": "675965adb47a34696f82d0c626fd9565520909bd424ef05acb1776b9e5e34e22"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/crossover/crossover_summary_all_families.csv",
+      "member": "data/analysis/wbps18_nonself/crossover/crossover_summary_all_families.csv",
+      "bytes": 666,
+      "sha256": "c65dbe6e7a5ae5a0f829fa71ff5f037494488783bae62cd5941f78b605a1568a"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/genome/adhesome_summary.csv",
+      "member": "data/analysis/wbps18_nonself/genome/adhesome_summary.csv",
+      "bytes": 2385,
+      "sha256": "f0fff5c0e6f04c95ddcb7a1922a02c1cdec8cc6c40fe612d08f0ff3f035fb769"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/genome/gff3_reconciliation/gene_level_adhesome_summary.csv",
+      "member": "data/analysis/wbps18_nonself/genome/gff3_reconciliation/gene_level_adhesome_summary.csv",
+      "bytes": 1293,
+      "sha256": "c3f5687d6572c4a42a8e4f8026d04d90ebba9045e701feca2cab6c4fa744b257"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/genome/gff3_reconciliation/interval_gene_reconciliation.csv",
+      "member": "data/analysis/wbps18_nonself/genome/gff3_reconciliation/interval_gene_reconciliation.csv",
+      "bytes": 906926,
+      "sha256": "269f672f94198e70f9508e5aff88f861a35784646e6eaaf4072fb4c517c0f958"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/genome/loci/loci.csv",
+      "member": "data/analysis/wbps18_nonself/genome/loci/loci.csv",
+      "bytes": 1431698,
+      "sha256": "f1ffc11b15ca382b3c9552c7c7b136a1e27d0c5cb80c5e10682f8038ee842037"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/genome/loci/loci_summary.csv",
+      "member": "data/analysis/wbps18_nonself/genome/loci/loci_summary.csv",
+      "bytes": 1739,
+      "sha256": "847f9b97d6f2f055c75510d6958cd88eb95856334d83db253b1800fad2684615"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/transcriptome/adhesome_summary.csv",
+      "member": "data/analysis/wbps18_nonself/transcriptome/adhesome_summary.csv",
+      "bytes": 2407,
+      "sha256": "af471f5bca09134f37292c6e445aedeee32fc3a2e74e48713983c328ff58e59e"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/transcriptome/loci/loci.csv",
+      "member": "data/analysis/wbps18_nonself/transcriptome/loci/loci.csv",
+      "bytes": 880385,
+      "sha256": "e25d34dce5b8240b06510b333ff26e35d26324336567876513942dcf23d22927"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/transcriptome/loci/loci_summary.csv",
+      "member": "data/analysis/wbps18_nonself/transcriptome/loci/loci_summary.csv",
+      "bytes": 1753,
+      "sha256": "86d84c5870fdba3e49dc36969108be10e79979f092b63309fd2f3af721925d3c"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/transcriptome_strict_70/adhesome_summary.csv",
+      "member": "data/analysis/wbps18_nonself/transcriptome_strict_70/adhesome_summary.csv",
+      "bytes": 2170,
+      "sha256": "c5d1f37c72beb5dd79ee679da0e80512167b2efb701ca7f1ff265eee837226a8"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/transcriptome_strict_70/loci/loci.csv",
+      "member": "data/analysis/wbps18_nonself/transcriptome_strict_70/loci/loci.csv",
+      "bytes": 117235,
+      "sha256": "100a8251fdea659e7dded634ea7ca43b2da6a025b6003062d87161de86689297"
+    },
+    {
+      "path": "data/analysis/wbps18_nonself/transcriptome_strict_70/loci/loci_summary.csv",
+      "member": "data/analysis/wbps18_nonself/transcriptome_strict_70/loci/loci_summary.csv",
+      "bytes": 1562,
+      "sha256": "2bd99d347ae9dfb3b60c87c6d9bdd24801949f628f350b132c4e55bba89bf8e8"
+    },
+    {
+      "path": "data/analysis/wbps18_transcript_record_check.json",
+      "member": "data/analysis/wbps18_transcript_record_check.json",
+      "bytes": 683,
+      "sha256": "59c1262faac4c2a7b96077dc1be28a8fdbfadc55709c7becfcdb67c4ccbe9312"
+    },
+    {
+      "path": "data/raw/blast_xml/wbps18_proteome_nonself_blastp.xml.manifest.json",
+      "member": "data/raw/blast_xml/wbps18_proteome_nonself_blastp.xml.manifest.json",
+      "bytes": 526,
+      "sha256": "442209a2a00beb08e057a0db6e1a82f98788271c0ff10d714024887763c2be62"
+    },
+    {
+      "path": "data/raw/proteomics/navarrete_perea_2017_S2_Data.xlsx",
+      "member": "data/raw/proteomics/navarrete_perea_2017_S2_Data.xlsx",
+      "bytes": 662447,
+      "sha256": "af0094d4c410fe5693853aec818c1c9281756679bf44cf4b44c10f82491cd0af"
+    },
+    {
+      "path": "data/raw/reference_library_table2_inclusive.csv",
+      "member": "data/raw/reference_library_table2_inclusive.csv",
+      "bytes": 478,
+      "sha256": "ad4039980d49b218b49549bb267ef9d3b01e4e3fab8ecaa42ebe946874fffff1"
+    },
+    {
+      "path": "data/raw/reference_library_table2_nonself.csv",
+      "member": "data/raw/reference_library_table2_nonself.csv",
+      "bytes": 478,
+      "sha256": "d025077a8adfe63a3fc696c7ca0e3c0e776d4f76576656d3d72fa5c2edb5b3a2"
+    },
+    {
+      "path": "data/raw/uniprot/uniprot_adhesin_2026_04_inclusive_raw.fasta.sha256",
+      "member": "data/raw/uniprot/uniprot_adhesin_2026_04_inclusive_raw.fasta.sha256",
+      "bytes": 127,
+      "sha256": "35dcbc474d88199e4a32471ed82b97c0a12bb4dfbf45512434ce3980faef8011"
+    }
+  ]
+}

@@ -1,40 +1,95 @@
-Section,Model_Name,Outcome,Cohort,Predictor,Beta,SE_HC3,T_Stat,P_Value,CI95_Lower,CI95_Upper,N,DF_Resid,R2,Adj_R2,Dropped_Predictors,Exclusion_Rule,Genes_Retained,Genes_Pct_Retained,Total_Adhesome_Genes,Total_Adhesome_HSPs,Total_Adhesome_HSPs_Pct_Reduction,Tier1_Surface_Adhesin_Genes,Target_Family_Genes,Target_Family_Genes_Pct_Reduction,Target_Family_HSPs,Target_Family_HSPs_Pct_Reduction,Target_Family_HSPs_Pct_Reduction_CI95_Low,Target_Family_HSPs_Pct_Reduction_CI95_High,Target_Family_Intervals,Target_Family_Intervals_Pct_Reduction,Query_Group,Proteins,All_Library_HSPs,Regex_Fibronectin_HSPs,Denominator,Reference_HSPs,Share_Pct
-S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,Intercept,-1.198546,0.079714,-15.035604,1.2033753892417936e-50,-1.354798,-1.042294,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,log1p(Protein_Length_aa),0.308848,0.019436,15.890364,2.666938213274843e-56,0.27075,0.346946,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,log1p(Exon_Count),-0.004803,0.027919,-0.172021,0.8634240046425513,-0.059528,0.049923,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,log1p(Total_FNIII_Ig_Repeats),1.771559,0.257932,6.868321,6.807613685795031e-12,1.265972,2.277146,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,1.473033,0.708476,2.079156,0.037623616386495445,0.084309,2.861757,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,Is_Tier1_Surface_Adhesin,2.535505,0.247606,10.240096,1.6427515175730251e-24,2.050159,3.020851,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,Intercept,0.093542,0.267162,0.350132,0.7262627903990924,-0.430282,0.617365,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,log1p(Protein_Length_aa),0.412175,0.055448,7.433492,1.3468624858049878e-13,0.303458,0.520893,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,log1p(Exon_Count),-0.247656,0.063147,-3.921909,8.967386203009957e-05,-0.371468,-0.123844,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,log1p(Total_FNIII_Ig_Repeats),0.892254,0.215844,4.133797,3.6587633750398345e-05,0.46905,1.315459,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,1.752873,0.54695,3.204815,0.0013646379687585989,0.68047,2.825276,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,Is_Tier1_Surface_Adhesin,1.522482,0.217097,7.012897,2.8299217799390445e-12,1.09682,1.948145,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,Intercept,0.271723,0.466049,0.583035,0.5600950822146455,-0.643617,1.187063,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,log1p(Protein_Length_aa),0.221293,0.093866,2.357551,0.01872536162325571,0.036937,0.40565,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,log1p(Exon_Count),-0.03304,0.097503,-0.338857,0.73483965050369,-0.22454,0.158461,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,log1p(Total_FNIII_Ig_Repeats),0.839685,0.199072,4.218,2.857313367654274e-05,0.4487,1.230671,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,-1.631072,0.433824,-3.759751,0.0001872261523693534,-2.48312,-0.779023,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,Is_Tier1_Surface_Adhesin,-0.117379,0.289153,-0.40594,0.684935755444481,-0.685288,0.45053,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,Intercept,-0.466845,0.024244,-19.256437,1.9378732900151187e-81,-0.514367,-0.419324,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,log1p(Protein_Length_aa),0.105478,0.005185,20.343996,1.58564139735806e-90,0.095315,0.11564,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,log1p(Exon_Count),0.01044,0.007656,1.36364,0.1727058764571645,-0.004567,0.025448,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,log1p(Total_FNIII_Ig_Repeats),0.735358,0.084096,8.744228,2.5340924523656092e-18,0.570516,0.9002,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,0.376473,0.254182,1.481118,0.13860066144034067,-0.121763,0.874709,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,Is_Tier1_Surface_Adhesin,0.870293,0.095061,9.155126,6.276208986474411e-20,0.683959,1.056627,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,Intercept,0.133782,0.067879,1.9709,0.04887100978356742,0.000663,0.266902,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,log1p(Protein_Length_aa),0.067716,0.012236,5.533979,3.5357423970193996e-08,0.043719,0.091713,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,log1p(Exon_Count),0.21374,0.015179,14.081688,4.872173839038493e-43,0.183973,0.243508,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,log1p(Total_FNIII_Ig_Repeats),0.281279,0.059891,4.696491,2.8238681212011073e-06,0.163824,0.398733,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,0.414149,0.174515,2.373145,0.017729987631415468,0.071902,0.756396,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,
-S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,Is_Tier1_Surface_Adhesin,0.449981,0.069813,6.445527,1.4350791281717513e-10,0.313069,0.586894,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,
-S7b_Bootstrap,,,All_Genes,,,,,,,,,,,,,None (full WBPS18 gene set),12356.0,100.0,2806.0,115154.0,0.0,87.0,589.0,0.0,11006.0,0.0,0.0,0.0,587.0,0.0,,,,,,,
-S7b_Bootstrap,,,Excl_Sarcomeric_Signaling_Tier2,,,,,,,,,,,,,Exclude Evidence_Tier == Tier2_Sarcomeric_Signaling_FNIII_Ig,12337.0,99.8462,2787.0,114927.0,0.1971,87.0,579.0,1.6978,10941.0,0.5906,0.1113,1.3839,489.0,16.6951,,,,,,,
-S7b_Bootstrap,,,Excl_High_Repeats_GE5,,,,,,,,,,,,,Exclude Total_FNIII_Ig_Repeats >= 5,12340.0,99.8705,2790.0,114899.0,0.2214,84.0,580.0,1.528,10946.0,0.5452,0.0991,1.316,510.0,13.1175,,,,,,,
-S7b_Bootstrap,,,Excl_Top1Pct_Longest,,,,,,,,,,,,,Exclude top 1% longest genes (Protein_Length_aa > 2207.4 aa),12232.0,98.9964,2744.0,104974.0,8.8403,84.0,580.0,1.528,10100.0,8.2319,0.1564,22.0904,531.0,9.54,,,,,,,
-S7b_Bootstrap,,,Excl_Top5Pct_Longest,,,,,,,,,,,,,Exclude top 5% longest genes (Protein_Length_aa > 1167.2 aa),11738.0,94.9984,2521.0,67026.0,41.7945,64.0,534.0,9.3379,6211.0,43.5671,18.907,59.9703,415.0,29.3015,,,,,,,
-S7c_Fibronectin_Hitchhiking,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,No FNIII or Ig domain,516.0,45452.0,9508.0,All Fibronectin HSPs,11006.0,86.4
-S7c_Fibronectin_Hitchhiking,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats (including hits to FANK1),35.0,8207.0,5804.0,All Fibronectin HSPs,11006.0,52.7
-S7c_Fibronectin_Hitchhiking,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"Ankyrin repeats and length >1,167.2 aa",7.0,4835.0,3716.0,Fibronectin HSPs removed with longest 5%,4795.0,77.5
-S7c_Fibronectin_Hitchhiking,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,19.0,23227.0,65.0,All library HSPs in this tier,23227.0,0.3
+Section,Model_Name,Outcome,Cohort,Predictor,Beta,SE_HC3,T_Stat,P_Value,CI95_Lower,CI95_Upper,N,DF_Resid,R2,Adj_R2,Dropped_Predictors,Exclusion_Rule,Genes_Retained,Genes_Pct_Retained,Total_Adhesome_Genes,Total_Adhesome_HSPs,Total_Adhesome_HSPs_Pct_Reduction,Tier1_Surface_Adhesin_Genes,Target_Family_Genes,Target_Family_Genes_Pct_Reduction,Target_Family_HSPs,Target_Family_HSPs_Pct_Reduction,Target_Family_HSPs_Pct_Reduction_CI95_Low,Target_Family_HSPs_Pct_Reduction_CI95_High,Target_Family_Intervals,Target_Family_Intervals_Pct_Reduction,Query_Group,Proteins,All_Library_HSPs,Regex_Fibronectin_HSPs,Denominator,Reference_HSPs,Share_Pct,Fibronectin_Labeled_HSPs,Any_Ankyrin_Overlap,Q1_Fraction_Among_Overlaps,Median_Fraction_Among_Overlaps,Q3_Fraction_Among_Overlaps,HSPs_GE50pct,HSPs_GE90pct,Protein_ID,Homology_HSP_Count,Reported_Targets,Fibronectin_HSPs_With_Ankyrin_In_Title,At_500_Target_Limit
+S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,Intercept,-1.198546,0.079714,-15.035604,1.2033753892417936e-50,-1.354798,-1.042294,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,log1p(Protein_Length_aa),0.308848,0.019436,15.890364,2.666938213274843e-56,0.27075,0.346946,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,log1p(Exon_Count),-0.004803,0.027919,-0.172021,0.8634240046425513,-0.059528,0.049923,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,log1p(Total_FNIII_Ig_Repeats),1.771559,0.257932,6.868321,6.807613685795031e-12,1.265972,2.277146,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,1.473033,0.708476,2.079156,0.037623616386495445,0.084309,2.861757,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Homology_HSP,log1p(Homology_HSP_Count),All_Genes,Is_Tier1_Surface_Adhesin,2.535505,0.247606,10.240096,1.6427515175730251e-24,2.050159,3.020851,12356.0,12350.0,0.125054,0.124699,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,Intercept,0.093542,0.267162,0.350132,0.7262627903990924,-0.430282,0.617365,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,log1p(Protein_Length_aa),0.412175,0.055448,7.433492,1.3468624858049878e-13,0.303458,0.520893,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,log1p(Exon_Count),-0.247656,0.063147,-3.921909,8.967386203009957e-05,-0.371468,-0.123844,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,log1p(Total_FNIII_Ig_Repeats),0.892254,0.215844,4.133797,3.6587633750398345e-05,0.46905,1.315459,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,1.752873,0.54695,3.204815,0.0013646379687585989,0.68047,2.825276,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Homology_Positive_HSP,log1p(Homology_HSP_Count),Homology_Positive_Genes,Is_Tier1_Surface_Adhesin,1.522482,0.217097,7.012897,2.8299217799390445e-12,1.09682,1.948145,3241.0,3235.0,0.08464,0.083225,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,Intercept,0.271723,0.466049,0.583035,0.5600950822146455,-0.643617,1.187063,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,log1p(Protein_Length_aa),0.221293,0.093866,2.357551,0.01872536162325571,0.036937,0.40565,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,log1p(Exon_Count),-0.03304,0.097503,-0.338857,0.73483965050369,-0.22454,0.158461,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,log1p(Total_FNIII_Ig_Repeats),0.839685,0.199072,4.218,2.857313367654274e-05,0.4487,1.230671,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,-1.631072,0.433824,-3.759751,0.0001872261523693534,-2.48312,-0.779023,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Target_Family_HSP,log1p(Target_Family_HSP_Count),Target_Family_Genes,Is_Tier1_Surface_Adhesin,-0.117379,0.289153,-0.40594,0.684935755444481,-0.685288,0.45053,589.0,583.0,0.064721,0.0567,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,Intercept,-0.466845,0.024244,-19.256437,1.9378732900151187e-81,-0.514367,-0.419324,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,log1p(Protein_Length_aa),0.105478,0.005185,20.343996,1.58564139735806e-90,0.095315,0.11564,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,log1p(Exon_Count),0.01044,0.007656,1.36364,0.1727058764571645,-0.004567,0.025448,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,log1p(Total_FNIII_Ig_Repeats),0.735358,0.084096,8.744228,2.5340924523656092e-18,0.570516,0.9002,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,0.376473,0.254182,1.481118,0.13860066144034067,-0.121763,0.874709,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,All_Genes_Intervals,log1p(Intervals_Per_Gene),All_Genes,Is_Tier1_Surface_Adhesin,0.870293,0.095061,9.155126,6.276208986474411e-20,0.683959,1.056627,12356.0,12350.0,0.177825,0.177492,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,Intercept,0.133782,0.067879,1.9709,0.04887100978356742,0.000663,0.266902,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,log1p(Protein_Length_aa),0.067716,0.012236,5.533979,3.5357423970193996e-08,0.043719,0.091713,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,log1p(Exon_Count),0.21374,0.015179,14.081688,4.872173839038493e-43,0.183973,0.243508,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,log1p(Total_FNIII_Ig_Repeats),0.281279,0.059891,4.696491,2.8238681212011073e-06,0.163824,0.398733,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,Is_Sarcomeric_Signaling_FNIII_Ig,0.414149,0.174515,2.373145,0.017729987631415468,0.071902,0.756396,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7a_HC3,Interval_Positive_Intervals,log1p(Intervals_Per_Gene),Interval_Positive_Genes,Is_Tier1_Surface_Adhesin,0.449981,0.069813,6.445527,1.4350791281717513e-10,0.313069,0.586894,2036.0,2030.0,0.335627,0.333991,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+S7b_Bootstrap,,,All_Genes,,,,,,,,,,,,,None (full WBPS18 gene set),12356.0,100.0,2806.0,115154.0,0.0,87.0,589.0,0.0,11006.0,0.0,0.0,0.0,587.0,0.0,,,,,,,,,,,,,,,,,,,
+S7b_Bootstrap,,,Excl_Sarcomeric_Signaling_Tier2,,,,,,,,,,,,,Exclude Evidence_Tier == Tier2_Sarcomeric_Signaling_FNIII_Ig,12337.0,99.8462,2787.0,114927.0,0.1971,87.0,579.0,1.6978,10941.0,0.5906,0.1113,1.3839,489.0,16.6951,,,,,,,,,,,,,,,,,,,
+S7b_Bootstrap,,,Excl_High_Repeats_GE5,,,,,,,,,,,,,Exclude Total_FNIII_Ig_Repeats >= 5,12340.0,99.8705,2790.0,114899.0,0.2214,84.0,580.0,1.528,10946.0,0.5452,0.0991,1.316,510.0,13.1175,,,,,,,,,,,,,,,,,,,
+S7b_Bootstrap,,,Excl_Top1Pct_Longest,,,,,,,,,,,,,Exclude top 1% longest genes (Protein_Length_aa > 2207.4 aa),12232.0,98.9964,2744.0,104974.0,8.8403,84.0,580.0,1.528,10100.0,8.2319,0.1564,22.0904,531.0,9.54,,,,,,,,,,,,,,,,,,,
+S7b_Bootstrap,,,Excl_Top5Pct_Longest,,,,,,,,,,,,,Exclude top 5% longest genes (Protein_Length_aa > 1167.2 aa),11738.0,94.9984,2521.0,67026.0,41.7945,64.0,534.0,9.3379,6211.0,43.5671,18.907,59.9703,415.0,29.3015,,,,,,,,,,,,,,,,,,,
+S7c_Fibronectin_Hitchhiking,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,No FNIII or Ig domain,516.0,45452.0,9508.0,All Fibronectin HSPs,11006.0,86.4,,,,,,,,,,,,
+S7c_Fibronectin_Hitchhiking,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats (including hits to FANK1),35.0,8207.0,5804.0,All Fibronectin HSPs,11006.0,52.7,,,,,,,,,,,,
+S7c_Fibronectin_Hitchhiking,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"Ankyrin repeats and length >1,167.2 aa",7.0,4835.0,3716.0,Fibronectin HSPs removed with longest 5%,4795.0,77.5,,,,,,,,,,,,
+S7c_Fibronectin_Hitchhiking,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,19.0,23227.0,65.0,All library HSPs in this tier,23227.0,0.3,,,,,,,,,,,,
+S7d_Ankyrin,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11006.0,5804.0,0.9428571428571428,0.9773755656108597,1.0,5801.0,4862.0,,,,,
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,25.0,,,,,,,TsM_000041800,32.0,382.0,10.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,2.0,,,,,,,TsM_000045100,18.0,116.0,0.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,515.0,,,,,,,TsM_000046100,547.0,500.0,383.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,404.0,,,,,,,TsM_000065200,545.0,500.0,285.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,852.0,,,,,,,TsM_000098600,928.0,500.0,609.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,116.0,,,,,,,TsM_000230400,155.0,500.0,97.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,13.0,,,,,,,TsM_000249300,66.0,500.0,3.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,34.0,,,,,,,TsM_000281000,142.0,500.0,21.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,989.0,,,,,,,TsM_000293400,1326.0,500.0,720.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,112.0,,,,,,,TsM_000329700,147.0,500.0,72.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,149.0,,,,,,,TsM_000376100,428.0,500.0,112.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,72.0,,,,,,,TsM_000385600,73.0,364.0,59.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,4.0,,,,,,,TsM_000391400,5.0,261.0,2.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,22.0,,,,,,,TsM_000477000,24.0,186.0,17.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,270.0,,,,,,,TsM_000512400,290.0,500.0,183.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,47.0,,,,,,,TsM_000523300,53.0,445.0,38.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,2.0,,,,,,,TsM_000564200,17.0,500.0,1.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,8.0,,,,,,,TsM_000587700,9.0,217.0,6.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,6.0,,,,,,,TsM_000596300,14.0,254.0,0.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,81.0,,,,,,,TsM_000660500,290.0,500.0,62.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,84.0,,,,,,,TsM_000661400,119.0,500.0,60.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,25.0,,,,,,,TsM_000678400,49.0,480.0,12.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,1.0,,,,,,,TsM_000693300,2.0,68.0,1.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,12.0,,,,,,,TsM_000696100,27.0,398.0,5.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,22.0,,,,,,,TsM_000728600,28.0,296.0,16.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,60.0,,,,,,,TsM_000747600,63.0,327.0,52.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,535.0,,,,,,,TsM_000881400,872.0,500.0,404.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,223.0,,,,,,,TsM_000885200,479.0,500.0,165.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,671.0,,,,,,,TsM_000952800,915.0,500.0,521.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,141.0,,,,,,,TsM_001014800,181.0,500.0,99.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,4.0,,,,,,,TsM_001039200,4.0,174.0,3.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,45.0,,,,,,,TsM_001084400,54.0,313.0,31.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,2.0,,,,,,,TsM_001129700,2.0,67.0,1.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,115.0,,,,,,,TsM_001143800,148.0,500.0,94.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Ankyrin repeats,,,,,,,141.0,,,,,,,TsM_001222300,155.0,386.0,99.0,False
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_000126800,765.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,9.0,,,,,,,TsM_000258700,124.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,1.0,,,,,,,TsM_000312700,537.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_000418900,498.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,28.0,,,,,,,TsM_000517600,2696.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,11.0,,,,,,,TsM_000521200,6507.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_000591200,493.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_000591300,1047.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_000641300,19.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,1.0,,,,,,,TsM_000756100,60.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_000756300,8749.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,2.0,,,,,,,TsM_000929600,309.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_000995000,633.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,7.0,,,,,,,TsM_001003300,60.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,4.0,,,,,,,TsM_001007400,321.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_001064100,24.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,0.0,,,,,,,TsM_001064300,68.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,1.0,,,,,,,TsM_001081500,139.0,500.0,0.0,True
+S7e_Query_Audit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Tier 2 sarcomeric/signaling,,,,,,,1.0,,,,,,,TsM_001108400,178.0,500.0,0.0,True

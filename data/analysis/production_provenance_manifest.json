@@ -303,9 +303,17 @@
     },
     {
       "path": "figures/figures_manifest.json",
+      "sha256": "527ed5b39622d6ef3c987ea04a6088b05011be789a715535f909126d098b0b40",
+      "size_bytes": 9770
+    }
+  ],
+  "updated_utc": "2026-12-22T10:34:14.194832+00:00",
+  "original_publication": {
+    "production_manifest_sha256": "785b3eb6d811f7aec3f9b31d848991913b6f9036923eb50efd92ddfc30998f7b",
+    "figure_manifest": {
+      "path": "figures/figures_manifest.json",
       "sha256": "639ba53b3fa1b49c16235878ed97837c7f754de6a05baacda633e961067c461a",
       "size_bytes": 9825
     }
-  ],
-  "updated_utc": "2026-12-22T10:34:14.194832+00:00"
+  }
 }

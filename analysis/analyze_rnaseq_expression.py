@@ -737,21 +737,50 @@ def _assemble_deseq2_result_table(
     return merged
 
 
-def _build_deseq2_normfactors_r_block(counts_var: str, efflen_csv: Path) -> str:
-    """Return R code computing exact Soneson/Love EffectiveLength normalizationFactors."""
+def _build_deseq2_fit_r_block(counts_var: str, efflen_csv: Path) -> str:
+    """Use the same normalization, fit and provenance record for both R wrappers."""
     return f"""efflen_df <- read.csv("{efflen_csv}", row.names=1, check.names=FALSE)
 effLen <- as.matrix(efflen_df[rownames({counts_var}), colnames({counts_var}), drop=FALSE])
 effLen[is.na(effLen) | effLen <= 0] <- 1.0
 normMat <- effLen / exp(rowMeans(log(effLen)))
 normCts <- {counts_var} / normMat
+size_factor_method <- "default"
 effLib <- tryCatch(
   DESeq2::estimateSizeFactorsForMatrix(normCts),
-  error = function(e) DESeq2::estimateSizeFactorsForMatrix(normCts, type="poscounts")
+  error = function(e) {{
+    size_factor_method <<- "poscounts_fallback"
+    DESeq2::estimateSizeFactorsForMatrix(normCts, type="poscounts")
+  }}
 )
 normFactors <- sweep(normMat, 2, effLib, "*")
 normFactors <- normFactors / exp(rowMeans(log(normFactors)))
 DESeq2::normalizationFactors(dds) <- normFactors
+dispersion_fit <- "standard"
+dds <- tryCatch(
+  DESeq2::DESeq(dds, quiet=TRUE),
+  error = function(e) {{
+    dispersion_fit <<- "gene_wise_fallback"
+    dds2 <- DESeq2::estimateDispersionsGeneEst(dds)
+    DESeq2::dispersions(dds2) <- S4Vectors::mcols(dds2)$dispGeneEst
+    DESeq2::nbinomWaldTest(dds2, quiet=TRUE)
+  }}
+)
+writeLines(c(size_factor_method, dispersion_fit), fit_record)
 """
+
+
+def _read_deseq2_fit(path: Path) -> dict[str, str]:
+    """Require an explicit R record, including when the count filter leaves no genes."""
+    fields = path.read_text(encoding="utf-8").splitlines()
+    if fields == ["not_fitted_no_genes"]:
+        return {"size_factor_method": fields[0], "dispersion_fit": fields[0]}
+    if (
+        len(fields) != 2
+        or fields[0] not in {"default", "poscounts_fallback"}
+        or fields[1] not in {"standard", "gene_wise_fallback"}
+    ):
+        raise ValueError(f"Invalid DESeq2 fit record: {fields!r}")
+    return {"size_factor_method": fields[0], "dispersion_fit": fields[1]}
 
 
 def run_within_study_de_deseq2(
@@ -829,15 +858,17 @@ def run_within_study_de_deseq2(
         pd.DataFrame(col_rows).set_index("sample").loc[sample_ids].to_csv(coldata_csv)
 
         design_formula = "~ pair_id + condition" if is_paired else "~ condition"
-        norm_block = _build_deseq2_normfactors_r_block("counts_mat", efflen_csv)
+        fit_record = tmp_dir / "deseq2_fit.txt"
         r_file.write_text(
             f"""suppressPackageStartupMessages(library(DESeq2))
+fit_record <- "{fit_record}"
 counts_raw <- as.matrix(read.csv("{counts_csv}", row.names=1, check.names=FALSE))
 coldata <- read.csv("{coldata_csv}", row.names=1, check.names=FALSE)
 coldata$condition <- factor(coldata$condition, levels=c("control", "case"))
 if ("pair_id" %in% colnames(coldata)) coldata$pair_id <- factor(coldata$pair_id)
 keep <- rowSums(counts_raw) >= {int(round(min_total_counts))}
 if (sum(keep) == 0) {{
+  writeLines("not_fitted_no_genes", fit_record)
   empty_res <- data.frame(Gene_ID=character(0), log2FoldChange=numeric(0), stat=numeric(0), pvalue=numeric(0), padj=numeric(0))
   write.csv(empty_res, "{out_csv}", row.names=FALSE)
   empty_nc <- as.data.frame(counts_raw[0, , drop=FALSE])
@@ -847,15 +878,7 @@ if (sum(keep) == 0) {{
 }}
 counts_mat <- counts_raw[keep, , drop=FALSE]
 dds <- DESeq2::DESeqDataSetFromMatrix(countData=counts_mat, colData=coldata, design={design_formula})
-{norm_block}
-dds <- tryCatch(
-  DESeq2::DESeq(dds, quiet=TRUE),
-  error = function(e) {{
-    dds2 <- DESeq2::estimateDispersionsGeneEst(dds)
-    DESeq2::dispersions(dds2) <- S4Vectors::mcols(dds2)$dispGeneEst
-    DESeq2::nbinomWaldTest(dds2, quiet=TRUE)
-  }}
-)
+{_build_deseq2_fit_r_block("counts_mat", efflen_csv)}
 res <- as.data.frame(DESeq2::results(dds, contrast=c("condition", "case", "control"), alpha={float(fdr_threshold)}))
 res$Gene_ID <- rownames(res)
 write.csv(res, "{out_csv}", row.names=FALSE)
@@ -870,8 +893,9 @@ write.csv(nc, "{norm_csv}", row.names=FALSE)
             raise RuntimeError(f"DESeq2 Rscript failed (exit {proc.returncode}):\n{proc.stderr}")
         res_df = pd.read_csv(out_csv)
         norm_df = pd.read_csv(norm_csv).set_index("Gene_ID")
+        fit_info = _read_deseq2_fit(fit_record)
 
-    return _assemble_deseq2_result_table(
+    result = _assemble_deseq2_result_table(
         counts_df=counts_df,
         tpm_df=tpm_df,
         norm_counts_df=norm_df,
@@ -886,6 +910,8 @@ write.csv(nc, "{norm_csv}", row.names=FALSE)
         lfc_threshold=lfc_threshold,
         fdr_threshold=fdr_threshold,
     )
+    result.attrs["deseq2_fit"] = fit_info
+    return result
 
 
 def run_within_study_de_deseq2_study_model(
@@ -976,14 +1002,16 @@ write.csv(res_{idx}, "{out_csv}", row.names=FALSE)
         empty_blocks = "\n".join(
             f'write.csv(empty_res, "{p}", row.names=FALSE)' for p in contrast_out_paths.values()
         )
-        norm_block = _build_deseq2_normfactors_r_block("counts_mat", efflen_csv)
+        fit_record = tmp_dir / "deseq2_fit.txt"
         r_file.write_text(
             f"""suppressPackageStartupMessages(library(DESeq2))
+fit_record <- "{fit_record}"
 counts_raw <- as.matrix(read.csv("{counts_csv}", row.names=1, check.names=FALSE))
 coldata <- read.csv("{coldata_csv}", row.names=1, check.names=FALSE)
 coldata$condition <- factor(coldata$condition)
 keep <- rowSums(counts_raw) >= {int(round(min_total_counts))}
 if (sum(keep) == 0) {{
+  writeLines("not_fitted_no_genes", fit_record)
   empty_res <- data.frame(Gene_ID=character(0), log2FoldChange=numeric(0), stat=numeric(0), pvalue=numeric(0), padj=numeric(0))
   {empty_blocks}
   empty_nc <- as.data.frame(counts_raw[0, , drop=FALSE])
@@ -993,15 +1021,7 @@ if (sum(keep) == 0) {{
 }}
 counts_mat <- counts_raw[keep, , drop=FALSE]
 dds <- DESeq2::DESeqDataSetFromMatrix(countData=counts_mat, colData=coldata, design=~ condition)
-{norm_block}
-dds <- tryCatch(
-  DESeq2::DESeq(dds, quiet=TRUE),
-  error = function(e) {{
-    dds2 <- DESeq2::estimateDispersionsGeneEst(dds)
-    DESeq2::dispersions(dds2) <- S4Vectors::mcols(dds2)$dispGeneEst
-    DESeq2::nbinomWaldTest(dds2, quiet=TRUE)
-  }}
-)
+{_build_deseq2_fit_r_block("counts_mat", efflen_csv)}
 nc <- as.data.frame(DESeq2::counts(dds, normalized=TRUE))
 nc$Gene_ID <- rownames(nc)
 write.csv(nc, "{norm_csv}", row.names=FALSE)
@@ -1015,6 +1035,7 @@ write.csv(nc, "{norm_csv}", row.names=FALSE)
                 f"Shared-dispersion DESeq2 Rscript failed for {bioproject} (exit {proc.returncode}):\n{proc.stderr}"
             )
         norm_df = pd.read_csv(norm_csv).set_index("Gene_ID")
+        fit_info = _read_deseq2_fit(fit_record)
 
         results_map: dict[str, pd.DataFrame] = {}
         for contrast in contrasts:
@@ -1037,9 +1058,11 @@ write.csv(nc, "{norm_csv}", row.names=FALSE)
                 lfc_threshold=lfc_threshold,
                 fdr_threshold=fdr_threshold,
             )
+            results_map[c_name].attrs["deseq2_fit"] = fit_info
 
     model_info = {
         "design": "~ condition",
+        "deseq2_fit": fit_info,
         "n_runs_in_shared_model": len(sample_ids),
         "n_conditions_in_shared_model": len(conditions),
         "conditions": conditions,
@@ -1780,6 +1803,9 @@ def run_rnaseq_analysis(
                     fdr_threshold=fdr_threshold,
                 )
 
+            # Capture fit metadata before any catalog merge drops DataFrame attrs.
+            fit_info = de_df.attrs["deseq2_fit"] if active_engine == "deseq2" else None
+
             # Pairing sensitivity analysis for small paired contrasts (n_pairs <= 4)
             pairing_sens_file: str | None = None
             pairing_sens_summary: dict[str, Any] | None = None
@@ -1840,6 +1866,8 @@ def run_rnaseq_analysis(
                 "n_up": int((de_df["DE_Status"] == "Up").sum()),
                 "n_down": int((de_df["DE_Status"] == "Down").sum()),
             }
+            if fit_info is not None:
+                contrast_entry["deseq2_fit"] = fit_info
             if pairing_sens_file is not None and pairing_sens_summary is not None:
                 contrast_entry["pairing_sensitivity_file"] = pairing_sens_file
                 contrast_entry["pairing_sensitivity_summary"] = pairing_sens_summary

@@ -1,3 +1,4 @@
+# Demo and test environment. For the manuscript use the publication extra in pyproject.toml.
 name: taenia-solium-adhesome
 channels:
   - conda-forge

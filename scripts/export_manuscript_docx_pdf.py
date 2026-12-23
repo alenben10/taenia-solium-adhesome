@@ -29,10 +29,12 @@ from docx.shared import Inches, Mm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "manuscript"
-BIN = Path(os.getenv("ADHESOME_PDF_BIN", "/home/berg/anaconda3/envs/adhesome-pdf/bin"))
+BIN = Path(
+    os.getenv("ADHESOME_PDF_BIN", Path.home() / "anaconda3/envs/adhesome-pdf/bin")
+)
 NAVY, STEEL, TINT, INK = "1B365D", "334E68", "F4F7FA", "1A202C"
 SERIF, SANS, MONO = "Liberation Serif", "Liberation Sans", "Liberation Mono"
-RUNNING = "Resolving the Taenia solium adhesome"
+RUNNING = "The predicted adhesome of Taenia solium"
 INDEX = "Supplementary table index and legends"
 MARGIN = Inches(0.85)
 WIDTH = (Mm(210) - 2 * MARGIN) / Pt(1)
@@ -64,7 +66,7 @@ STYLES = {
     "summary": Style(),
     "abstract": Style(after=8),
     "item": Style(),
-    "reference": Style(9.5),
+    "reference": Style(9.5, after=3.5, pitch=1.24),
     "note": Style(9, before=5, after=3),
     "table_legend": Style(before=5),
     "caption": Style(11, SANS, NAVY, True, 5, 4, True),
@@ -76,8 +78,8 @@ STYLES = {
 # Percentages follow the actual Markdown schemas, including all eight Table 3 fields.
 COLUMNS = {
     4: (22, 25, 10, 43),
-    5: (16, 18, 20, 21, 25),
-    8: (16, 25, 9, 11, 10, 9, 13, 7),
+    5: (17, 26, 13, 18, 26),
+    8: (15, 21, 8, 7, 9, 17, 13, 10),
     3: (12, 73, 15),
 }
 
@@ -218,7 +220,8 @@ def parse_blocks(path, main_title):
                         "Author Summary",
                         "Main Tables",
                         "Figure Legends",
-                        "Supplementary Figure S1 legend",
+                        "Supplementary Figures",
+                        "References",
                         INDEX,
                     )
                 elif p.text.startswith("Figure "):
@@ -226,9 +229,9 @@ def parse_blocks(path, main_title):
                     if legend["type"] != "paragraph":
                         raise ValueError(f"Missing legend for {p.text}")
                     image = OUT / p.spans[0].url
-                    if not si and p.text.startswith("Figure S1."):
-                        image = None
-                    p.new_page = not si and not p.text.startswith("Figure 1.")
+                    # The caption URL is a source path, not an external link.
+                    p.spans = [replace(s, url="") for s in p.spans]
+                    p.new_page = not p.text.startswith(("Figure 1.", "Figure S1."))
                     yield Figure(
                         replace(p, role="caption"),
                         Paragraph("legend", list(inline(legend["children"]))),
@@ -237,7 +240,9 @@ def parse_blocks(path, main_title):
                     continue
                 else:
                     p.role = "subsection"
-                    p.new_page = p.text.startswith(("Table 2.", "Table 3."))
+                    p.new_page = p.text.startswith(
+                        ("Table 2.", "Table 3.", "Culture and single-egg libraries")
+                    )
             elif not section and (not si or p.spans[0].url):
                 p.role = "front"
             elif section == "Abstract":
@@ -396,7 +401,7 @@ class Word:
         fmt.page_break_before = b.new_page
         fmt.space_before = Pt(st.before)
         fmt.space_after = Pt(st.after)
-        pitch = 1.26 if role == "body" else st.pitch
+        pitch = 1.23 if role == "body" else st.pitch
         fmt.line_spacing = Pt(st.size * pitch) if role != "equation" else 1.05
         if role == "metadata":
             border(p, "bottom")
@@ -602,7 +607,9 @@ class Typeset:
         legend = self.paragraph(b.caption) + self.paragraph(b.legend)
         if not b.image:
             return legend
-        path = quote("/" + b.image.resolve().relative_to(ROOT).as_posix())
+        path = quote(
+            "/" + b.image.with_suffix(".pdf").resolve().relative_to(ROOT).as_posix()
+        )
         # Measure the actual caption in the available width, leaving room for
         # the section heading above the first plate in each document.
         reserve = 55 if not b.caption.new_page else 22
@@ -619,8 +626,12 @@ class Typeset:
 ]
 """
 
-    def save(self, blocks, path):
+    def save(self, blocks, path, attachments=()):
         source = [self.preamble]
+        for file in attachments:
+            filename = quote(file.name)
+            src = quote("/" + file.relative_to(ROOT).as_posix())
+            source.append(f"#pdf.attach({filename}, read({src}, encoding: none))\n")
         for b in blocks:
             if isinstance(b, Table):
                 source.append(self.table(b))
@@ -651,6 +662,9 @@ class Typeset:
 def main():
     main_blocks = parse(OUT / "manuscript.md")
     supplement = parse(OUT / "supplementary_materials.md", main_blocks[1].spans)
+    tables = OUT / "supplementary_tables"
+    files = [tables / "Supplementary_Tables_S1_to_S10.xlsx"]
+    files.extend(tables / f"Table_S{n}.csv" for n in range(1, 11))
     with TemporaryDirectory() as tmp:
         for name, blocks in (
             ("Manuscript", main_blocks),
@@ -660,7 +674,9 @@ def main():
             typ, word = equations(blocks)
             title = blocks[1].text
             Word(title, word).save(blocks, base.with_suffix(".docx"))
-            Typeset(title, typ).save(blocks, base.with_suffix(".pdf"))
+            Typeset(title, typ).save(
+                blocks, base.with_suffix(".pdf"), files if blocks is supplement else ()
+            )
         for file in sorted(Path(tmp).iterdir()):
             shutil.copyfile(file, OUT / file.name)
 

@@ -7,8 +7,6 @@ are physical points measured from the top left of the final printed page.
 
 import hashlib
 import json
-import re
-import sys
 from pathlib import Path
 
 import matplotlib as mpl
@@ -17,33 +15,29 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 from PIL import Image
-from pypubfigs import friendly_pal, theme_simple
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from analysis.analyze_fniii_inflation import student_t_two_sided_pvalue
-from analysis.analyze_rnaseq_expression import run_within_study_de_python
-
 DATA = ROOT / "data/analysis"
 OUT = ROOT / "figures"
-WIDTH_IN = 183 / 25.4
+MM = 72 / 25.4
+WIDTH_IN = 170 / 25.4
 W = WIDTH_IN * 72
 DPI = 300
-# Locked manuscript key. Tier symbols encode identity, not significance.
-# In 5B only, hollow centers denote tests that did not pass BH correction.
-# Palette credit: Steenwyk & Rokas (2021), doi:10.1128/MRA.00871-21.
-ITO = friendly_pal("ito_seven")
-BLUE, _, OCHRE = friendly_pal("contrast_three")
-NAVY, WINE, GOLD = "#041840", "#993052", "#BD820E"  # Iris deep_three
-JADE = "#09695D"
-INK, GRAY, MID, LIGHT, PALE = "#17283B", "#46576A", "#889BAE", "#CFD9E3", "#EFF4F8"
-WHITE = "#FFFFFF"
+# Physical sizes and palette follow the companion v2 paper. Context is grey.
+INK, GRAY, MID, SOFT, LIGHT, PALE = (
+    "#1a1a1a",
+    "#4d4d4d",
+    "#808080",
+    "#b3b3b3",
+    "#d9d9d9",
+    "#ededed",
+)
+WHITE = "#ffffff"
+BLUE, ORANGE, PLUM, TEAL = "#1f5fbf", "#e4762c", "#80257b", "#03999f"
+OLIVE, LAVENDER, BRICK = "#516009", "#a67ef0", "#b3261e"
 T1, LINK, SARC, AMB, T3, NON = TIERS = [
     "Tier1_Surface_Secreted_Adhesin",
     "Tier2_Intracellular_Adhesome_Linker",
@@ -52,68 +46,53 @@ T1, LINK, SARC, AMB, T3, NON = TIERS = [
     "Tier3_Homology_Only_Unconfirmed",
     "Non_Adhesin",
 ]
-TC = dict(zip(TIERS, [ITO[0], NAVY, ITO[1], OCHRE, "#B4C3CF", "#E2E9EF"]))
-TM = dict(zip(TIERS, ["o", "s", "D", "^", "v", "h"]))
 TN = dict(
     zip(
         TIERS,
         [
-            "T1: Surface / secreted",
-            "T2: Intracellular linker",
-            "T2: Sarcomeric / signaling",
+            "Tier 1",
+            "Tier 2, linkers",
+            "Tier 2, sarcomeric / signaling",
             "Ambiguous / incomplete",
-            "T3: Homology only",
-            "Non-adhesin",
+            "Tier 3, homology only",
+            "Outside catalog",
         ],
     )
 )
-AC = dict(wbps18=NAVY, mexico=JADE, huancayo=WINE, puno_huancayo=GOLD)
-AM = dict(zip(AC, ["o", "s", "D", "^"]))
-AN = dict(zip(AC, ["WBPS18", "Mexico", "Huancayo", "Puno/Huancayo"]))
-PROJECTS = {
-    "PRJNA1108604": (JADE, "o"),
-    "PRJNA1218421": (BLUE, "s"),
-    "PRJNA733169": (WINE, "D"),
-}
-TOPO = dict(
-    Secreted="#253559",
-    Secreted_TM="#D6B35F",
-    Transmembrane="#528B87",
-    Intracellular="#CBD4DE",
-    Ambiguous=WINE,
+AN = dict(
+    wbps18="WBPS18",
+    mexico="Mexico",
+    huancayo="GCA_002082475.1",
+    puno_huancayo="Puno/Huancayo",
 )
-TOPO_MARK = dict(zip(TOPO, ["o", "s", "D", "^", "v"]))
-HEAT = LinearSegmentedColormap.from_list(
-    "expression", friendly_pal("cividis_eight")[::-1]
-)
-theme_simple(base_size=8)
 mpl.rcParams.update(
     {
-        "font.family": ["Liberation Sans", "DejaVu Sans"],
-        "figure.facecolor": "white",
-        "axes.facecolor": "white",
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Liberation Sans"],
         "font.size": 8,
         "text.color": INK,
-        "axes.labelsize": 9,
+        "text.hinting": "no_hinting",
+        "axes.labelsize": 8,
         "axes.labelcolor": INK,
+        "axes.labelpad": 2.5,
         "axes.spines.top": False,
         "axes.spines.right": False,
-        "axes.edgecolor": GRAY,
-        "axes.linewidth": 0.7,
+        "axes.edgecolor": INK,
+        "axes.linewidth": 0.5,
         "axes.axisbelow": True,
-        "grid.linestyle": "--",
-        "grid.alpha": 0.25,
-        "grid.linewidth": 0.55,
-        "grid.color": MID,
-        "xtick.color": GRAY,
-        "ytick.color": GRAY,
+        "xtick.color": INK,
+        "ytick.color": INK,
         "xtick.labelsize": 8,
         "ytick.labelsize": 8,
-        "xtick.major.width": 0.7,
-        "ytick.major.width": 0.7,
+        "xtick.major.width": 0.5,
+        "ytick.major.width": 0.5,
         "xtick.major.size": 2.5,
         "ytick.major.size": 2.5,
-        "legend.fontsize": 7.5,
+        "xtick.major.pad": 2,
+        "ytick.major.pad": 2,
+        "legend.fontsize": 8,
+        "legend.frameon": False,
+        "hatch.linewidth": 0.45,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
         "savefig.facecolor": "white",
@@ -122,7 +101,6 @@ mpl.rcParams.update(
 MASTER = "master_integrated_adhesome_catalog.csv"
 AUDIT = "assembly_audit_all_proteome/assembly_qc_summary.csv"
 CAL = "rnaseq_deseq2_cal10/"
-STRICT = "rnaseq_deseq2_strict30/"
 PAIR = "PRJNA1108604_scolex_vs_vesicular_wall_paired"
 SOURCES = set()
 MANIFEST = {}
@@ -152,25 +130,8 @@ def family(name):
     )
 
 
-def sci(value):
-    if value >= 0.001:
-        return f"{value:.3f}"
-    base, exp = f"{value:.1e}".split("e")
-    return (
-        base
-        + " × 10"
-        + str(int(exp)).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
-    )
-
-
 def scale(x, width, lo, hi):
     return lambda n: x + width * (n - lo) / (hi - lo)
-
-
-def correlation_pvalue(r, n):
-    """Two-sided t test for Pearson r or the large-sample Spearman approximation."""
-    df = n - 2
-    return student_t_two_sided_pvalue(r * np.sqrt(df / (1 - r**2)), df)
 
 
 class Plate:
@@ -197,12 +158,10 @@ class Plate:
             **kw,
         )
 
-    def panel(self, y, letter, title, x=12):
+    def panel(self, y, letter, title="", x=4):
         self.text(x, y, letter, bold=True, size=12)
-        self.text(x + 18, y, title, bold=True, size=10.5)
-
-    def note(self, y, s, x=12, **kw):
-        self.text(x, y, s, color=GRAY, size=7.5, **kw)
+        if title:
+            self.text(x + 16, y, title, bold=True)
 
     def rect(self, x, y, w, h, c, z=2, edge="none", lw=0.45, hatch=None):
         self.fig.add_artist(
@@ -257,10 +216,6 @@ class Plate:
         self.dot(x + 3, y, c, marker, 7, edge)
         self.text(x + 10, y, s)
 
-    def headers(self, y, items):
-        for x, s in items:
-            self.text(x, y, s, "center", GRAY, True)
-
     def grid(self, f, ticks, top, bottom):
         for n in ticks:
             self.line(f(n), top, f(n), bottom, MID, 0.6, "--", 0.35)
@@ -269,10 +224,10 @@ class Plate:
         if top is not None:
             self.grid(f, ticks, top, bottom)
         lo, hi = limits or (ticks[0], ticks[-1])
-        self.line(f(lo), bottom, f(hi), bottom, GRAY, 0.65)
+        self.line(f(lo), bottom, f(hi), bottom, INK, 0.5)
         for n in ticks:
-            self.line(f(n), bottom, f(n), bottom + 2.5, GRAY, 0.65)
-            self.text(f(n), bottom + 9, fmt(n), "center", GRAY)
+            self.line(f(n), bottom, f(n), bottom + 2.5, INK, 0.5)
+            self.text(f(n), bottom + 8, fmt(n), "center", INK)
 
     def whisker(self, f, lo, hi, y, color, left=None, cap=2.1):
         clipped = left is not None and lo < left
@@ -284,15 +239,6 @@ class Plate:
                 self.line(x, y, x + 3, y + dy, color, 0.9)
         else:
             self.line(x, y - cap, x, y + cap, color)
-
-    def colorbar(self, x, y, w, maximum, cmap=HEAT):
-        for i in range(120):
-            self.rect(x + w * i / 120, y, w / 120 + 0.05, 7, cmap(i / 119))
-        for fraction in (0, 0.5, 1):
-            value = fraction * maximum
-            label = "1.0" if maximum == 1 and fraction == 1 else f"{value:g}"
-            self.line(x + w * fraction, y + 3.5, x + w * fraction, y + 5.5, GRAY)
-            self.text(x + w * fraction, y + 11, label, "center", size=7.5)
 
     def stack(self, x, y, w, h, values, colors):
         # Draw separators inside adjacent segments. Preserve even the narrowest
@@ -314,13 +260,6 @@ class Plate:
                     )
                 previous = width
                 x += width
-
-    def assembly(self, y, k):
-        self.key(12, y, AC[k], AN[k], AM[k])
-
-    def tier(self, x, y, t):
-        self.dot(x + 3, y, TC[t], TM[t], 7, GRAY if t in (NON, T3) else WHITE)
-        self.text(x + 11, y, TN[t])
 
     def check(self):
         """Catch clipping and text collisions at final export resolution."""
@@ -379,5 +318,3 @@ class Plate:
         SOURCES.clear()
         plt.close(self.fig)
         print(name, pixels, [v["bytes"] for v in files.values()])
-
-

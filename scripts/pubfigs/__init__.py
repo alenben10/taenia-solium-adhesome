@@ -1,1 +1,1 @@
-"""Modular publication figure builders sharing one locked Iris style."""
+"""Publication plates sharing a 170 mm layout and print typography."""

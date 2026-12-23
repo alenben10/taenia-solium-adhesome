@@ -1,0 +1,14 @@
+{
+  "scope": "The original RC1 manifest records the scripts used to produce the archived statistics. RC2 adds prospective logging of DESeq2 fit choices and verifies this record on cache reuse. No fit choices are attributed to the archived run.",
+  "rc1_manifest_sha256": "2bbffa3bebcdfc1459290bb489ebc8f2382b43d0762ff1ce68a726f7961f1857",
+  "scripts": {
+    "analysis/analyze_rnaseq_expression.py": {
+      "rc1_sha256": "23b172520406026d739e9f80a78b907ad1ae09973aca5d36d45bf83a014ea9d9",
+      "rc2_sha256": "3bd29fd9e6a37c298b753cbd8076d78d3f391dcc3616f9ffd0be94759defc32b"
+    },
+    "scripts/revision_statistics.py": {
+      "rc1_sha256": "b19b23c5c7d9d009aa00ed0e80728b419dfd5917cab42aaa5455faab5eebbc49",
+      "rc2_sha256": "9315a30757a0f3a89eb144b7c137debf1d2a90042b9dfc912bd868e36ed5715c"
+    }
+  }
+}

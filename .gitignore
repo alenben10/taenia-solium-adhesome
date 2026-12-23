@@ -30,6 +30,12 @@ htmlcov/
 .ipynb_checkpoints/
 */.ipynb_checkpoints/*
 
+# Local reporting builds, editorial notes and download cache
+/releases/
+/reviews/
+/manuscript/revision_notes.md
+/mb_downloads/
+
 # Editors & OS metadata
 .DS_Store
 ._*

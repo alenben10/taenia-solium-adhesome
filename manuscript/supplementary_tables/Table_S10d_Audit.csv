@@ -1,0 +1,2 @@
+Source_Protein_Rows,Unique_Protein_IDs,Duplicate_IDs_Affecting_Tier1,Max_Absolute_T_P_Difference,Detected_Tier1,P_LT05,BH_Detected_Tier1_LT05,BH_All_Parasite_Proteins_Tier1_LT05,Wall_Detected,Wall_Total,Scolex_Detected,Scolex_Total,Detection_OR,Exact_CI_Lower,Exact_CI_Upper,Detection_Fisher_P_TwoSided
+3368,3368,0,6.892257597979068e-08,21,9,4,0,4,7,1,17,21.333333333333332,1.2454202873599924,1112.9641855162254,0.014492753623188408

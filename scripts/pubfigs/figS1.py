@@ -1,21 +1,16 @@
-"""Publication figure builder using the locked shared Iris style."""
-
-import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.patches import FancyBboxPatch
-from matplotlib.transforms import Affine2D
+"""Concordance with the reference engine and the original pairing sensitivity."""
 
 from scripts.pubfigs.style import (
     BLUE,
     CAL,
     GRAY,
-    JADE,
+    INK,
     LIGHT,
-    MID,
+    MM,
+    ORANGE,
     PAIR,
-    PALE,
-    WHITE,
-    WINE,
+    PLUM,
+    SOFT,
     Plate,
     csv,
     metadata,
@@ -24,189 +19,120 @@ from scripts.pubfigs.style import (
 
 
 def sensitivity():
-    p = Plate(494)
-    folder = "g4_engine_benchmark/"
-    gate = metadata(folder + "g4_gate_decision.json")
-    n = next(k for k in gate if k.startswith("heldout_scaffolds")).split("_")[2]
-    p.panel(15, "A", f"G4 engine concordance on {n} held-out scaffolds")
-    p.text(12, 43, "Candidate vs. reference", color=GRAY, bold=True, size=7.5)
-    p.text(286, 15, "Concordance", bold=True, size=7.5)
-    # Steepen the ramp between 0.615 and 0.681 for legible black and white labels.
-    concordance = LinearSegmentedColormap.from_list(
-        "concordance",
-        [
-            (0, "#F4F7FA"),
-            (1 / 3, "#AAC5D4"),
-            (0.61, "#6592B0"),
-            (0.69, "#365F7F"),
-            (1, "#112C4C"),
-        ],
-    )
-    # Overlap adjacent swatches to prevent white seams in antialiased PDF proofs.
-    bar = scale(345, 94, 0, 1)
-    for i in range(120):
-        x = bar(i / 120)
-        p.rect(x, 12, min(94 / 120 + 0.5, bar(1) - x), 7, concordance(i / 119))
-    for tick in (0, 0.5, 1.0):
-        p.line(bar(tick), 15.5, bar(tick), 17.5, GRAY)
-        p.text(bar(tick), 23, tick, "center", size=7.5)
-    centers = (227, 289, 351, 413)
-    p.headers(
-        43,
-        [
-            (170, "Intervals\n(cand./ref.)"),
-            (centers[0], "Interval F1"),
-            (centers[1], "Base-pair F1"),
-            (centers[2], "Family count\nPearson r"),
-            (centers[3], "Primary family\nagreement"),
-            (475, "Merged\nintervals"),
-        ],
-    )
-    engines = {
-        "tm0_vs_blastx": "MMseqs2 GPU vs. BLASTX",
-        "diamond_vs_blastx": "DIAMOND vs. BLASTX",
-        "diamond_rc_f15_vs_blastx": "DIAMOND RC F15 vs. BLASTX",
-        "cpu_min50_vs_gpu": "MMseqs2 CPU min50 vs. GPU",
-    }
-    for i, (engine, label) in enumerate(engines.items()):
-        metrics = metadata(folder + f"scaffolds_{engine}/benchmark_metrics.json")
+    p = Plate(150 * MM)
+    base = "g4_engine_benchmark/"
+    criteria = metadata(base + "g4_prespecified_criteria.json")
+    thresholds = criteria["prespecified_acceptance_criteria"]
+    n = criteria["heldout_scaffolds"]["count"]
+    p.panel(9, "A", f"Search concordance on {n} held-out scaffolds")
+    p.line(335, 8, 353, 8, GRAY, 0.6, "--")
+    p.text(358, 8, "Prespecified minimum")
+    series = [
+        ("tm0_vs_blastx", "MMseqs2 GPU vs. BLASTX"),
+        ("diamond_vs_blastx", "DIAMOND vs. BLASTX"),
+        ("diamond_rc_f15_vs_blastx", "DIAMOND RC F15 vs. BLASTX"),
+        ("cpu_min50_vs_gpu", "MMseqs2 CPU vs. GPU"),
+    ]
+    values = []
+    for i, (key, label) in enumerate(series):
+        metrics = metadata(base + f"scaffolds_{key}/benchmark_metrics.json")
         ov = metrics["locus_overlap"]
-        y = 70 + i * 24
-        if engine == "cpu_min50_vs_gpu":
-            p.line(12, y - 9.5, 505, y - 9.5, MID, 0.55)
-            y += 5
-        p.text(170, y, f"{ov['candidate_loci']}/{ov['reference_loci']}", "center")
-        p.text(12, y, label)
-        for x, val in zip(
-            centers,
+        values.append(
             [
                 ov["interval_f1"],
                 ov["bp_f1"],
-                metrics["loci_pearson_r"],
-                ov["primary_family_agreement"],
-            ],
-        ):
-            color = concordance(val)
-            p.rect(x - 30.5, y, 61, 23, color)
-            rgb = np.asarray(color[:3])
-            linear = np.where(
-                rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4
-            )
-            luminance = linear @ [0.2126, 0.7152, 0.0722]
-            p.text(
-                x,
-                y,
-                f"{val:.3f}",
-                "center",
-                WHITE if luminance < 0.179 else "#000000",
-                bold=True,
-            )
-        count = ov["merged_candidate_count"]
-        if count:
-            p.fig.add_artist(
-                FancyBboxPatch(
-                    (475 - 11, p.h - y - 6.5),
-                    22,
-                    13,
-                    boxstyle="round,pad=0,rounding_size=6.5",
-                    transform=Affine2D().scale(1 / 72) + p.fig.dpi_scale_trans,
-                    facecolor="#F7E8ED",
-                    edgecolor=WINE,
-                    linewidth=0.5,
-                )
-            )
-        p.text(475, y, count, "center", WINE if count else GRAY, bold=bool(count))
-    p.note(
-        173,
-        "Darker shading indicates higher concordance. Merged candidate intervals flag potential intron bridging.",
-    )
-    p.note(
-        186,
-        "RC F15: range culling with frameshift penalty 15. Final row compares CPU (≥50 aa) vs. GPU (≥30 aa).",
-    )
+                metrics["filtered_hsps_spearman_rho"],
+                metrics["loci_spearman_rho"],
+            ]
+        )
+        p.text(122, 56 + 21 * i, label, "right", bold=i == 0)
+    tests = [
+        ("Interval F1", "interval_f1_min_at_iou_0_5", [0, 0.5, 1]),
+        ("Base-pair F1", "bp_f1_min", [0, 0.5, 1]),
+        ("HSP counts\nSpearman ρ", "family_hsp_spearman_min", [0.9, 0.95, 1]),
+        ("Interval counts\nSpearman ρ", "family_loci_spearman_min", [0.9, 0.95, 1]),
+    ]
+    for j, (title, key, ticks) in enumerate(tests):
+        origin = 133 + 89 * j
+        f = scale(origin, 50, ticks[0], ticks[-1])
+        p.text(origin + 25, 32, title, "center", bold=True)
+        p.axis(f, ticks, None, 132, lambda n: f"{n:g}")
+        p.line(f(thresholds[key]), 43, f(thresholds[key]), 132, GRAY, 0.55, "--")
+        for i, scores in enumerate(values):
+            y = 56 + 21 * i
+            c = PLUM if i == 0 else GRAY
+            if ticks[0] == 0:
+                p.line(origin, y, f(scores[j]), y, c if i == 0 else SOFT, 1)
+            p.dot(f(scores[j]), y, c, size=4.8)
+            p.text(origin + 56, y, f"{scores[j]:.3f}", bold=i == 0)
+
+    def assigned(engine):
+        return set(
+            csv(
+                base + f"gff3_{engine}/interval_gene_reconciliation.csv",
+                usecols=["Assigned_Gene_ID"],
+            ).Assigned_Gene_ID.dropna()
+        )
+
+    ref, cand = assigned("blastx"), assigned("mmseqs")
+    counts = [len(ref - cand), len(ref & cand), len(cand - ref)]
+    p.text(4, 164, "Annotated genes", bold=True)
+    p.stack(133, 164, 255, 9, counts, [INK, SOFT, PLUM])
+    p.text(403, 164, f"Jaccard {counts[1] / sum(counts):.1%}")
+    for x, c, label, n in zip(
+        [133, 229, 310],
+        [INK, SOFT, PLUM],
+        ["BLASTX only", "Shared", "MMseqs2 only"],
+        counts,
+    ):
+        p.key(x, 180, c, f"{label} ({n})")
+
     pair = csv(CAL + f"pairing_sensitivity_{PAIR}.csv")
+    libraries = csv("revision_statistics/S9g_Libraries.csv", index_col="SRR")
+    scolex = sorted(libraries.loc[libraries.Tissue == "scolex", "Label"])
+    walls = set(libraries.loc[libraries.Tissue == "vesicular_wall", "Label"])
     p.panel(
-        211,
+        209,
         "B",
-        f"{pair.BioProject.iloc[0]} pairing sensitivity for scolex vs. vesicular wall",
+        f"Pair assignments in the moderated t analysis (n = {pair.N_Tested.iloc[0]:,} genes)",
     )
-    f = scale(102, 151, 0, 1000)
-    g = scale(317, 150, 0, 1)
-    p.headers(
-        236,
-        [
-            (f(500), "Differentially expressed genes"),
-            (g(0.5), "Jaccard vs. nominal pairing"),
-        ],
-    )
-    p.axis(f, [0, 250, 500, 750, 1000], 248, 393, lambda n: f"{n:,}")
-    p.axis(g, [0, 0.25, 0.5, 0.75, 1.0], 248, 393)
+    p.text(7, 229, "Design", bold=True)
+    for j, name in enumerate(scolex):
+        p.text(77 + 21 * j, 229, name, "center", bold=True)
+    p.key(142, 229, BLUE, "Higher in scolex")
+    p.key(227, 229, ORANGE, "Higher in wall")
+    p.text(397, 229, "Overlap with nominal", "center", bold=True)
+    f = scale(143, 162, 0, 1000)
+    g = scale(337, 109, 0, 1)
     for i, r in enumerate(pair.itertuples()):
-        y = 258 + i * 20
-        if r.Mode.startswith("Unpaired"):
-            p.line(12, y - 8, 505, y - 8, MID, 0.55)
-            y += 4
-        label = (
-            "Nominal"
+        unpaired = r.Mode.startswith("Unpaired")
+        title = (
+            "Nominal pairs"
             if r.Is_Nominal_Pairing
-            else (
-                "Unpaired"
-                if r.Mode.startswith("Unpaired")
-                else f"Permutation {r.Permutation_Index}"
+            else ("Unpaired" if unpaired else f"Alternative {r.Permutation_Index}")
+        )
+        y = 251 + i * 21 + (6 if unpaired else 0)
+        if unpaired:
+            p.line(6, y - 14, 476, y - 14, LIGHT, 0.55)
+            assignment = dict.fromkeys(scolex, "—")
+        else:
+            assignment = {}
+            for pair_key in r.Pairing_Map.split("|"):
+                a, b = pair_key.split(":")
+                assignment[libraries.at[a, "Label"]] = libraries.at[b, "Label"]
+            assert sorted(assignment) == scolex and set(assignment.values()) == walls
+        p.text(7, y, title, bold=r.Is_Nominal_Pairing)
+        for j, name in enumerate(scolex):
+            p.text(
+                77 + 21 * j, y, assignment[name], "center", bold=r.Is_Nominal_Pairing
             )
-        )
-        p.text(12, y, label, bold=r.Is_Nominal_Pairing)
-        if r.Is_Nominal_Pairing:
-            p.rect(12, y, 493, 18, PALE, 1)
-        p.rect(
-            102,
-            y,
-            f(r.N_Total_DE) - 102,
-            9,
-            BLUE if r.Is_Nominal_Pairing else "#7393AA",
-            4,
-        )
-        p.text(271, y, r.N_Total_DE, "center")
-        p.line(g(0), y, g(r.Jaccard_Vs_Nominal), y, JADE, 1)
-        p.dot(
-            g(r.Jaccard_Vs_Nominal),
-            y,
-            JADE if r.Is_Nominal_Pairing else WHITE,
-            size=5,
-            edge=JADE,
-        )
-        p.text(503, y, f"{r.Jaccard_Vs_Nominal:.3f}", "right")
-    nominal = pair[pair.Is_Nominal_Pairing].squeeze()
-    overlap = nominal.Primary_Engine_DE_Overlap
-    de = csv(CAL + f"de_{PAIR}.csv")
-    tested = de[de.DE_Tested]
-    primary = tested.DE_Status.isin(["Up", "Down"]).sum()
-    params = metadata(CAL + "rnaseq_analysis_manifest.json")["parameters"]
-    assert pair.N_Tested.eq(nominal.N_Tested).all()
-    p.note(
-        418,
-        f"Moderated t-test calls: BH P ≤ {params['fdr_threshold']:g}, "
-        f"|log₂ FC| ≥ {params['lfc_threshold']:g} ({nominal.N_Tested:,} genes tested). "
-        "Cyst pairing is inferred from sample labels.",
-    )
-    p.line(12, 431, 505, 431, LIGHT)
-    p.text(12, 445, "Shared across pairings", bold=True)
-    p.text(258, 445, "Nominal calls also detected by DESeq2", bold=True)
-    p.text(12, 462, f"{nominal.Robust_DE_All_Pairings_Count} genes", bold=True, size=10)
-    p.text(
-        258,
-        462,
-        f"{overlap} / {nominal.N_Total_DE}  ({overlap / nominal.N_Total_DE:.1%})",
-        bold=True,
-        size=10,
-    )
-    p.note(
-        479,
-        f"Intersection of all {pair.Mode.str.endswith('Paired').sum()} paired call sets. Unpaired calls excluded.",
-    )
-    p.note(
-        479,
-        f"Primary DESeq2 called {primary:,} / {len(tested):,} tested genes (Figure 5).",
-        258,
-    )
+        p.stack(f(0), y, f(r.N_Total_DE) - f(0), 8, [r.N_Up, r.N_Down], [BLUE, ORANGE])
+        p.text(f(r.N_Total_DE) + 5, y, f"{r.N_Total_DE:,}")
+        p.line(g(0), y, g(r.Jaccard_Vs_Nominal), y, SOFT, 1.4)
+        p.dot(g(r.Jaccard_Vs_Nominal), y, INK, size=4)
+        p.text(g(r.Jaccard_Vs_Nominal) + 5, y, f"{r.Jaccard_Vs_Nominal:.3f}")
+    p.axis(f, [0, 250, 500, 750, 1000], None, 398, lambda n: f"{n:,}")
+    p.axis(g, [0, 0.25, 0.5, 0.75, 1], None, 398)
+    p.text(f(500), 417, "Differentially expressed genes", "center")
+    p.text(g(0.5), 417, "Jaccard index", "center")
     p.save("FigS1_g4_engine_benchmark_and_pairing_sensitivity")

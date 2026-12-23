@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download public Taenia solium genome assemblies, larval transcriptome FASTAs,
+# Download public Taenia solium genome assemblies, predicted transcript FASTAs,
 # and the coordinate-matched WormBase ParaSite WBPS18 PRJNA170813 bundle into data/raw/.
 set -euo pipefail
 
@@ -30,7 +30,7 @@ Options:
                           - Mexico        (GCA_001870725.1; 13,131 scaffolds)
                           - Huancayo      (GCA_002082475.1; 17,123 contigs, incl. mtDNA)
                           - Puno/Huancayo (GCA_002221735.1; 17,271 contigs, incl. mtDNA)
-  --transcriptome       Download WormBase ParaSite WBPS18 PRJNA170813 larval
+  --transcriptome       Download WormBase ParaSite WBPS18 PRJNA170813 predicted
                         transcriptome FASTAs (CDS_transcripts.fa & mRNA_transcripts.fa)
   --wbps18-bundle       Download the complete coordinate-matched WBPS18 PRJNA170813 bundle
                         into data/raw/wbps18/:
@@ -40,8 +40,7 @@ Options:
                           - CDS_transcripts.fa
                           - mRNA_transcripts.fa
                           - orthologs.tsv
-  --uniprot-urls        Print verified UniProtKB archive URLs (Swiss-Prot 2024_05
-                        & TrEMBL 2024_03) and CD-HIT/deduplication commands
+  --uniprot-urls        Print historical 2024 URLs from a superseded draft
   -o, --output-dir DIR  Base output directory (default: data/raw)
   --dry-run             Print URLs and target paths without downloading
   -h, --help            Show this help message and exit
@@ -54,9 +53,8 @@ Important assembly & coordinate notes:
   2. Mitochondrial contigs in Peruvian assemblies:
      Huancayo (GCA_002082475.1) and Puno/Huancayo (GCA_002221735.1) WGS contig
      assemblies include mitochondrial contigs alongside nuclear contigs.
-  3. Chinese genome assembly (Hou et al., 2009):
-     Not deposited under a public NCBI GenBank or ENA accession; place it
-     manually at data/raw/genomes/china_genome.fna if available.
+  3. GCA_002082475.1 retains the historical file key huancayo.
+     Its public records disagree on locality. See data/README.md.
 EOF
 }
 
@@ -160,13 +158,12 @@ if [[ "${FETCH_GENOMES}" -eq 1 ]]; then
   echo "      GFF3 coordinates (11,237 scaffolds); use --wbps18-bundle for GFF3 analysis."
   echo "Note: Huancayo (GCA_002082475.1) and Puno/Huancayo (GCA_002221735.1) assemblies"
   echo "      contain mitochondrial contigs alongside nuclear contigs."
-  echo "Note: The Chinese assembly (Hou et al., 2009) has no public NCBI/ENA accession;"
-  echo "      place it manually at ${OUT_DIR}/genomes/china_genome.fna if available."
+  echo "The huancayo file key is historical. See data/README.md for the locality discrepancy."
 fi
 
 if [[ "${FETCH_TRANSCRIPTOME}" -eq 1 ]]; then
   echo ""
-  echo "=== WormBase ParaSite WBPS18 Larval Transcriptome (PRJNA170813) ==="
+  echo "=== WormBase ParaSite WBPS18 Predicted Transcripts (PRJNA170813) ==="
   download_and_gunzip \
     "${WBPS18_BASE}/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa.gz" \
     "${OUT_DIR}/transcriptome/taenia_solium.PRJNA170813.WBPS18.CDS_transcripts.fa"
@@ -207,21 +204,14 @@ fi
 if [[ "${FETCH_UNIPROT_INFO}" -eq 1 ]]; then
   cat <<'EOF'
 
-=== UniProtKB Adhesin Reference Library Sources ===
-Archived releases cited in Landa et al. (2025):
+=== Historical UniProtKB sources for an earlier draft ===
+The revised analysis used a frozen 2026_04 collection. See data/README.md.
   - UniProtKB/Swiss-Prot 2024_05:
     https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_05/knowledgebase/uniprot_sprot-only2024_05.tar.gz
   - UniProtKB/TrEMBL 2024_03 (large archive, >100 GB):
     https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2024_03/knowledgebase/knowledgebase2024_03.tar.gz
 
-Alternatively, query UniProtKB interactively or via the REST API:
-  https://www.uniprot.org/uniprotkb
-  https://rest.uniprot.org/uniprotkb/stream
-
-See data/datasets.json and data/README.md for the exact protein_name keywords,
-Pfam accessions (PF00041, PF05720, PF07675), CD-HIT v4.8.1 (-c 0.90 -aS 0.80) step,
-self-taxon exclusion (--exclude-taxid 6204), and src/prepare_reference_db.py
-deduplication command.
+These historical releases cannot reconstruct the revised reference library.
 EOF
 fi
 
